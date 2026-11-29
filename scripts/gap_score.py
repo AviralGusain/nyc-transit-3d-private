@@ -36,7 +36,6 @@ from datetime import date
 import geopandas as gpd
 import numpy as np
 import pandas as pd
-import shapely
 from pyproj import Transformer
 from scipy.sparse import csr_matrix
 from scipy.spatial import cKDTree
@@ -44,8 +43,8 @@ from sklearn.base import clone
 
 from build_training_table import competition
 from features_catchment import catchments
-from features_common import DATA, RAW
-from model_ridership import SCORING_MODEL, experiments
+from features_common import DATA, FEATURES, RAW
+from model_ridership import experiments, scoring_model
 from modeling import OUT, evaluate, load_data, log_experiment
 
 to_utm = Transformer.from_crs("EPSG:4326", "EPSG:32618", always_xy=True).transform
@@ -78,6 +77,7 @@ def main():
     d = load_data()
     train, cand = d.train, d.cand.copy()
     specs = {m: s for e in experiments(d).values() for m, s in e.items()}
+    SCORING_MODEL = scoring_model(specs)
     est, cols = specs[SCORING_MODEL]
 
     # ---------------- opportunity: one model per time window
@@ -108,7 +108,7 @@ def main():
     graph = csr_matrix((g["data"], g["indices"], g["indptr"]), shape=(len(x), len(x)))
     keep_ids = np.flatnonzero(keep)
     tree = cKDTree(np.column_stack([x[keep], y[keep]]))
-    hexf = pd.read_csv(DATA / "features" / "hex_features.csv", comment="#")
+    hexf = pd.read_csv(FEATURES / "hex_features.csv", comment="#")
     cand = cand.merge(hexf[["hex_id", "center_lon", "center_lat"]], on="hex_id", how="left")
     polys, _ = catchments(cand.center_lon.values, cand.center_lat.values, graph, x, y, tree, keep_ids)
     polys = gpd.GeoSeries(polys, crs="EPSG:32618")
@@ -149,9 +149,9 @@ def main():
     cand["pick"] = cand.hex_id.map(dict(zip(pick_df.hex_id, pick_df.pick)))
 
     # ---------------- need: every hexagon, night and day
-    demo = pd.read_csv(DATA / "features" / "demographics.csv", comment="#")
-    stud = pd.read_csv(DATA / "features" / "students.csv", comment="#")[["hex_id", "students"]]
-    walk = pd.read_csv(DATA / "features" / "walk.csv", comment="#")[["hex_id", "walk_to_entrance_m"]]
+    demo = pd.read_csv(FEATURES / "demographics.csv", comment="#")
+    stud = pd.read_csv(FEATURES / "students.csv", comment="#")[["hex_id", "students"]]
+    walk = pd.read_csv(FEATURES / "walk.csv", comment="#")[["hex_id", "walk_to_entrance_m"]]
     hx = hexf[["hex_id", "borough", "land_km2"]].merge(demo[["hex_id", "population", "jobs"]], on="hex_id") \
         .merge(stud, on="hex_id").merge(walk, on="hex_id")
     hx["deficit"] = deficit(hx.walk_to_entrance_m).round(3)

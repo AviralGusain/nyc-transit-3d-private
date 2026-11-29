@@ -41,10 +41,10 @@ from sklearn.neighbors import NearestNeighbors
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 
-from features_common import DATA
+from features_common import DATA, FEATURES
 from gap_score import FAR_M, NEAR_M
-from model_ridership import SCORING_MODEL, experiments
-from modeling import OUT, SEED, load_data, score_candidates
+from model_ridership import experiments, scoring_model
+from modeling import OUT, SEED, load_data
 
 to_utm = Transformer.from_crs("EPSG:4326", "EPSG:32618", always_xy=True).transform
 ALPHA = 0.10   # 90% intervals
@@ -90,6 +90,7 @@ def main():
     train, cand = d.train, d.cand
     y = d.y
     specs = {m: s for e in experiments(d).values() for m, s in e.items()}
+    SCORING_MODEL = scoring_model(specs)
     est, cols = specs[SCORING_MODEL]
     folds = neighborhood_folds(train)
     md = [f"# How far can the scoring model be trusted? ({date.today().isoformat()})", "",
@@ -276,7 +277,7 @@ def main():
     # ---------------------------------------------------------------- 7. need robustness
     print("7. need robustness")
     gh = pd.read_csv(OUT / "gap_hexes.csv")
-    hexf = pd.read_csv(DATA / "features" / "hex_features.csv", comment="#")[["hex_id", "nearest_station_m"]]
+    hexf = pd.read_csv(FEATURES / "hex_features.csv", comment="#")[["hex_id", "nearest_station_m"]]
     gh = gh.merge(hexf, on="hex_id")
     land = gh.land_km2.where(gh.land_km2 > 0.05)
 

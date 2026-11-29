@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from features_common import DATA  # noqa: E402
+from features_common import DATA, HEXGRID  # noqa: E402
 from modeling import OUT, lines_served  # noqa: E402
 
 plt.rcParams.update({"font.size": 8, "axes.titlesize": 9, "axes.labelsize": 8, "legend.fontsize": 7,
@@ -120,7 +120,8 @@ def ablation(out):
 def windows(out):
     h = json.loads((DATA / "ridership" / "hourly_web.json").read_text())
     g = pd.read_csv(OUT / "experiments.csv")
-    g = g[(g.experiment == "time_windows") & (g.scheme == "neighborhood_5fold")].set_index("target").r2_log
+    g = g[(g.experiment == "time_windows") & (g.scheme == "neighborhood_5fold")]
+    g = g.drop_duplicates("target", keep="last").set_index("target").r2_log   # newest scoring model's run
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(6, 2.4), gridspec_kw={"width_ratios": [1.6, 1]})
     a1.bar(range(24), np.array(h["citywide"]["weekday"]) / 1000, color="#4C78A8")
     for lo, hi, lab in [(6, 10, "AM"), (10, 16, "midday"), (16, 20, "PM")]:
@@ -195,7 +196,7 @@ def pdp(out):
 
 
 def gap_map(out):
-    hexes = gpd.read_file(DATA / "hexgrid.geojson")[["hex_id", "geometry"]]
+    hexes = gpd.read_file(HEXGRID)[["hex_id", "geometry"]]
     gh = pd.read_csv(OUT / "gap_hexes.csv")
     picks = pd.read_csv(OUT / "gap_picks.csv")
     cp = pd.read_csv(OUT / "candidate_predictions.csv")
