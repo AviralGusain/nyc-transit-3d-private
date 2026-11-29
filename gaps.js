@@ -6,6 +6,10 @@
 //            sites outside the range of the training stations are dotted.
 //  - errors: each station's held-out prediction (its whole neighborhood unseen in training)
 //            against its real weekday entries.
+// Overlays in the gap view: the planned lines (data/proposals.geojson: Interborough Express, Second
+// Avenue Subway Phase 2, Utica Avenue) and the MTA's 2045 expansion candidates
+// (data/model/published/mta_2045_projects.geojson, scripts/validate_external.py), each with the
+// MTA's forecast next to our scores for its area.
 
 const Gaps = (() => {
   const NEED_BANDS = [
@@ -39,11 +43,15 @@ const Gaps = (() => {
     errors: ["err-dots"],
   };
 
+  const OVERLAYS = { plans: ["gap-plans", "gap-plans-label"], mta: ["gap-mta-line", "gap-mta-pts"] };
+  const PLAN_COLOR = "#5ad1ff";
+  const MTA_COLOR = "#ff5fd2";   // distinct from every subway line colour
+
   let map;
   let popup;
   let web = null;
   let grid = null;
-  const state = { mode: "need", need: "night", window: "daily_2025", showOor: true };
+  const state = { mode: "need", need: "night", window: "daily_2025", showOor: true, plans: true, mta: false };
 
   const n0 = (x) => (x == null ? "–" : Math.round(x).toLocaleString());
 
@@ -94,6 +102,8 @@ const Gaps = (() => {
         "text-font": ["Noto Sans Bold"], "text-allow-overlap": true },
       paint: { "text-color": "#fff", "text-halo-color": "#ff3b3b", "text-halo-width": 2 } });
 
+    await loadOverlays();
+
     if (web.stations) {
       map.addSource("err", { type: "geojson", data: {
         type: "FeatureCollection",
@@ -115,7 +125,13 @@ const Gaps = (() => {
         } });
     }
 
-    map.on("mousemove", "gap-fill", (e) => hexPopup(e));
+    map.on("mousemove", "gap-fill", (e) => {
+      // an overlay under the cursor gets the popup instead of the hexagon
+      const over = Object.values(OVERLAYS).flat().filter((id) => map.getLayer(id)
+        && map.getLayoutProperty(id, "visibility") === "visible");
+      if (over.length && map.queryRenderedFeatures(e.point, { layers: over }).length) return;
+      hexPopup(e);
+    });
     map.on("mouseleave", "gap-fill", () => popup.remove());
     map.on("mousemove", "err-dots", (e) => {
       const p = e.features[0].properties;
@@ -124,6 +140,68 @@ const Gaps = (() => {
         ["Error", `${pct > 0 ? "+" : ""}${pct}%`]]);
     });
     map.on("mouseleave", "err-dots", () => popup.remove());
+  }
+
+  // Planned lines and the MTA's 2045 expansion candidates, drawn over the hexagons.
+  async function loadOverlays() {
+    const get = (url) => fetch(url, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const [plans, mta] = await Promise.all([get("data/proposals.geojson"), get("data/model/published/mta_2045_projects.geojson")]);
+    if (plans) {
+      map.addSource("plans", { type: "geojson", data: plans });
+      map.addLayer({ id: "gap-plans", type: "line", source: "plans", layout: { visibility: "none", "line-cap": "round" },
+        paint: { "line-color": PLAN_COLOR, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 2.5, 14, 5],
+          "line-dasharray": [2, 1.2], "line-opacity": 0.95 } }, "gap-picks");
+      map.addLayer({ id: "gap-plans-label", type: "symbol", source: "plans",
+        layout: { visibility: "none", "symbol-placement": "line", "text-field": ["get", "name"], "text-size": 11,
+          "text-font": ["Noto Sans Bold"] },
+        paint: { "text-color": PLAN_COLOR, "text-halo-color": "#0e1116", "text-halo-width": 1.5 } });
+      map.on("mousemove", "gap-plans", (e) => {
+        const p = e.features[0].properties;
+        showPopup(e.lngLat, p.name, [["Source", p.source || "–"],
+          ["Our check", "top 20 sites are 3.1x more likely than chance to lie within 800 m of a planned line"]]);
+      });
+      map.on("mouseleave", "gap-plans", () => popup.remove());
+    }
+    if (mta && web.mta_projects) {
+      for (const f of mta.features) f.properties = { ...f.properties, ...(web.mta_projects[f.properties.project] || {}) };
+      map.addSource("mta", { type: "geojson", data: mta });
+      map.addLayer({ id: "gap-mta-line", type: "line", source: "mta",
+        filter: ["in", ["geometry-type"], ["literal", ["LineString", "MultiLineString"]]],
+        layout: { visibility: "none", "line-cap": "round" },
+        // a wide translucent band under the planned-line dashes (several projects follow those alignments)
+        paint: { "line-color": MTA_COLOR, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 8, 14, 18],
+          "line-opacity": 0.4, "line-blur": 1 } },
+        map.getLayer("gap-plans") ? "gap-plans" : "gap-picks");
+      map.addLayer({ id: "gap-mta-pts", type: "circle", source: "mta",
+        filter: ["in", ["geometry-type"], ["literal", ["Point", "MultiPoint"]]],
+        layout: { visibility: "none" },
+        paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 5, 14, 9], "circle-color": MTA_COLOR,
+          "circle-stroke-color": "#0e1116", "circle-stroke-width": 1.5 } });
+      const pct = (x) => (x == null ? "–" : `${Math.round(x * 100)}th percentile`);
+      const mtaPopup = (e) => {
+        const p = e.features[0].properties;
+        showPopup(e.lngLat, p.project, [
+          ["MTA 2045 daily riders", n0(p.riders)],
+          ["MTA 2045 new riders", n0(p.new)],
+          ["MTA: riders from equity areas", p.equity == null ? "–" : `${Math.round(p.equity * 100)}%`],
+          ["Our need (night), its area", pct(p.need)],
+          ["Our opportunity, its area", p.opp == null ? "no candidate sites (already served)" : pct(p.opp)],
+          ["Our best site there", p.best == null ? "–" : `${n0(p.best)} new riders`],
+          ["Of our top 50 sites", n0(p.top50)],
+          ["Source", `MTA 20-Year Needs Assessment, Comparative Evaluation, p. ${p.page}`],
+        ]);
+      };
+      for (const id of OVERLAYS.mta) {
+        map.on("mousemove", id, mtaPopup);
+        map.on("mouseleave", id, () => popup.remove());
+      }
+    }
+  }
+
+  function showOverlays(on) {
+    for (const [key, ids] of Object.entries(OVERLAYS)) {
+      ids.forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, "visibility", on && state[key] ? "visible" : "none"));
+    }
   }
 
   // The value each hexagon is colored by, for the current mode.
@@ -210,6 +288,10 @@ const Gaps = (() => {
       ${opp ? `<label class="legend-band"><input type="checkbox" data-oor ${state.showOor ? "checked" : ""} />
           <span>dotted: outside the training range</span></label>` : ""}
       <div class="legend-band"><i style="background:none;border:2px solid #ff3b3b"></i><span>stations picked one at a time (numbered)</span></div>
+      <label class="legend-band"><input type="checkbox" data-overlay="plans" ${state.plans ? "checked" : ""} />
+        <i style="background:${PLAN_COLOR}"></i><span>planned lines (IBX, Second Ave Ph 2, Utica)</span></label>
+      <label class="legend-band"><input type="checkbox" data-overlay="mta" ${state.mta ? "checked" : ""} />
+        <i style="background:${MTA_COLOR};border-radius:50%"></i><span>MTA 2045 expansion candidates (hover)</span></label>
       <div class="legend-note">${opp
         ? `New riders a station at the hexagon center would add (${WINDOWS[state.window].toLowerCase()} entries,
            model ${web.model}): predicted riders × share of its 800 m walk area not already near rail. Grey = not ranked
@@ -221,6 +303,10 @@ const Gaps = (() => {
     el.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => { state.mode = b.dataset.mode; refresh(); gapLegend(el); }));
     el.querySelectorAll("[data-need]").forEach((b) => (b.onclick = () => { state.need = b.dataset.need; refresh(); gapLegend(el); }));
     el.querySelectorAll("[data-window]").forEach((b) => (b.onclick = () => { state.window = b.dataset.window; refresh(); gapLegend(el); }));
+    el.querySelectorAll("[data-overlay]").forEach((cb) => (cb.onchange = () => {
+      state[cb.dataset.overlay] = cb.checked;
+      showOverlays(true);
+    }));
     const oor = el.querySelector("[data-oor]");
     if (oor) oor.onchange = () => { state.showOor = oor.checked; refresh(); };
   }
@@ -251,6 +337,7 @@ const Gaps = (() => {
         ids.forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, "visibility", view === name ? "visible" : "none"));
       }
       if (name === "gap" && web) refresh();
+      showOverlays(name === "gap");
     },
     renderLegend(name, el) {
       (name === "gap" ? gapLegend : errorsLegend)(el);
