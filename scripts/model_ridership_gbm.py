@@ -31,10 +31,10 @@ import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.model_selection import GroupKFold, LeaveOneGroupOut
 
-from features_common import DATA
+from features_common import DATA, MODEL_DIR
 from model_ridership import REPEATS, SEED, STATION_COLS, STUDENT_COLS, cross_validate, load, metrics
 
-MODEL = DATA / "model"
+MODEL = MODEL_DIR
 OUT = MODEL / "results"
 
 

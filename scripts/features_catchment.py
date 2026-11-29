@@ -32,11 +32,11 @@ from pyproj import Transformer
 from scipy.sparse import csr_matrix
 from scipy.spatial import cKDTree
 
-from features_common import DATA, RAW, UTM, load_hexes, write_features
+from features_common import DATA, FEATURES, MODEL_DIR, RAW, UTM, load_hexes, write_features
 from features_walk import local_dijkstra
 
 WALK_M = 800
-MODEL = DATA / "model"
+MODEL = MODEL_DIR
 to_utm = Transformer.from_crs("EPSG:4326", UTM, always_xy=True).transform
 
 # Per-hexagon features that add up over an area (summed by land share); everything else
@@ -124,7 +124,7 @@ def main():
     tree = cKDTree(np.column_stack([x[keep], y[keep]]))
 
     cols = pd.read_csv(MODEL / "feature_columns.csv")
-    hex_feats = pd.read_csv(DATA / "features" / "hex_features.csv", comment="#")
+    hex_feats = pd.read_csv(FEATURES / "hex_features.csv", comment="#")
     use = [c for c in cols[cols.role == "feature"].column if c in hex_feats.columns
            and c not in ("other_stations_1km", "nearest_other_station_m")]
     feats = hex_feats[["hex_id", *use]]

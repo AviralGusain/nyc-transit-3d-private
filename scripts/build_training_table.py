@@ -28,9 +28,9 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
 
-from features_common import DATA, RAW, write_features
+from features_common import DATA, FEATURES, MODEL_DIR, RAW, write_features
 
-MODEL = DATA / "model"
+MODEL = MODEL_DIR
 WALK_M = 800
 COMPETITION_M = 1000
 to_utm = Transformer.from_crs("EPSG:4326", "EPSG:32618", always_xy=True).transform
@@ -75,7 +75,7 @@ def local_dijkstra(graph, start, limit):
 def column_descriptions():
     """'name: meaning' lines from the merged file's header."""
     desc = {}
-    for line in open(DATA / "features" / "hex_features.csv", encoding="utf-8"):
+    for line in open(FEATURES / "hex_features.csv", encoding="utf-8"):
         if not line.startswith("#"):
             break
         body = line[1:].strip()
@@ -96,7 +96,7 @@ def competition(px, py, sx, sy, exclude_self):
 
 
 def main():
-    hexes = pd.read_csv(DATA / "features" / "hex_features.csv", comment="#")
+    hexes = pd.read_csv(FEATURES / "hex_features.csv", comment="#")
     sc = pd.read_csv(DATA / "ridership" / "station_complexes.csv", comment="#")
     tt = pd.read_csv(DATA / "ridership" / "station_travel_time.csv", comment="#")
     desc = column_descriptions()

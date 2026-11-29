@@ -22,7 +22,7 @@ from datetime import date
 
 import pandas as pd
 
-from features_common import DATA, FEATURES, ROOT
+from features_common import FEATURES, HEXGRID, ROOT
 
 OUT = FEATURES / "hex_features.csv"
 BASE_COLUMNS = {
@@ -68,7 +68,7 @@ def read_header(path):
 
 
 def main():
-    grid = json.loads((DATA / "hexgrid.geojson").read_text())
+    grid = json.loads((HEXGRID).read_text())
     rows = []
     for f in grid["features"]:
         p = f["properties"]

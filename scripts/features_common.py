@@ -8,6 +8,7 @@ title, the data sources with links, and what every column means. Read with:
 """
 
 import json
+import os
 import urllib.parse
 import urllib.request
 from datetime import date
@@ -17,15 +18,25 @@ import geopandas as gpd
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
-FEATURES = DATA / "features"
 RAW = DATA / "raw"          # large downloads, git-ignored
 UTM = "EPSG:32618"          # UTM zone 18N, meters
 USER_AGENT = "nyc-transit-gaps (NYU course project)"
 
+# Grid size. By default everything uses the 500 m grid in data/ (hexgrid.geojson, features/, model/).
+# For the hexagon-size experiment, NYC_GRID=r250 (or r500, r1000: circumradius in meters) sends the
+# grid, its feature tables and its model tables to data/grids/<name>/ instead; scripts that don't
+# depend on the grid (ridership, network.json, raw downloads) are unaffected.
+GRID = os.environ.get("NYC_GRID", "").strip()
+GRID_DIR = DATA / "grids" / GRID if GRID else DATA
+GRID_RADIUS_M = int(GRID[1:]) if GRID.startswith("r") else 500
+HEXGRID = GRID_DIR / "hexgrid.geojson"
+FEATURES = GRID_DIR / "features"
+MODEL_DIR = GRID_DIR / "model"
+
 
 def load_hexes():
     """Hexagon grid (land-clipped polygons) as a GeoDataFrame in WGS84."""
-    hexes = gpd.read_file(DATA / "hexgrid.geojson")
+    hexes = gpd.read_file(HEXGRID)
     center = hexes.pop("center").map(lambda c: json.loads(c) if isinstance(c, str) else c)
     hexes["center_lon"] = center.str[0]
     hexes["center_lat"] = center.str[1]
