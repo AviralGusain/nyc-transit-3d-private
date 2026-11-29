@@ -1,11 +1,11 @@
 variant,top20_shared,spearman_all_eligible
-model: rf_access,14,0.9404776313880754
-model: linear_access,15,0.9753592600709234
-model: drm_access,9,0.8693427001679256
-model: rf,12,0.925371724189202
-model: linear_walk,10,0.879780349822365
-model: drm,7,0.835909618676309
-target: 2019 ridership (pre-COVID),15,0.9910158457483444
-new riders = predicted only (ignore existing coverage),5,0.4636277643689564
-coverage: subway only (ignore LIRR/MNR/PATH),17,0.8994812136907835
-cautious: 90% lower bound x coverage,11,0.8823619567577806
+model: rf_access,11,0.9219144938999447
+model: linear_access,16,0.9545822915140862
+model: drm_access,8,0.8927610756687591
+model: rf,10,0.9100605429465064
+model: linear_walk,11,0.9045104284676801
+model: drm,7,0.8600232617846377
+target: 2019 ridership (pre-COVID),17,0.9900623784180352
+new riders = predicted only (ignore existing coverage),5,0.5019336958318772
+coverage: subway only (ignore LIRR/MNR/PATH),15,0.9114140999202364
+cautious: 90% lower bound x coverage,12,0.9095064379320749

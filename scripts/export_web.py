@@ -23,7 +23,7 @@ import json
 import pandas as pd
 
 from features_common import DATA
-from model_ridership import SCORING_MODEL
+from model_ridership import FALLBACK_SCORING_MODEL, SCORING_MODEL
 from modeling import OUT
 from gap_score import FAR_M, NEAR_M
 
@@ -40,7 +40,9 @@ def main():
     windows = [c[4:] for c in gh.columns if c.startswith("new_")]
     a = round(((gh.pop_day - gh.jobs - gh.students) / gh.population).dropna().median(), 2)
 
-    web = {"a": a, "near_m": NEAR_M, "far_m": FAR_M, "model": SCORING_MODEL, "windows": windows, "hexes": {}}
+    oof = pd.read_csv(OUT / "oof_predictions.csv", dtype={"station_complex_id": str})
+    model = SCORING_MODEL if f"pred_{SCORING_MODEL}" in oof else FALLBACK_SCORING_MODEL
+    web = {"a": a, "near_m": NEAR_M, "far_m": FAR_M, "model": model, "windows": windows, "hexes": {}}
     for r in gh.to_dict("records"):
         v = {"nn": num(r["gap_need_night"]), "nd": num(r["gap_need_day"]),
              "un": num(r["underserved_night"]), "ud": num(r["underserved_day"])}
@@ -54,13 +56,23 @@ def main():
                 v["pk"] = int(r["pick"])
         web["hexes"][r["hex_id"]] = v
 
-    oof = pd.read_csv(OUT / "oof_predictions.csv", dtype={"station_complex_id": str})
     sc = pd.read_csv(DATA / "ridership" / "station_complexes.csv", comment="#", dtype={"station_complex_id": str})
-    col = f"pred_{SCORING_MODEL}"
+    col = f"pred_{model}"
     if col in oof:
         st = oof.merge(sc[["station_complex_id", "longitude", "latitude"]], on="station_complex_id")
         web["stations"] = [[r.station_complex, round(r.longitude, 5), round(r.latitude, 5), int(r.weekday_riders),
                             int(getattr(r, col))] for r in st.itertuples()]
+    # MTA 2045 expansion projects (scripts/validate_external.py): the MTA's forecast next to our scores, for the
+    # map's overlay. Geometry is in data/model/published/mta_2045_projects.geojson, joined by project name.
+    ext = OUT / "external_mta_projects.csv"
+    if ext.exists():
+        p = pd.read_csv(ext)
+        web["mta_projects"] = {r["project"]: {
+            "page": int(r["pdf_page"]), "riders": num(r["daily_ridership_2045"]), "new": num(r["new_daily_riders_2045"]),
+            "equity": None if pd.isna(r["share_riders_equity_areas"]) else round(float(r["share_riders_equity_areas"]), 2),
+            "need": None if pd.isna(r["need_night_pctile"]) else round(float(r["need_night_pctile"]), 2),
+            "opp": None if pd.isna(r["our_opportunity_pctile"]) else round(float(r["our_opportunity_pctile"]), 2),
+            "best": num(r["our_best_new_riders"]), "top50": num(r["in_our_top50"])} for r in p.to_dict("records")}
     (OUT / "gap_web.json").write_text(json.dumps(web, separators=(",", ":")))
     print(f"wrote gap_web.json: {len(web['hexes'])} hexagons, {len(web.get('stations', []))} stations")
 

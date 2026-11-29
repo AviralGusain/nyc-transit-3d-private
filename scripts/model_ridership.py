@@ -74,6 +74,17 @@ def experiments(d):
                                 "drm_access": (log_linear_on(DRM_ACCESS), DRM_ACCESS),
                                 # forest and ridge make different errors; their average beats both
                                 "avg_access": (average(rf=rf(), linear=log_linear()), access)}
+    if "walk_exact" in d.sets:
+        # Walk areas counted from Census blocks and tax lots instead of carried over from hexagons.
+        we = d.sets["walk_exact"]
+        ex["exact_walk"] = {"people_walk_exact": (people(["ex_population", "ex_jobs", "ws_students"]), we),
+                            "linear_walk_exact": (log_linear(), we), "rf_walk_exact": (rf(), we)}
+        if "hex+access+exact" in d.sets:
+            ae = d.sets["hex+access+exact"]
+            ex["exact_walk"] |= {
+                "avg_access_exact": (average(rf=rf(), linear=log_linear()), ae),
+                "drm_exact": (log_linear_on(DRM_EXACT), DRM_EXACT),
+                "drm_access_exact": (log_linear_on(DRM_ACCESS_EXACT), DRM_ACCESS_EXACT)}
     return ex
 
 
@@ -82,11 +93,23 @@ ACCESS_COLS = ["net_reach_30min", "net_jobs_30min"]
 DRM_COLS = ["ws_population", "ws_jobs", "ws_students", "ws_retail_floor_m2", "net_peak_trains_hr", "net_routes",
             "net_transfer", "net_jobs_30min", "nearest_other_station_m", "km_to_midtown"]
 DRM_ACCESS = [c for c in DRM_COLS if c not in SERVICE_COLS]
+EXACT_SWAP = {"ws_population": "ex_population", "ws_jobs": "ex_jobs", "ws_retail_floor_m2": "ex_retail_floor_m2"}
+DRM_EXACT = [EXACT_SWAP.get(c, c) for c in DRM_COLS]
+DRM_ACCESS_EXACT = [EXACT_SWAP.get(c, c) for c in DRM_ACCESS]
 # The model that scores candidate sites: the best held-out model that uses no service-level feature
-# (see the network_access experiment and the back-tests in summary.md for why).
-SCORING_MODEL = "avg_access"
+# (see the network_access experiment and the back-tests in summary.md for why). With the exact walk-area
+# counts (features_catchment_exact.py) it improves on every metric and both back-tests; without them
+# (data not built) the runner falls back to avg_access.
+SCORING_MODEL = "avg_access_exact"
+FALLBACK_SCORING_MODEL = "avg_access"
 HUDSON_YARDS = {"471": "34 St-Hudson Yards (7)"}   # 7 line extension, opened 2015-09-13
-BACKTEST_MODELS = ["rf", "rf_net", "drm", "rf_access", "linear_access", "drm_access", "avg_access"]
+BACKTEST_MODELS = ["rf", "rf_net", "drm", "rf_access", "linear_access", "drm_access", "avg_access",
+                   "drm_exact", "drm_access_exact", "avg_access_exact"]
+
+
+def scoring_model(specs):
+    """Name of the model used to score candidates: SCORING_MODEL if its data exist, else the fallback."""
+    return SCORING_MODEL if SCORING_MODEL in specs else FALLBACK_SCORING_MODEL
 
 
 def main():
@@ -115,7 +138,7 @@ def main():
     cv.round(4).to_csv(OUT / "cv_metrics.csv", index=False)
 
     explain = best_model(cv)   # lowest held-out error of any model
-    best = SCORING_MODEL if SCORING_MODEL in specs else best_model(cv, "rf")
+    best = scoring_model(specs)
     est, cols = specs[best]
     print(f"  best held-out model: {explain}; scoring model: {best}")
 

@@ -39,14 +39,14 @@ from pyproj import Transformer
 from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
 
-from features_common import DATA, RAW, fetch, write_features
+from features_common import DATA, FEATURES, MODEL_DIR, RAW, fetch, write_features
 from features_midtown import subway_graph
 
 GTFS_URL = "https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip"
 GTFS_PAGE = "https://new.mta.info/developers"
 STATIONS_URL = "https://data.ny.gov/resource/39hk-dx4f.csv?$limit=5000"
 STATIONS_PAGE = "https://data.ny.gov/Transportation/MTA-Subway-Stations/39hk-dx4f"
-MODEL = DATA / "model"
+MODEL = MODEL_DIR
 REACH_MIN = 30
 CANDIDATE_SPEED_KM_PER_MIN = 0.5   # 30 km/h: extra ride from the nearest station to a new one
 to_utm = Transformer.from_crs("EPSG:4326", "EPSG:32618", always_xy=True).transform
@@ -133,7 +133,7 @@ def main():
     st = st[["station_complex_id", *feats]]
 
     # ---- candidates: two service scenarios, reach from the nearest station complex
-    hexf = pd.read_csv(DATA / "features" / "hex_features.csv", comment="#")
+    hexf = pd.read_csv(FEATURES / "hex_features.csv", comment="#")
     cand = pd.read_csv(MODEL / "candidates.csv", comment="#")[["hex_id"]].merge(
         hexf[["hex_id", "center_lon", "center_lat"]], on="hex_id")
     sx, sy = to_utm(sc.longitude.values, sc.latitude.values)

@@ -1,0 +1,403 @@
+# Neighborhood (2020 NTA) of each hexagon
+# Built 2026-11-29 by scripts/features_neighborhoods.py
+#
+# Sources:
+#   - NYC Department of City Planning, 2020 Neighborhood Tabulation Areas (NYC Open Data 9nt8-h7nd): https://data.cityofnewyork.us/City-Government/2020-Neighborhood-Tabulation-Areas-NTAs-/9nt8-h7nd
+#
+# Columns:
+#   hex_id: hexagon id (matches data/hexgrid.geojson)
+#   nta2020: 2020 NTA code covering the largest share of the hexagon's land
+#   ntaname: NTA name
+#   cdta2020: Community District Tabulation Area code (groups of NTAs; 71 citywide incl. large parks and airports)
+#   cdtaname: CDTA name
+#   nta_share: share of the hexagon's land inside that NTA (0-1)
+#   nta_count: number of NTAs covering at least 5% of the hexagon
+#   nonresidential_nta: 1 if the main NTA is a non-residential NTA (ntatype 5-9: large park, cemetery, airport, military base, Rikers Island), else 0
+#
+# Notes:
+#   Areas computed in UTM 18N (EPSG:32618) on the shoreline-clipped hexagons.
+#
+hex_id,nta2020,ntaname,cdta2020,cdtaname,nta_share,nta_count,nonresidential_nta
+r001c000,SI0305,Tottenville-Charleston,SI03,SI03 South Shore (CD 3 Approximation),0.999,1,0
+r001c001,SI0305,Tottenville-Charleston,SI03,SI03 South Shore (CD 3 Approximation),0.999,1,0
+r001c002,SI0304,Annadale-Huguenot-Prince's Bay-Woodrow,SI03,SI03 South Shore (CD 3 Approximation),0.727,2,0
+r002c001,SI0305,Tottenville-Charleston,SI03,SI03 South Shore (CD 3 Approximation),0.998,1,0
+r002c002,SI0305,Tottenville-Charleston,SI03,SI03 South Shore (CD 3 Approximation),0.61,2,0
+r002c003,SI0304,Annadale-Huguenot-Prince's Bay-Woodrow,SI03,SI03 South Shore (CD 3 Approximation),0.999,1,0
+r002c004,SI0304,Annadale-Huguenot-Prince's Bay-Woodrow,SI03,SI03 South Shore (CD 3 Approximation),0.998,1,0
+r003c001,SI0305,Tottenville-Charleston,SI03,SI03 South Shore (CD 3 Approximation),0.999,1,0
+r003c002,SI0304,Annadale-Huguenot-Prince's Bay-Woodrow,SI03,SI03 South Shore (CD 3 Approximation),0.912,2,0
+r003c003,SI0304,Annadale-Huguenot-Prince's Bay-Woodrow,SI03,SI03 South Shore (CD 3 Approximation),1.0,1,0
+r003c004,SI0304,Annadale-Huguenot-Prince's Bay-Woodrow,SI03,SI03 South Shore (CD 3 Approximation),1.0,1,0
+r003c005,SI0302,Great Kills-Eltingville,SI03,SI03 South Shore (CD 3 Approximation),0.762,2,0
+r003c006,SI9593,Great Kills Park,SI95,SI95 Great Kills Park-Fort Wadsworth (JIA 95 Approximation),0.999,1,1
+r004c001,SI0305,Tottenville-Charleston,SI03,SI03 South Shore (CD 3 Approximation),0.999,1,0
+r004c002,SI0305,Tottenville-Charleston,SI03,SI03 South Shore (CD 3 Approximation),0.652,3,0
+r004c003,SI0304,Annadale-Huguenot-Prince's Bay-Woodrow,SI03,SI03 South Shore (CD 3 Approximation),0.594,2,0
+r004c004,SI0304,Annadale-Huguenot-Prince's Bay-Woodrow,SI03,SI03 South Shore (CD 3 Approximation),0.949,1,0
+r004c005,SI0302,Great Kills-Eltingville,SI03,SI03 South Shore (CD 3 Approximation),0.762,2,0
+r004c006,SI0302,Great Kills-Eltingville,SI03,SI03 South Shore (CD 3 Approximation),0.969,1,0
+r004c007,SI9593,Great Kills Park,SI95,SI95 Great Kills Park-Fort Wadsworth (JIA 95 Approximation),0.994,1,1
+r005c001,SI0305,Tottenville-Charleston,SI03,SI03 South Shore (CD 3 Approximation),0.998,1,0
+r005c002,SI0303,Arden Heights-Rossville,SI03,SI03 South Shore (CD 3 Approximation),0.644,3,0
+r005c003,SI0303,Arden Heights-Rossville,SI03,SI03 South Shore (CD 3 Approximation),0.849,2,0
+r005c004,SI0302,Great Kills-Eltingville,SI03,SI03 South Shore (CD 3 Approximation),0.575,2,0
+r005c005,SI0302,Great Kills-Eltingville,SI03,SI03 South Shore (CD 3 Approximation),1.0,1,0
+r005c006,SI0302,Great Kills-Eltingville,SI03,SI03 South Shore (CD 3 Approximation),0.376,3,0
+r005c007,SI0301,Oakwood-Richmondtown,SI03,SI03 South Shore (CD 3 Approximation),0.83,2,0
+r005c016,QN8492,Jacob Riis Park-Fort Tilden-Breezy Point Tip,QN84,QN84 Jamaica Bay (East) (JIA 84 Approximation),0.765,2,1
+r005c017,QN8492,Jacob Riis Park-Fort Tilden-Breezy Point Tip,QN84,QN84 Jamaica Bay (East) (JIA 84 Approximation),0.774,2,1
+r006c003,SI0391,Freshkills Park (South),SI03,SI03 South Shore (CD 3 Approximation),0.999,1,1
+r006c004,SI0391,Freshkills Park (South),SI03,SI03 South Shore (CD 3 Approximation),0.519,3,1
+r006c005,SI0203,Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights,SI02,SI02 Mid-Island (CD 2 Approximation),0.663,4,0
+r006c006,SI0302,Great Kills-Eltingville,SI03,SI03 South Shore (CD 3 Approximation),0.551,3,0
+r006c007,SI0301,Oakwood-Richmondtown,SI03,SI03 South Shore (CD 3 Approximation),0.713,2,0
+r006c008,SI0202,New Dorp-Midland Beach,SI02,SI02 Mid-Island (CD 2 Approximation),0.582,3,0
+r006c009,SI9592,Miller Field,SI95,SI95 Great Kills Park-Fort Wadsworth (JIA 95 Approximation),0.506,2,1
+r006c013,BK1302,Coney Island-Sea Gate,BK13,BK13 Coney Island-Brighton Beach (CD 13 Approximation),0.995,1,0
+r006c014,BK1302,Coney Island-Sea Gate,BK13,BK13 Coney Island-Brighton Beach (CD 13 Approximation),0.992,1,0
+r006c017,QN1403,Breezy Point-Belle Harbor-Rockaway Park-Broad Channel,QN14,QN14 The Rockaways (CD 14 Approximation),0.997,1,0
+r006c018,QN8492,Jacob Riis Park-Fort Tilden-Breezy Point Tip,QN84,QN84 Jamaica Bay (East) (JIA 84 Approximation),0.705,2,1
+r006c019,QN8492,Jacob Riis Park-Fort Tilden-Breezy Point Tip,QN84,QN84 Jamaica Bay (East) (JIA 84 Approximation),0.942,2,1
+r006c020,QN1403,Breezy Point-Belle Harbor-Rockaway Park-Broad Channel,QN14,QN14 The Rockaways (CD 14 Approximation),0.762,2,0
+r007c003,SI0291,Freshkills Park (North),SI02,SI02 Mid-Island (CD 2 Approximation),0.437,3,1
+r007c004,SI0291,Freshkills Park (North),SI02,SI02 Mid-Island (CD 2 Approximation),0.801,2,1
+r007c005,SI0204,New Springville-Willowbrook-Bulls Head-Travis,SI02,SI02 Mid-Island (CD 2 Approximation),0.555,2,0
+r007c006,SI0203,Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights,SI02,SI02 Mid-Island (CD 2 Approximation),0.963,1,0
+r007c007,SI0203,Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights,SI02,SI02 Mid-Island (CD 2 Approximation),0.519,2,0
+r007c008,SI0202,New Dorp-Midland Beach,SI02,SI02 Mid-Island (CD 2 Approximation),0.718,2,0
+r007c009,SI0201,Grasmere-Arrochar-South Beach-Dongan Hills,SI02,SI02 Mid-Island (CD 2 Approximation),0.797,2,0
+r007c012,BK1302,Coney Island-Sea Gate,BK13,BK13 Coney Island-Brighton Beach (CD 13 Approximation),1.0,1,0
+r007c013,BK1302,Coney Island-Sea Gate,BK13,BK13 Coney Island-Brighton Beach (CD 13 Approximation),0.718,3,0
+r007c014,BK1302,Coney Island-Sea Gate,BK13,BK13 Coney Island-Brighton Beach (CD 13 Approximation),0.515,3,0
+r007c015,BK1503,Sheepshead Bay-Manhattan Beach-Gerritsen Beach,BK15,BK15 Sheepshead Bay-Gravesend (East) (CD 15 Approximation),0.732,2,0
+r007c016,BK1503,Sheepshead Bay-Manhattan Beach-Gerritsen Beach,BK15,BK15 Sheepshead Bay-Gravesend (East) (CD 15 Approximation),0.766,2,0
+r007c018,BK5691,Barren Island-Floyd Bennett Field,BK56,BK56 Jamaica Bay (West) (JIA 56 Approximation),0.703,2,1
+r007c019,QN1403,Breezy Point-Belle Harbor-Rockaway Park-Broad Channel,QN14,QN14 The Rockaways (CD 14 Approximation),0.407,3,0
+r007c020,QN1403,Breezy Point-Belle Harbor-Rockaway Park-Broad Channel,QN14,QN14 The Rockaways (CD 14 Approximation),0.999,1,0
+r007c021,QN1403,Breezy Point-Belle Harbor-Rockaway Park-Broad Channel,QN14,QN14 The Rockaways (CD 14 Approximation),0.843,2,0
+r008c003,SI0204,New Springville-Willowbrook-Bulls Head-Travis,SI02,SI02 Mid-Island (CD 2 Approximation),0.997,1,0
+r008c004,SI0204,New Springville-Willowbrook-Bulls Head-Travis,SI02,SI02 Mid-Island (CD 2 Approximation),0.652,2,0
+r008c005,SI0204,New Springville-Willowbrook-Bulls Head-Travis,SI02,SI02 Mid-Island (CD 2 Approximation),0.679,2,0
+r008c006,SI0204,New Springville-Willowbrook-Bulls Head-Travis,SI02,SI02 Mid-Island (CD 2 Approximation),0.534,2,0
+r008c007,SI0203,Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights,SI02,SI02 Mid-Island (CD 2 Approximation),1.0,1,0
+r008c008,SI0203,Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights,SI02,SI02 Mid-Island (CD 2 Approximation),0.733,2,0
+r008c009,SI0201,Grasmere-Arrochar-South Beach-Dongan Hills,SI02,SI02 Mid-Island (CD 2 Approximation),0.999,1,0
+r008c010,SI0201,Grasmere-Arrochar-South Beach-Dongan Hills,SI02,SI02 Mid-Island (CD 2 Approximation),0.736,2,0
+r008c013,BK1103,Gravesend (West),BK11,BK11 Bensonhurst-Bath Beach (CD 11 Approximation),0.566,3,0
+r008c014,BK1301,Gravesend (South),BK13,BK13 Coney Island-Brighton Beach (CD 13 Approximation),0.42,3,0
+r008c015,BK1501,Gravesend (East)-Homecrest,BK15,BK15 Sheepshead Bay-Gravesend (East) (CD 15 Approximation),0.466,4,0
+r008c016,BK1503,Sheepshead Bay-Manhattan Beach-Gerritsen Beach,BK15,BK15 Sheepshead Bay-Gravesend (East) (CD 15 Approximation),0.963,1,0
+r008c017,BK1891,Marine Park-Plumb Island,BK18,BK18 Canarsie-Flatlands (CD 18 Approximation),0.767,2,1
+r008c018,BK5691,Barren Island-Floyd Bennett Field,BK56,BK56 Jamaica Bay (West) (JIA 56 Approximation),0.795,2,1
+r008c019,BK5691,Barren Island-Floyd Bennett Field,BK56,BK56 Jamaica Bay (West) (JIA 56 Approximation),0.908,2,1
+r008c020,BK5692,Jamaica Bay (West),BK56,BK56 Jamaica Bay (West) (JIA 56 Approximation),0.999,1,1
+r008c021,QN8491,Jamaica Bay (East),QN84,QN84 Jamaica Bay (East) (JIA 84 Approximation),0.729,2,1
+r008c022,QN1402,Rockaway Beach-Arverne-Edgemere,QN14,QN14 The Rockaways (CD 14 Approximation),0.841,2,0
+r008c023,QN1402,Rockaway Beach-Arverne-Edgemere,QN14,QN14 The Rockaways (CD 14 Approximation),0.993,1,0
+r008c024,QN1402,Rockaway Beach-Arverne-Edgemere,QN14,QN14 The Rockaways (CD 14 Approximation),0.734,2,0
+r008c025,QN1401,Far Rockaway-Bayswater,QN14,QN14 The Rockaways (CD 14 Approximation),0.999,1,0
+r009c003,SI0204,New Springville-Willowbrook-Bulls Head-Travis,SI02,SI02 Mid-Island (CD 2 Approximation),1.0,1,0
+r009c004,SI0204,New Springville-Willowbrook-Bulls Head-Travis,SI02,SI02 Mid-Island (CD 2 Approximation),0.938,2,0
+r009c005,SI0204,New Springville-Willowbrook-Bulls Head-Travis,SI02,SI02 Mid-Island (CD 2 Approximation),0.715,2,0
+r009c006,SI0203,Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights,SI02,SI02 Mid-Island (CD 2 Approximation),0.52,2,0
+r009c007,SI0203,Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights,SI02,SI02 Mid-Island (CD 2 Approximation),0.693,2,0
+r009c008,SI0203,Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights,SI02,SI02 Mid-Island (CD 2 Approximation),0.353,4,0
+r009c009,SI0103,Rosebank-Shore Acres-Park Hill,SI01,SI01 North Shore (CD 1 Equivalent),0.687,2,0
+r009c010,SI9561,Fort Wadsworth,SI95,SI95 Great Kills Park-Fort Wadsworth (JIA 95 Approximation),0.717,2,1
+r009c011,BK1061,Fort Hamilton,BK10,BK10 Bay Ridge-Dyker Heights (CD 10 Approximation),0.555,3,1
+r009c012,BK1102,Bath Beach,BK11,BK11 Bensonhurst-Bath Beach (CD 11 Approximation),0.603,3,0
+r009c013,BK1101,Bensonhurst,BK11,BK11 Bensonhurst-Bath Beach (CD 11 Approximation),0.663,2,0
+r009c014,BK1501,Gravesend (East)-Homecrest,BK15,BK15 Sheepshead Bay-Gravesend (East) (CD 15 Approximation),0.505,4,0
+r009c015,BK1502,Madison,BK15,BK15 Sheepshead Bay-Gravesend (East) (CD 15 Approximation),0.816,3,0
+r009c016,BK1802,Marine Park-Mill Basin-Bergen Beach,BK18,BK18 Canarsie-Flatlands (CD 18 Approximation),0.449,4,0
+r009c017,BK1802,Marine Park-Mill Basin-Bergen Beach,BK18,BK18 Canarsie-Flatlands (CD 18 Approximation),0.549,4,0
+r009c018,BK5691,Barren Island-Floyd Bennett Field,BK56,BK56 Jamaica Bay (West) (JIA 56 Approximation),0.705,2,1
+r009c020,BK5692,Jamaica Bay (West),BK56,BK56 Jamaica Bay (West) (JIA 56 Approximation),0.99,1,1
+r009c021,QN1403,Breezy Point-Belle Harbor-Rockaway Park-Broad Channel,QN14,QN14 The Rockaways (CD 14 Approximation),0.717,2,0
+r009c022,QN8491,Jamaica Bay (East),QN84,QN84 Jamaica Bay (East) (JIA 84 Approximation),0.836,2,1
+r009c023,QN1491,Rockaway Community Park,QN14,QN14 The Rockaways (CD 14 Approximation),0.642,3,1
+r009c024,QN1401,Far Rockaway-Bayswater,QN14,QN14 The Rockaways (CD 14 Approximation),0.989,1,0
+r009c025,QN1401,Far Rockaway-Bayswater,QN14,QN14 The Rockaways (CD 14 Approximation),0.999,1,0
+r010c003,SI0204,New Springville-Willowbrook-Bulls Head-Travis,SI02,SI02 Mid-Island (CD 2 Approximation),0.999,1,0
+r010c004,SI0204,New Springville-Willowbrook-Bulls Head-Travis,SI02,SI02 Mid-Island (CD 2 Approximation),0.894,2,0
+r010c005,SI0107,Mariner's Harbor-Arlington-Graniteville,SI01,SI01 North Shore (CD 1 Equivalent),0.702,2,0
+r010c006,SI0105,Westerleigh-Castleton Corners,SI01,SI01 North Shore (CD 1 Equivalent),0.636,3,0
+r010c007,SI0105,Westerleigh-Castleton Corners,SI01,SI01 North Shore (CD 1 Equivalent),0.838,3,0
+r010c008,SI0104,West New Brighton-Silver Lake-Grymes Hill,SI01,SI01 North Shore (CD 1 Equivalent),0.812,2,0
+r010c009,SI0102,Tompkinsville-Stapleton-Clifton-Fox Hills,SI01,SI01 North Shore (CD 1 Equivalent),0.512,3,0
+r010c010,SI0103,Rosebank-Shore Acres-Park Hill,SI01,SI01 North Shore (CD 1 Equivalent),0.984,1,0
+r010c011,BK1001,Bay Ridge,BK10,BK10 Bay Ridge-Dyker Heights (CD 10 Approximation),1.0,1,0
+r010c012,BK1001,Bay Ridge,BK10,BK10 Bay Ridge-Dyker Heights (CD 10 Approximation),0.481,3,0
+r010c013,BK1101,Bensonhurst,BK11,BK11 Bensonhurst-Bath Beach (CD 11 Approximation),0.614,3,0
+r010c014,BK1204,Mapleton-Midwood (West),BK12,BK12 Borough Park-Kensington (CD 12 Approximation),0.639,3,0
+r010c015,BK1403,Midwood,BK14,BK14 Flatbush-Midwood (CD 14 Approximation),0.788,2,0
+r010c016,BK1801,Flatlands,BK18,BK18 Canarsie-Flatlands (CD 18 Approximation),0.573,3,0
+r010c017,BK1802,Marine Park-Mill Basin-Bergen Beach,BK18,BK18 Canarsie-Flatlands (CD 18 Approximation),0.533,2,0
+r010c018,BK1802,Marine Park-Mill Basin-Bergen Beach,BK18,BK18 Canarsie-Flatlands (CD 18 Approximation),0.464,3,0
+r010c019,BK5692,Jamaica Bay (West),BK56,BK56 Jamaica Bay (West) (JIA 56 Approximation),0.999,1,1
+r010c021,QN8491,Jamaica Bay (East),QN84,QN84 Jamaica Bay (East) (JIA 84 Approximation),0.77,2,1
+r010c022,QN8491,Jamaica Bay (East),QN84,QN84 Jamaica Bay (East) (JIA 84 Approximation),0.793,2,1
+r010c023,QN8491,Jamaica Bay (East),QN84,QN84 Jamaica Bay (East) (JIA 84 Approximation),0.96,1,1
+r010c024,QN8491,Jamaica Bay (East),QN84,QN84 Jamaica Bay (East) (JIA 84 Approximation),0.383,3,1
+r011c003,SI0107,Mariner's Harbor-Arlington-Graniteville,SI01,SI01 North Shore (CD 1 Equivalent),0.601,2,0
+r011c004,SI0107,Mariner's Harbor-Arlington-Graniteville,SI01,SI01 North Shore (CD 1 Equivalent),1.0,1,0
+r011c005,SI0107,Mariner's Harbor-Arlington-Graniteville,SI01,SI01 North Shore (CD 1 Equivalent),0.877,2,0
+r011c006,SI0106,Port Richmond,SI01,SI01 North Shore (CD 1 Equivalent),0.92,2,0
+r011c007,SI0104,West New Brighton-Silver Lake-Grymes Hill,SI01,SI01 North Shore (CD 1 Equivalent),0.864,2,0
+r011c008,SI0104,West New Brighton-Silver Lake-Grymes Hill,SI01,SI01 North Shore (CD 1 Equivalent),0.664,2,0
+r011c009,SI0102,Tompkinsville-Stapleton-Clifton-Fox Hills,SI01,SI01 North Shore (CD 1 Equivalent),0.733,2,0
+r011c011,BK1001,Bay Ridge,BK10,BK10 Bay Ridge-Dyker Heights (CD 10 Approximation),0.954,1,0
+r011c012,BK1002,Dyker Heights,BK10,BK10 Bay Ridge-Dyker Heights (CD 10 Approximation),0.316,5,0
+r011c013,BK1202,Borough Park,BK12,BK12 Borough Park-Kensington (CD 12 Approximation),0.984,1,0
+r011c014,BK1402,Flatbush (West)-Ditmas Park-Parkville,BK14,BK14 Flatbush-Midwood (CD 14 Approximation),0.552,5,0
+r011c015,BK1401,Flatbush,BK14,BK14 Flatbush-Midwood (CD 14 Approximation),0.404,5,0
+r011c016,BK1801,Flatlands,BK18,BK18 Canarsie-Flatlands (CD 18 Approximation),0.725,2,0
+r011c017,BK1803,Canarsie,BK18,BK18 Canarsie-Flatlands (CD 18 Approximation),0.887,2,0
+r011c018,BK1803,Canarsie,BK18,BK18 Canarsie-Flatlands (CD 18 Approximation),0.625,2,0
+r011c019,BK5692,Jamaica Bay (West),BK56,BK56 Jamaica Bay (West) (JIA 56 Approximation),0.558,2,1
+r011c020,BK5692,Jamaica Bay (West),BK56,BK56 Jamaica Bay (West) (JIA 56 Approximation),0.988,1,1
+r011c021,QN8491,Jamaica Bay (East),QN84,QN84 Jamaica Bay (East) (JIA 84 Approximation),0.999,1,1
+r011c023,QN8381,John F. Kennedy International Airport,QN83,QN83 JFK International Airport (JIA 83 Approximation),0.999,1,1
+r011c024,QN8381,John F. Kennedy International Airport,QN83,QN83 JFK International Airport (JIA 83 Approximation),0.999,1,1
+r011c025,QN8381,John F. Kennedy International Airport,QN83,QN83 JFK International Airport (JIA 83 Approximation),0.505,2,1
+r012c004,SI0107,Mariner's Harbor-Arlington-Graniteville,SI01,SI01 North Shore (CD 1 Equivalent),0.995,1,0
+r012c008,SI0191,Snug Harbor,SI01,SI01 North Shore (CD 1 Equivalent),0.42,3,1
+r012c009,SI0101,St. George-New Brighton,SI01,SI01 North Shore (CD 1 Equivalent),0.999,1,0
+r012c012,BK0702,Sunset Park (West),BK07,BK07 Sunset Park-Windsor Terrace (CD 7 Approximation),0.95,1,0
+r012c013,BK0703,Sunset Park (Central),BK07,BK07 Sunset Park-Windsor Terrace (CD 7 Approximation),0.326,4,0
+r012c014,BK1203,Kensington,BK12,BK12 Borough Park-Kensington (CD 12 Approximation),0.376,4,0
+r012c015,BK1401,Flatbush,BK14,BK14 Flatbush-Midwood (CD 14 Approximation),0.446,3,0
+r012c016,BK1703,East Flatbush-Rugby,BK17,BK17 East Flatbush (CD 17 Approximation),0.359,4,0
+r012c017,BK1803,Canarsie,BK18,BK18 Canarsie-Flatlands (CD 18 Approximation),0.398,3,0
+r012c018,BK1803,Canarsie,BK18,BK18 Canarsie-Flatlands (CD 18 Approximation),0.759,2,0
+r012c019,BK0504,Spring Creek-Starrett City,BK05,BK05 East New York-Cypress Hills (CD 5 Approximation),0.645,2,0
+r012c020,BK5693,Shirley Chisholm State Park,BK56,BK56 Jamaica Bay (West) (JIA 56 Approximation),0.58,2,1
+r012c021,QN1003,Howard Beach-Lindenwood,QN10,QN10 South Ozone Park-Howard Beach (CD 10 Approximation),0.65,2,0
+r012c022,QN8381,John F. Kennedy International Airport,QN83,QN83 JFK International Airport (JIA 83 Approximation),0.999,1,1
+r012c023,QN8381,John F. Kennedy International Airport,QN83,QN83 JFK International Airport (JIA 83 Approximation),1.0,1,1
+r012c024,QN8381,John F. Kennedy International Airport,QN83,QN83 JFK International Airport (JIA 83 Approximation),1.0,1,1
+r012c025,QN8381,John F. Kennedy International Airport,QN83,QN83 JFK International Airport (JIA 83 Approximation),0.64,3,1
+r012c026,QN1307,Rosedale,QN13,QN13 Queens Village-Bellerose-Rosedale (CD 13 Approximation),1.0,1,0
+r013c012,BK0702,Sunset Park (West),BK07,BK07 Sunset Park-Windsor Terrace (CD 7 Approximation),0.915,2,0
+r013c013,BK0702,Sunset Park (West),BK07,BK07 Sunset Park-Windsor Terrace (CD 7 Approximation),0.29,4,0
+r013c014,BK5591,Prospect Park,BK55,BK55 Prospect Park (JIA 55 Approximation),0.747,3,1
+r013c015,BK0902,Prospect Lefferts Gardens-Wingate,BK09,BK09 Crown Heights (South) (CD 9 Approximation),0.583,3,0
+r013c016,BK1704,East Flatbush-Remsen Village,BK17,BK17 East Flatbush (CD 17 Approximation),0.319,5,0
+r013c017,BK1602,Brownsville,BK16,BK16 Ocean Hill-Brownsville (CD 16 Approximation),0.701,3,0
+r013c018,BK0503,East New York-New Lots,BK05,BK05 East New York-Cypress Hills (CD 5 Approximation),0.908,2,0
+r013c019,BK0505,East New York-City Line,BK05,BK05 East New York-Cypress Hills (CD 5 Approximation),0.359,4,0
+r013c020,QN1003,Howard Beach-Lindenwood,QN10,QN10 South Ozone Park-Howard Beach (CD 10 Approximation),0.936,2,0
+r013c021,QN8381,John F. Kennedy International Airport,QN83,QN83 JFK International Airport (JIA 83 Approximation),0.573,3,1
+r013c022,QN8381,John F. Kennedy International Airport,QN83,QN83 JFK International Airport (JIA 83 Approximation),0.892,2,1
+r013c023,QN8381,John F. Kennedy International Airport,QN83,QN83 JFK International Airport (JIA 83 Approximation),0.788,2,1
+r013c024,QN1306,Springfield Gardens (South)-Brookville,QN13,QN13 Queens Village-Bellerose-Rosedale (CD 13 Approximation),0.771,2,0
+r013c025,QN1306,Springfield Gardens (South)-Brookville,QN13,QN13 Queens Village-Bellerose-Rosedale (CD 13 Approximation),0.501,2,0
+r013c026,QN1307,Rosedale,QN13,QN13 Queens Village-Bellerose-Rosedale (CD 13 Approximation),0.998,1,0
+r014c012,BK0601,Carroll Gardens-Cobble Hill-Gowanus-Red Hook,BK06,BK06 Park Slope-Carroll Gardens (CD 6 Approximation),0.999,1,0
+r014c013,BK0601,Carroll Gardens-Cobble Hill-Gowanus-Red Hook,BK06,BK06 Park Slope-Carroll Gardens (CD 6 Approximation),0.938,2,0
+r014c014,BK0602,Park Slope,BK06,BK06 Park Slope-Carroll Gardens (CD 6 Approximation),0.688,4,0
+r014c015,BK0802,Crown Heights (North),BK08,BK08 Crown Heights (North) (CD 8 Approximation),0.443,5,0
+r014c016,BK0802,Crown Heights (North),BK08,BK08 Crown Heights (North) (CD 8 Approximation),0.644,3,0
+r014c017,BK1601,Ocean Hill,BK16,BK16 Ocean Hill-Brownsville (CD 16 Approximation),0.503,4,0
+r014c018,BK0502,East New York (North),BK05,BK05 East New York-Cypress Hills (CD 5 Approximation),0.612,4,0
+r014c019,BK0505,East New York-City Line,BK05,BK05 East New York-Cypress Hills (CD 5 Approximation),0.393,4,0
+r014c020,QN1002,Ozone Park,QN10,QN10 South Ozone Park-Howard Beach (CD 10 Approximation),0.41,3,0
+r014c021,QN1001,South Ozone Park,QN10,QN10 South Ozone Park-Howard Beach (CD 10 Approximation),0.554,3,0
+r014c022,QN1001,South Ozone Park,QN10,QN10 South Ozone Park-Howard Beach (CD 10 Approximation),1.0,1,0
+r014c023,QN1203,Baisley Park,QN12,QN12 Jamaica-St. Albans-Hollis (CD 12 Approximation),0.7,4,0
+r014c024,QN1204,Springfield Gardens (North)-Rochdale Village,QN12,QN12 Jamaica-St. Albans-Hollis (CD 12 Approximation),0.818,2,0
+r014c025,QN1305,Laurelton,QN13,QN13 Queens Village-Bellerose-Rosedale (CD 13 Approximation),0.626,4,0
+r014c026,QN1307,Rosedale,QN13,QN13 Queens Village-Bellerose-Rosedale (CD 13 Approximation),0.594,2,0
+r015c011,MN0191,The Battery-Governors Island-Ellis Island-Liberty Island,MN01,MN01 Financial District-Tribeca (CD 1 Equivalent),0.999,1,1
+r015c012,BK0601,Carroll Gardens-Cobble Hill-Gowanus-Red Hook,BK06,BK06 Park Slope-Carroll Gardens (CD 6 Approximation),0.616,2,0
+r015c013,BK0202,Downtown Brooklyn-DUMBO-Boerum Hill,BK02,BK02 Downtown Brooklyn-Fort Greene (CD 2 Approximation),0.421,4,0
+r015c014,BK0204,Clinton Hill,BK02,BK02 Downtown Brooklyn-Fort Greene (CD 2 Approximation),0.464,4,0
+r015c015,BK0301,Bedford-Stuyvesant (West),BK03,BK03 Bedford-Stuyvesant (CD 3 Approximation),0.825,2,0
+r015c016,BK0302,Bedford-Stuyvesant (East),BK03,BK03 Bedford-Stuyvesant (CD 3 Approximation),0.797,2,0
+r015c017,BK0402,Bushwick (East),BK04,BK04 Bushwick (CD 4 Equivalent),0.533,4,0
+r015c018,QN0574,Highland Park-Cypress Hills Cemeteries (North),QN05,QN05 Ridgewood-Maspeth-Middle Village (CD 5 Approximation),0.487,3,1
+r015c019,QN0905,Woodhaven,QN09,QN09 Kew Gardens-Richmond Hill-Woodhaven (CD 9 Approximation),0.397,5,0
+r015c020,QN0904,Ozone Park (North),QN09,QN09 Kew Gardens-Richmond Hill-Woodhaven (CD 9 Approximation),0.459,4,0
+r015c021,QN1001,South Ozone Park,QN10,QN10 South Ozone Park-Howard Beach (CD 10 Approximation),0.649,2,0
+r015c022,QN1202,South Jamaica,QN12,QN12 Jamaica-St. Albans-Hollis (CD 12 Approximation),0.371,3,0
+r015c023,QN1203,Baisley Park,QN12,QN12 Jamaica-St. Albans-Hollis (CD 12 Approximation),0.701,3,0
+r015c024,QN1205,St. Albans,QN12,QN12 Jamaica-St. Albans-Hollis (CD 12 Approximation),0.831,2,0
+r015c025,QN1305,Laurelton,QN13,QN13 Queens Village-Bellerose-Rosedale (CD 13 Approximation),0.399,4,0
+r015c026,QN1304,Cambria Heights,QN13,QN13 Queens Village-Bellerose-Rosedale (CD 13 Approximation),0.57,3,0
+r016c012,MN0101,Financial District-Battery Park City,MN01,MN01 Financial District-Tribeca (CD 1 Equivalent),0.829,2,0
+r016c013,BK0201,Brooklyn Heights,BK02,BK02 Downtown Brooklyn-Fort Greene (CD 2 Approximation),0.436,3,0
+r016c014,BK0202,Downtown Brooklyn-DUMBO-Boerum Hill,BK02,BK02 Downtown Brooklyn-Fort Greene (CD 2 Approximation),0.427,3,0
+r016c015,BK0103,South Williamsburg,BK01,BK01 Williamsburg-Greenpoint (CD 1 Equivalent),0.493,5,0
+r016c016,BK0104,East Williamsburg,BK01,BK01 Williamsburg-Greenpoint (CD 1 Equivalent),0.37,4,0
+r016c017,BK0401,Bushwick (West),BK04,BK04 Bushwick (CD 4 Equivalent),0.465,3,0
+r016c018,QN0502,Ridgewood,QN05,QN05 Ridgewood-Maspeth-Middle Village (CD 5 Approximation),0.605,3,0
+r016c019,QN0574,Highland Park-Cypress Hills Cemeteries (North),QN05,QN05 Ridgewood-Maspeth-Middle Village (CD 5 Approximation),0.433,3,1
+r016c020,QN8291,Forest Park,QN82,QN82 Forest Park (JIA 82 Approximation),0.493,3,1
+r016c021,QN0902,Richmond Hill,QN09,QN09 Kew Gardens-Richmond Hill-Woodhaven (CD 9 Approximation),0.656,3,0
+r016c022,QN1201,Jamaica,QN12,QN12 Jamaica-St. Albans-Hollis (CD 12 Approximation),0.415,5,0
+r016c023,QN1202,South Jamaica,QN12,QN12 Jamaica-St. Albans-Hollis (CD 12 Approximation),0.537,2,0
+r016c024,QN1205,St. Albans,QN12,QN12 Jamaica-St. Albans-Hollis (CD 12 Approximation),0.712,3,0
+r016c025,QN1205,St. Albans,QN12,QN12 Jamaica-St. Albans-Hollis (CD 12 Approximation),0.714,4,0
+r016c026,QN1304,Cambria Heights,QN13,QN13 Queens Village-Bellerose-Rosedale (CD 13 Approximation),0.789,2,0
+r017c012,MN0102,Tribeca-Civic Center,MN01,MN01 Financial District-Tribeca (CD 1 Equivalent),0.515,3,0
+r017c013,MN0302,Lower East Side,MN03,MN03 Lower East Side-Chinatown (CD 3 Equivalent),0.546,3,0
+r017c014,BK0102,Williamsburg,BK01,BK01 Williamsburg-Greenpoint (CD 1 Equivalent),0.781,2,0
+r017c015,BK0104,East Williamsburg,BK01,BK01 Williamsburg-Greenpoint (CD 1 Equivalent),0.579,3,0
+r017c016,BK0104,East Williamsburg,BK01,BK01 Williamsburg-Greenpoint (CD 1 Equivalent),0.694,3,0
+r017c017,QN0501,Maspeth,QN05,QN05 Ridgewood-Maspeth-Middle Village (CD 5 Approximation),0.55,2,0
+r017c018,QN0504,Middle Village,QN05,QN05 Ridgewood-Maspeth-Middle Village (CD 5 Approximation),0.465,4,0
+r017c019,QN0573,St. John Cemetery,QN05,QN05 Ridgewood-Maspeth-Middle Village (CD 5 Approximation),0.313,5,1
+r017c020,QN0602,Forest Hills,QN06,QN06 Forest Hills-Rego Park (CD 6 Approximation),0.807,3,0
+r017c021,QN0901,Kew Gardens,QN09,QN09 Kew Gardens-Richmond Hill-Woodhaven (CD 9 Approximation),0.391,5,0
+r017c022,QN0805,Jamaica Hills-Briarwood,QN08,QN08 Fresh Meadows-Hillcrest-Briarwood (CD 8 Approximation),0.573,4,0
+r017c023,QN0804,Jamaica Estates-Holliswood,QN08,QN08 Fresh Meadows-Hillcrest-Briarwood (CD 8 Approximation),0.484,2,0
+r017c024,QN1206,Hollis,QN12,QN12 Jamaica-St. Albans-Hollis (CD 12 Approximation),0.739,4,0
+r017c025,QN1303,Queens Village,QN13,QN13 Queens Village-Bellerose-Rosedale (CD 13 Approximation),0.994,1,0
+r017c026,QN1303,Queens Village,QN13,QN13 Queens Village-Bellerose-Rosedale (CD 13 Approximation),1.0,1,0
+r018c012,MN0203,West Village,MN02,MN02 Greenwich Village-SoHo (CD 2 Equivalent),0.515,3,0
+r018c013,MN0202,Greenwich Village,MN02,MN02 Greenwich Village-SoHo (CD 2 Equivalent),0.363,4,0
+r018c014,MN0303,East Village,MN03,MN03 Lower East Side-Chinatown (CD 3 Equivalent),0.653,3,0
+r018c015,BK0101,Greenpoint,BK01,BK01 Williamsburg-Greenpoint (CD 1 Equivalent),0.808,2,0
+r018c016,BK0101,Greenpoint,BK01,BK01 Williamsburg-Greenpoint (CD 1 Equivalent),0.414,3,0
+r018c017,QN0501,Maspeth,QN05,QN05 Ridgewood-Maspeth-Middle Village (CD 5 Approximation),0.495,3,0
+r018c018,QN0501,Maspeth,QN05,QN05 Ridgewood-Maspeth-Middle Village (CD 5 Approximation),0.804,2,0
+r018c019,QN0504,Middle Village,QN05,QN05 Ridgewood-Maspeth-Middle Village (CD 5 Approximation),0.507,3,0
+r018c020,QN0602,Forest Hills,QN06,QN06 Forest Hills-Rego Park (CD 6 Approximation),0.705,2,0
+r018c021,QN8191,Flushing Meadows-Corona Park,QN81,QN81 Flushing Meadows-Corona Park (JIA 81 Approximation),0.454,4,1
+r018c022,QN0801,Kew Gardens Hills,QN08,QN08 Fresh Meadows-Hillcrest-Briarwood (CD 8 Approximation),0.582,2,0
+r018c023,QN0802,Pomonok-Electchester-Hillcrest,QN08,QN08 Fresh Meadows-Hillcrest-Briarwood (CD 8 Approximation),0.52,3,0
+r018c024,QN0804,Jamaica Estates-Holliswood,QN08,QN08 Fresh Meadows-Hillcrest-Briarwood (CD 8 Approximation),0.535,3,0
+r018c025,QN1303,Queens Village,QN13,QN13 Queens Village-Bellerose-Rosedale (CD 13 Approximation),0.565,3,0
+r018c026,QN1302,Bellerose,QN13,QN13 Queens Village-Bellerose-Rosedale (CD 13 Approximation),0.518,2,0
+r018c027,QN1302,Bellerose,QN13,QN13 Queens Village-Bellerose-Rosedale (CD 13 Approximation),0.685,2,0
+r019c012,MN0401,Chelsea-Hudson Yards,MN04,MN04 Chelsea-Hell's Kitchen (CD 4 Approximation),0.597,2,0
+r019c013,MN0501,Midtown South-Flatiron-Union Square,MN05,MN05 Midtown-Flatiron-Union Square (CD 5 Approximation),0.476,4,0
+r019c014,MN0603,Murray Hill-Kips Bay,MN06,MN06 East Midtown-Murray Hill (CD 6 Approximation),0.661,2,0
+r019c015,QN0201,Long Island City-Hunters Point,QN02,QN02 Long Island City-Sunnyside-Woodside (CD 2 Approximation),0.662,3,0
+r019c016,QN0202,Sunnyside,QN02,QN02 Long Island City-Sunnyside-Woodside (CD 2 Approximation),0.901,2,0
+r019c017,QN0203,Woodside,QN02,QN02 Long Island City-Sunnyside-Woodside (CD 2 Approximation),0.714,3,0
+r019c018,QN0401,Elmhurst,QN04,QN04 Elmhurst-Corona (CD 4 Approximation),0.758,3,0
+r019c019,QN0402,Corona,QN04,QN04 Elmhurst-Corona (CD 4 Approximation),0.563,3,0
+r019c020,QN8191,Flushing Meadows-Corona Park,QN81,QN81 Flushing Meadows-Corona Park (JIA 81 Approximation),0.673,4,1
+r019c021,QN0706,Queensboro Hill,QN07,QN07 Flushing-Murray Hill-Whitestone (CD 7 Approximation),0.581,3,0
+r019c022,QN0791,Kissena Park,QN07,QN07 Flushing-Murray Hill-Whitestone (CD 7 Approximation),0.302,5,1
+r019c023,QN0803,Fresh Meadows-Utopia,QN08,QN08 Fresh Meadows-Hillcrest-Briarwood (CD 8 Approximation),0.594,2,0
+r019c024,QN1104,Oakland Gardens-Hollis Hills,QN11,QN11 Auburndale-Bayside-Douglaston (CD 11 Approximation),0.624,2,0
+r019c025,QN1302,Bellerose,QN13,QN13 Queens Village-Bellerose-Rosedale (CD 13 Approximation),0.363,3,0
+r019c026,QN1302,Bellerose,QN13,QN13 Queens Village-Bellerose-Rosedale (CD 13 Approximation),0.815,2,0
+r019c027,QN1301,Glen Oaks-Floral Park-New Hyde Park,QN13,QN13 Queens Village-Bellerose-Rosedale (CD 13 Approximation),0.999,1,0
+r020c013,MN0401,Chelsea-Hudson Yards,MN04,MN04 Chelsea-Hell's Kitchen (CD 4 Approximation),0.589,4,0
+r020c014,MN0502,Midtown-Times Square,MN05,MN05 Midtown-Flatiron-Union Square (CD 5 Approximation),0.594,3,0
+r020c015,MN0801,Upper East Side-Lenox Hill-Roosevelt Island,MN08,MN08 Upper East Side-Roosevelt Island (CD 8 Equivalent),0.343,4,0
+r020c016,QN0105,Queensbridge-Ravenswood-Dutch Kills,QN01,QN01 Astoria-Queensbridge (CD 1 Equivalent),0.687,4,0
+r020c017,QN0104,Astoria (East)-Woodside (North),QN01,QN01 Astoria-Queensbridge (CD 1 Equivalent),0.479,6,0
+r020c018,QN0301,Jackson Heights,QN03,QN03 Jackson Heights-East Elmhurst (CD 3 Approximation),0.635,3,0
+r020c019,QN0301,Jackson Heights,QN03,QN03 Jackson Heights-East Elmhurst (CD 3 Approximation),0.535,4,0
+r020c020,QN8191,Flushing Meadows-Corona Park,QN81,QN81 Flushing Meadows-Corona Park (JIA 81 Approximation),0.434,4,1
+r020c021,QN0707,Flushing-Willets Point,QN07,QN07 Flushing-Murray Hill-Whitestone (CD 7 Approximation),0.622,3,0
+r020c022,QN0705,East Flushing,QN07,QN07 Flushing-Murray Hill-Whitestone (CD 7 Approximation),0.747,3,0
+r020c023,QN1101,Auburndale,QN11,QN11 Auburndale-Bayside-Douglaston (CD 11 Approximation),0.581,3,0
+r020c024,QN1102,Bayside,QN11,QN11 Auburndale-Bayside-Douglaston (CD 11 Approximation),0.681,2,0
+r020c025,QN1102,Bayside,QN11,QN11 Auburndale-Bayside-Douglaston (CD 11 Approximation),0.453,3,0
+r020c026,QN1103,Douglaston-Little Neck,QN11,QN11 Auburndale-Bayside-Douglaston (CD 11 Approximation),0.741,4,0
+r020c027,QN1301,Glen Oaks-Floral Park-New Hyde Park,QN13,QN13 Queens Village-Bellerose-Rosedale (CD 13 Approximation),0.986,1,0
+r021c013,MN0402,Hell's Kitchen,MN04,MN04 Chelsea-Hell's Kitchen (CD 4 Approximation),0.429,4,0
+r021c014,MN0802,Upper East Side-Carnegie Hill,MN08,MN08 Upper East Side-Roosevelt Island (CD 8 Equivalent),0.369,3,0
+r021c015,MN0801,Upper East Side-Lenox Hill-Roosevelt Island,MN08,MN08 Upper East Side-Roosevelt Island (CD 8 Equivalent),0.495,3,0
+r021c016,QN0103,Astoria (Central),QN01,QN01 Astoria-Queensbridge (CD 1 Equivalent),0.518,4,0
+r021c017,QN0101,Astoria (North)-Ditmars-Steinway,QN01,QN01 Astoria-Queensbridge (CD 1 Equivalent),0.517,3,0
+r021c018,QN0302,East Elmhurst,QN03,QN03 Jackson Heights-East Elmhurst (CD 3 Approximation),0.359,4,0
+r021c019,QN0302,East Elmhurst,QN03,QN03 Jackson Heights-East Elmhurst (CD 3 Approximation),0.54,2,0
+r021c020,QN0701,College Point,QN07,QN07 Flushing-Murray Hill-Whitestone (CD 7 Approximation),0.597,2,0
+r021c021,QN0704,Murray Hill-Broadway Flushing,QN07,QN07 Flushing-Murray Hill-Whitestone (CD 7 Approximation),0.607,2,0
+r021c022,QN0704,Murray Hill-Broadway Flushing,QN07,QN07 Flushing-Murray Hill-Whitestone (CD 7 Approximation),0.924,1,0
+r021c023,QN1101,Auburndale,QN11,QN11 Auburndale-Bayside-Douglaston (CD 11 Approximation),0.551,2,0
+r021c024,QN1102,Bayside,QN11,QN11 Auburndale-Bayside-Douglaston (CD 11 Approximation),0.784,3,0
+r021c025,QN1103,Douglaston-Little Neck,QN11,QN11 Auburndale-Bayside-Douglaston (CD 11 Approximation),0.886,2,0
+r021c026,QN1103,Douglaston-Little Neck,QN11,QN11 Auburndale-Bayside-Douglaston (CD 11 Approximation),0.976,1,0
+r022c014,MN0702,Upper West Side (Central),MN07,MN07 Upper West Side (CD 7 Approximation),0.576,3,0
+r022c015,MN0802,Upper East Side-Carnegie Hill,MN08,MN08 Upper East Side-Roosevelt Island (CD 8 Equivalent),0.348,4,0
+r022c016,MN1191,Randall's Island,MN11,MN11 East Harlem (CD 11 Equivalent),0.403,4,1
+r022c017,QN0101,Astoria (North)-Ditmars-Steinway,QN01,QN01 Astoria-Queensbridge (CD 1 Equivalent),0.834,3,0
+r022c018,QN0101,Astoria (North)-Ditmars-Steinway,QN01,QN01 Astoria-Queensbridge (CD 1 Equivalent),0.984,1,0
+r022c019,QN8081,LaGuardia Airport,QN80,QN80 LaGuardia Airport (JIA 80 Approximation),0.783,2,1
+r022c020,QN0701,College Point,QN07,QN07 Flushing-Murray Hill-Whitestone (CD 7 Approximation),0.998,1,0
+r022c021,QN0701,College Point,QN07,QN07 Flushing-Murray Hill-Whitestone (CD 7 Approximation),0.879,2,0
+r022c022,QN0702,Whitestone-Beechhurst,QN07,QN07 Flushing-Murray Hill-Whitestone (CD 7 Approximation),0.732,2,0
+r022c023,QN0703,Bay Terrace-Clearview,QN07,QN07 Flushing-Murray Hill-Whitestone (CD 7 Approximation),0.869,3,0
+r022c024,QN0703,Bay Terrace-Clearview,QN07,QN07 Flushing-Murray Hill-Whitestone (CD 7 Approximation),0.539,2,0
+r022c025,QN1103,Douglaston-Little Neck,QN11,QN11 Auburndale-Bayside-Douglaston (CD 11 Approximation),0.997,1,0
+r023c014,MN0703,Upper West Side-Manhattan Valley,MN07,MN07 Upper West Side (CD 7 Approximation),0.439,3,0
+r023c015,MN1101,East Harlem (South),MN11,MN11 East Harlem (CD 11 Equivalent),0.38,4,0
+r023c016,MN1191,Randall's Island,MN11,MN11 East Harlem (CD 11 Equivalent),0.667,3,1
+r023c017,BX0101,Mott Haven-Port Morris,BX01,BX01 Melrose-Mott Haven-Port Morris (CD 1 Approximation),0.471,4,0
+r023c018,QN0151,Rikers Island,QN01,QN01 Astoria-Queensbridge (CD 1 Equivalent),0.961,1,1
+r023c020,QN0701,College Point,QN07,QN07 Flushing-Murray Hill-Whitestone (CD 7 Approximation),0.998,1,0
+r023c021,QN0702,Whitestone-Beechhurst,QN07,QN07 Flushing-Murray Hill-Whitestone (CD 7 Approximation),0.705,2,0
+r023c022,QN0702,Whitestone-Beechhurst,QN07,QN07 Flushing-Murray Hill-Whitestone (CD 7 Approximation),0.994,1,0
+r023c023,QN0761,Fort Totten,QN07,QN07 Flushing-Murray Hill-Whitestone (CD 7 Approximation),0.564,2,1
+r024c014,MN0901,Morningside Heights,MN09,MN09 Morningside Heights-Hamilton Heights (CD 9 Equivalent),0.646,2,0
+r024c015,MN0901,Morningside Heights,MN09,MN09 Morningside Heights-Hamilton Heights (CD 9 Equivalent),0.454,4,0
+r024c016,MN1102,East Harlem (North),MN11,MN11 East Harlem (CD 11 Equivalent),0.449,3,0
+r024c017,BX0101,Mott Haven-Port Morris,BX01,BX01 Melrose-Mott Haven-Port Morris (CD 1 Approximation),0.9,2,0
+r024c018,BX0201,Hunts Point,BX02,BX02 Longwood-Hunts Point (CD 2 Approximation),0.803,3,0
+r024c019,BX0201,Hunts Point,BX02,BX02 Longwood-Hunts Point (CD 2 Approximation),0.854,2,0
+r024c020,BX0902,Soundview-Clason Point,BX09,BX09 Soundview-Parkchester (CD 9 Approximation),0.906,2,0
+r024c021,BX1091,Ferry Point Park-St. Raymond Cemetery,BX10,BX10 Co-op City-Throgs Neck (CD 10 Approximation),0.922,2,1
+r024c022,BX1002,Throgs Neck-Schuylerville,BX10,BX10 Co-op City-Throgs Neck (CD 10 Approximation),0.995,1,0
+r024c023,BX1002,Throgs Neck-Schuylerville,BX10,BX10 Co-op City-Throgs Neck (CD 10 Approximation),0.992,1,0
+r025c014,MN0902,Manhattanville-West Harlem,MN09,MN09 Morningside Heights-Hamilton Heights (CD 9 Equivalent),0.583,3,0
+r025c015,MN0903,Hamilton Heights-Sugar Hill,MN09,MN09 Morningside Heights-Hamilton Heights (CD 9 Equivalent),0.42,3,0
+r025c016,BX0401,Concourse-Concourse Village,BX04,BX04 Highbridge-Concourse (CD 4 Approximation),0.564,4,0
+r025c017,BX0301,Morrisania,BX03,BX03 Morrisania-Crotona Park East (CD 3 Approximation),0.345,3,0
+r025c018,BX0901,Soundview-Bruckner-Bronx River,BX09,BX09 Soundview-Parkchester (CD 9 Approximation),0.348,5,0
+r025c019,BX0902,Soundview-Clason Point,BX09,BX09 Soundview-Parkchester (CD 9 Approximation),0.628,4,0
+r025c020,BX0903,Castle Hill-Unionport,BX09,BX09 Soundview-Parkchester (CD 9 Approximation),0.796,2,0
+r025c021,BX1002,Throgs Neck-Schuylerville,BX10,BX10 Co-op City-Throgs Neck (CD 10 Approximation),0.741,2,0
+r025c022,BX1002,Throgs Neck-Schuylerville,BX10,BX10 Co-op City-Throgs Neck (CD 10 Approximation),0.997,1,0
+r026c015,MN1201,Washington Heights (South),MN12,MN12 Washington Heights-Inwood (CD 12 Equivalent),0.539,2,0
+r026c016,MN1201,Washington Heights (South),MN12,MN12 Washington Heights-Inwood (CD 12 Equivalent),0.381,4,0
+r026c017,BX0403,Mount Eden-Claremont (West),BX04,BX04 Highbridge-Concourse (CD 4 Approximation),0.369,4,0
+r026c018,BX0303,Crotona Park East,BX03,BX03 Morrisania-Crotona Park East (CD 3 Approximation),0.408,5,0
+r026c019,BX0901,Soundview-Bruckner-Bronx River,BX09,BX09 Soundview-Parkchester (CD 9 Approximation),0.628,4,0
+r026c020,BX1001,Westchester Square,BX10,BX10 Co-op City-Throgs Neck (CD 10 Approximation),0.349,3,0
+r026c021,BX1002,Throgs Neck-Schuylerville,BX10,BX10 Co-op City-Throgs Neck (CD 10 Approximation),0.804,3,0
+r026c022,BX1002,Throgs Neck-Schuylerville,BX10,BX10 Co-op City-Throgs Neck (CD 10 Approximation),0.591,2,0
+r027c015,MN1201,Washington Heights (South),MN12,MN12 Washington Heights-Inwood (CD 12 Equivalent),0.546,2,0
+r027c016,BX0501,University Heights (South)-Morris Heights,BX05,BX05 Morris Heights-Mount Hope (CD 5 Approximation),0.417,5,0
+r027c017,BX0502,Mount Hope,BX05,BX05 Morris Heights-Mount Hope (CD 5 Approximation),0.453,6,0
+r027c018,BX2791,Bronx Park,BX27,BX27 Bronx Park (JIA 27 Approximation),0.34,4,1
+r027c019,BX1101,Pelham Parkway-Van Nest,BX11,BX11 Pelham Parkway-Morris Park (CD 11 Approximation),0.457,3,0
+r027c020,BX1102,Morris Park,BX11,BX11 Pelham Parkway-Morris Park (CD 11 Approximation),0.39,4,0
+r027c021,BX1003,Pelham Bay-Country Club-City Island,BX10,BX10 Co-op City-Throgs Neck (CD 10 Approximation),0.521,2,0
+r027c022,BX2891,Pelham Bay Park,BX28,BX28 Pelham Bay Park (JIA 28 Approximation),0.974,1,1
+r027c023,BX1003,Pelham Bay-Country Club-City Island,BX10,BX10 Co-op City-Throgs Neck (CD 10 Approximation),0.921,2,0
+r028c016,MN1202,Washington Heights (North),MN12,MN12 Washington Heights-Inwood (CD 12 Equivalent),0.807,3,0
+r028c017,MN1203,Inwood,MN12,MN12 Washington Heights-Inwood (CD 12 Equivalent),0.431,3,0
+r028c018,BX0603,Belmont,BX06,BX06 Tremont-Belmont-West Farms (CD 6 Approximation),0.33,4,0
+r028c019,BX2791,Bronx Park,BX27,BX27 Bronx Park (JIA 27 Approximation),0.612,2,1
+r028c020,BX1103,Pelham Gardens,BX11,BX11 Pelham Parkway-Morris Park (CD 11 Approximation),0.625,3,0
+r028c021,BX1103,Pelham Gardens,BX11,BX11 Pelham Parkway-Morris Park (CD 11 Approximation),0.309,5,0
+r028c022,BX2891,Pelham Bay Park,BX28,BX28 Pelham Bay Park (JIA 28 Approximation),0.889,2,1
+r028c023,BX2891,Pelham Bay Park,BX28,BX28 Pelham Bay Park (JIA 28 Approximation),0.838,2,1
+r028c024,BX1071,Hart Island,BX10,BX10 Co-op City-Throgs Neck (CD 10 Approximation),0.988,1,1
+r029c016,MN1292,Inwood Hill Park,MN12,MN12 Washington Heights-Inwood (CD 12 Equivalent),0.53,3,1
+r029c017,BX0802,Kingsbridge-Marble Hill,BX08,BX08 Riverdale-Kingsbridge-Marble Hill (CD 8 Approximation),0.33,5,0
+r029c018,BX0703,Norwood,BX07,BX07 Fordham-Bedford Park-Norwood (CD 7 Approximation),0.506,2,0
+r029c019,BX1201,Williamsbridge-Olinville,BX12,BX12 Wakefield-Williamsbridge-Eastchester (CD 12 Approximation),0.746,4,0
+r029c020,BX1202,Eastchester-Edenwald-Baychester,BX12,BX12 Wakefield-Williamsbridge-Eastchester (CD 12 Approximation),0.822,3,0
+r029c021,BX1004,Co-op City,BX10,BX10 Co-op City-Throgs Neck (CD 10 Approximation),0.503,2,0
+r029c022,BX2891,Pelham Bay Park,BX28,BX28 Pelham Bay Park (JIA 28 Approximation),0.999,1,1
+r029c023,BX2891,Pelham Bay Park,BX28,BX28 Pelham Bay Park (JIA 28 Approximation),0.995,1,1
+r030c017,BX0803,Riverdale-Spuyten Duyvil,BX08,BX08 Riverdale-Kingsbridge-Marble Hill (CD 8 Approximation),0.97,1,0
+r030c018,BX2691,Van Cortlandt Park,BX26,BX26 Van Cortlandt Park (JIA 26 Equivalent),0.634,4,1
+r030c019,BX1271,Woodlawn Cemetery,BX12,BX12 Wakefield-Williamsbridge-Eastchester (CD 12 Approximation),0.619,3,1
+r030c020,BX1203,Wakefield-Woodlawn,BX12,BX12 Wakefield-Williamsbridge-Eastchester (CD 12 Approximation),0.421,3,0
+r030c021,BX1202,Eastchester-Edenwald-Baychester,BX12,BX12 Wakefield-Williamsbridge-Eastchester (CD 12 Approximation),0.897,2,0
+r030c022,BX2891,Pelham Bay Park,BX28,BX28 Pelham Bay Park (JIA 28 Approximation),0.645,2,1
+r031c017,BX0803,Riverdale-Spuyten Duyvil,BX08,BX08 Riverdale-Kingsbridge-Marble Hill (CD 8 Approximation),0.854,2,0
+r031c018,BX2691,Van Cortlandt Park,BX26,BX26 Van Cortlandt Park (JIA 26 Equivalent),0.983,1,1
+r031c019,BX1203,Wakefield-Woodlawn,BX12,BX12 Wakefield-Williamsbridge-Eastchester (CD 12 Approximation),0.896,2,0
+r031c020,BX1203,Wakefield-Woodlawn,BX12,BX12 Wakefield-Williamsbridge-Eastchester (CD 12 Approximation),0.998,1,0
+r032c017,BX0803,Riverdale-Spuyten Duyvil,BX08,BX08 Riverdale-Kingsbridge-Marble Hill (CD 8 Approximation),0.999,1,0

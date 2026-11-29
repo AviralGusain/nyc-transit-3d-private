@@ -1,0 +1,35 @@
+by,group,stations,bias_log,mean_abs_error_log,kind,station_complex,borough,weekday_riders,predicted,log_error
+size,quietest 25%,106.0,0.451,0.513,,,,,,
+size,25-50%,106.0,0.099,0.354,,,,,,
+size,50-75%,106.0,-0.081,0.292,,,,,,
+size,busiest 25%,106.0,-0.485,0.583,,,,,,
+lines,1 line,237.0,0.069,0.377,,,,,,
+lines,2 lines,130.0,0.138,0.432,,,,,,
+lines,3-4 lines,38.0,-0.474,0.555,,,,,,
+lines,5+ lines,19.0,-0.947,0.947,,,,,,
+borough,Bronx,68.0,0.009,0.317,,,,,,
+borough,Brooklyn,155.0,0.017,0.391,,,,,,
+borough,Manhattan,121.0,-0.023,0.469,,,,,,
+borough,Queens,80.0,-0.028,0.571,,,,,,
+year,open < 300 days,11.0,0.54,0.705,,,,,,
+year,open all year,413.0,-0.019,0.428,,,,,,
+worst,,,,,under-predicted,"Times Sq-42 St/Port Authority Bus Terminal (1,2,3,7,A,C,E,N,Q,R,W,S)",Manhattan,147887.0,22435.0,-1.886
+worst,,,,,under-predicted,"Jackson Hts-Roosevelt Av/74 St-Broadway (7,E,F,M,R)",Queens,45235.0,6966.0,-1.871
+worst,,,,,under-predicted,Bedford Av (L),Brooklyn,26849.0,6748.0,-1.381
+worst,,,,,under-predicted,"34 St-Herald Sq (B,D,F,M,N,Q,R,W)",Manhattan,80826.0,20403.0,-1.377
+worst,,,,,under-predicted,"Grand Central-42 St (4,5,6,7,S)",Manhattan,119396.0,30287.0,-1.372
+worst,,,,,under-predicted,Junction Blvd (7),Queens,20537.0,5230.0,-1.368
+worst,,,,,under-predicted,"14 St-Union Sq (4,5,6,L,N,Q,R,W)",Manhattan,74263.0,19872.0,-1.318
+worst,,,,,under-predicted,"Sutphin Blvd-Archer Av-JFK Airport (E,J,Z)",Queens,22859.0,6281.0,-1.292
+worst,,,,,under-predicted,"Crown Hts-Utica Av (3,4)",Brooklyn,17720.0,4941.0,-1.277
+worst,,,,,under-predicted,"Jamaica Center-Parsons/Archer (E,J,Z)",Queens,23189.0,6704.0,-1.241
+worst,,,,,over-predicted,"Broad Channel (A,S)",Queens,207.0,1120.0,1.685
+worst,,,,,over-predicted,Park Pl (S),Brooklyn,1324.0,6530.0,1.595
+worst,,,,,over-predicted,21 St (G),Queens,1494.0,6958.0,1.538
+worst,,,,,over-predicted,"Beach 105 St (A,S)",Queens,215.0,988.0,1.522
+worst,,,,,over-predicted,"Bowery (J,Z)",Manhattan,2875.0,11460.0,1.383
+worst,,,,,over-predicted,"Broad St (J,Z)",Manhattan,4736.0,18630.0,1.369
+worst,,,,,over-predicted,"Rector St (R,W)",Manhattan,4117.0,14242.0,1.241
+worst,,,,,over-predicted,3 Av (L),Manhattan,5320.0,17837.0,1.21
+worst,,,,,over-predicted,"City Hall (R,W)",Manhattan,4045.0,12316.0,1.113
+worst,,,,,over-predicted,"Hoyt St (2,3)",Brooklyn,4250.0,12840.0,1.105

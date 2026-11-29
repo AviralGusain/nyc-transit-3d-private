@@ -34,9 +34,9 @@ from sklearn.model_selection import GroupKFold, LeaveOneGroupOut
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 
-from features_common import DATA, ROOT
+from features_common import FEATURES, MODEL_DIR, ROOT
 
-MODEL = DATA / "model"
+MODEL = MODEL_DIR
 OUT = MODEL / "results"
 SEED = 0
 REPEATS = 3
@@ -73,11 +73,17 @@ def load_data():
     hex_feats = cols[cols.role == "feature"].column.tolist()
     train = _read(MODEL / "training.csv", dtype={"station_complex_id": str})
     cand = _read(MODEL / "candidates.csv")
-    stud = _read(DATA / "features" / "students.csv")
-    train = train.merge(stud, on="hex_id", how="left", validate="many_to_one")
-    cand = cand.merge(stud, on="hex_id", how="left", validate="one_to_one")
+    stud = _read(FEATURES / "students.csv")
+    # The main grid's training table predates the student counts, so they are joined here; a table
+    # rebuilt later (other grid sizes) already has them, so only missing columns are added.
+    add = ["hex_id", *[c for c in stud.columns if c != "hex_id" and c not in train.columns]]
+    if len(add) > 1:
+        train = train.merge(stud[add], on="hex_id", how="left", validate="many_to_one")
+    add = ["hex_id", *[c for c in stud.columns if c != "hex_id" and c not in cand.columns]]
+    if len(add) > 1:
+        cand = cand.merge(stud[add], on="hex_id", how="left", validate="one_to_one")
 
-    ws_feats, net_feats = [], []
+    ws_feats, net_feats, ex_feats = [], [], []
     if (MODEL / "catchment_stations.csv").exists():
         ws_s = _read(MODEL / "catchment_stations.csv", dtype={"station_complex_id": str})
         ws_c = _read(MODEL / "catchment_candidates.csv")
@@ -91,24 +97,44 @@ def load_data():
         train = train.merge(net_s[["station_complex_id", *net_feats]], on="station_complex_id", how="left",
                             validate="one_to_one")
         cand = cand.merge(net_c, on="hex_id", how="left", validate="one_to_one")
+    if (MODEL / "catchment_exact_stations.csv").exists():
+        ex_s = _read(MODEL / "catchment_exact_stations.csv", dtype={"station_complex_id": str})
+        ex_c = _read(MODEL / "catchment_exact_candidates.csv")
+        ex_feats = [c for c in ex_s.columns if c.startswith("ex_")]
+        train = train.merge(ex_s, on="station_complex_id", how="left", validate="one_to_one")
+        cand = cand.merge(ex_c, on="hex_id", how="left", validate="one_to_one")
 
-    numeric = set(hex_feats) | set(STUDENT_COLS) | set(ws_feats) | set(net_feats)
+    numeric = set(hex_feats) | set(STUDENT_COLS) | set(ws_feats) | set(net_feats) | set(ex_feats)
     for c in train.columns:   # 0/1 dummies are read as int: keep every feature float
         if c in numeric:
             train[c] = train[c].astype(float)
     train = train.copy()   # defragment after the merges
     train["full_year"] = (train.days_with_data >= MIN_DAYS).astype(int)
 
-    hexf = hex_feats + STUDENT_COLS
+    hexf = hex_feats + [c for c in STUDENT_COLS if c not in hex_feats]   # rebuilt grids already list them
     boro = [f for f in hex_feats if f.startswith("boro_")]
-    sets = {"hex": hexf, "hex_no_students": hex_feats}
+    sets = {"hex": hexf, "hex_no_students": [c for c in hex_feats if c not in STUDENT_COLS]}
     if ws_feats:
         sets |= {"walk": ws_feats + STATION_COLS + boro, "hex+walk": hexf + ws_feats}
     if net_feats:
         sets |= {"hex+net": hexf + net_feats}
         if ws_feats:
             sets |= {"walk+net": ws_feats + STATION_COLS + boro + net_feats}
+    if ex_feats and ws_feats:
+        # the walk set with its smoothed counts swapped for exact ones (rates and shares stay area-weighted)
+        walk_rates = [c for c in ws_feats if c not in WS_COUNTS]
+        sets |= {"walk_exact": walk_rates + ex_feats + STATION_COLS + boro}
+        if net_feats:
+            sets |= {"hex+access+exact": hexf + ACCESS_COLS + ex_feats}
     return Data(train, cand, sets, feature_groups(hex_feats, ws_feats, net_feats))
+
+
+# walk-area columns that are counts or densities carried over from hexagons; features_catchment_exact.py
+# counts these directly (ex_*), so the exact walk set drops them
+WS_COUNTS = {"ws_population", "ws_jobs", "ws_floor_area_m2", "ws_res_floor_m2", "ws_com_floor_m2",
+             "ws_office_floor_m2", "ws_retail_floor_m2", "ws_industrial_floor_m2", "ws_res_units", "ws_buildings",
+             "ws_lot_area_km2", "ws_pop_density", "ws_job_density", "ws_res_units_per_km2", "ws_acs_population"}
+ACCESS_COLS = ["net_reach_30min", "net_jobs_30min"]   # network access without service level
 
 
 def load():
@@ -127,7 +153,9 @@ def feature_groups(hex_feats, ws_feats=(), net_feats=()):
     }
     groups = {}
     for name, table in tables.items():
-        header = pd.read_csv(DATA / "features" / f"{table}.csv", comment="#", nrows=0).columns
+        if not (FEATURES / f"{table}.csv").exists():   # e.g. no night-light trend on other grid sizes
+            continue
+        header = pd.read_csv(FEATURES / f"{table}.csv", comment="#", nrows=0).columns
         groups[name] = [c for c in header if c in hex_feats]
     groups["night light 2025"] = [c for c in ["ntl_mean", "ntl_sum", "ntl_density", "lit_pixels", "bright_pixels"]
                                   if c in hex_feats]

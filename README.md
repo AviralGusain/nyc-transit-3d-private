@@ -12,21 +12,23 @@ All numbers are on stations the model never saw (whole neighborhoods held out, a
 |---|---|
 | Area features alone reach R² 0.57; adding **where a station sits in the network** lifts a 10-term direct ridership model to **0.74** (0.71 on unseen boroughs) and removes most of the under-prediction of transfer hubs | `summary.md`, `fig_model_ladder`, `fig_hub_bias` |
 | But **service level** (routes, trains/hour) **follows demand** and is unknown for a new station: models that use it miss the Second Avenue Subway back-test by about 65% | `backtests.csv`, `fig_backtests` |
-| Candidates are scored with an access-only model (forest + ridge average, R² 0.63): Second Avenue Subway −23%, Hudson Yards −38% | `summary.md` |
-| Candidate sites are **unlike** training stations (a classifier tells them apart with AUC 0.96); error grows with novelty; plain 90% intervals cover only 78% of the most novel stations, **novelty-scaled conformal intervals** cover 91–92% | `rigor_summary.md`, `fig_shift` |
-| AM-peak ridership is much harder to predict (R² 0.35) than PM peak (0.77) | `gap_summary.md`, `fig_time_windows` |
-| The top sites match known transit deserts (Marine Park, Co-op City, Corona, East Elmhurst, Starrett City, the Utica Ave corridor) but **ridership-maximizing sites are better off** (median income $87k, 16% poverty) than the highest-need ones ($66k, 25%) | `gap_summary.md`, `rigor_equity.csv` |
-| Things that did not help: gradient boosting, tuning, student counts, night-light trends, 800 m walk-area features for the forest | `experiments.csv`, `ablation.csv` |
+| Candidates are scored with an access-only model (forest + ridge average) that also counts people, jobs and floor area within an 800 m walk exactly from Census blocks and tax lots: R² 0.65 (0.55 on unseen boroughs), Second Avenue Subway −15%, Hudson Yards −25% | `summary.md`, `backtests.csv` |
+| Candidate sites are **unlike** training stations (a classifier tells them apart with AUC 0.97); error grows with novelty; plain 90% intervals cover only 79% of the most novel stations, **novelty-scaled conformal intervals** cover 92% | `rigor_summary.md`, `fig_shift` |
+| AM-peak ridership is much harder to predict (R² 0.38) than PM peak (0.77) | `gap_summary.md`, `fig_time_windows` |
+| The top sites match known transit deserts (Marine Park, Co-op City, Corona, East Elmhurst, Starrett City, the Utica Ave corridor), and the top 20 are **3.1× more likely than chance to lie on a planned line** (Interborough Express, Second Ave Phase 2, Utica Ave; p = 0.016) | `gap_summary.md`, `external_summary.md` |
+| Against the MTA's own 2045 forecasts our scores rank projects differently: we only value *new walking access*, the MTA's network model also values new connections and time savings (e.g. the 125th St crosstown extension) | `external_summary.md`, `published/mta_2045_projects.csv` |
+| Ridership-maximizing sites are somewhat better off (median income $72k, 21% poverty) than the highest-need ones ($66k, 25%) | `rigor_equity.csv` |
+| Things that did not help: gradient boosting, tuning, student counts, night-light trends, 800 m walk-area features for the forest (smoothed or exact) | `experiments.csv`, `ablation.csv` |
 
 ## Reproduce the main experiments
 
 ```bash
 python -m venv .venv && .venv/Scripts/activate      # Windows; source .venv/bin/activate elsewhere
 pip install -r requirements.txt
-python scripts/run_experiments.py                   # about 10-15 minutes
+python scripts/run_experiments.py                   # about 15-20 minutes the first time
 ```
 
-This rebuilds the walk-area and network features, runs every model experiment, the gap score, the rigor checks and the figures from the data committed in the repo (it downloads the NYC OpenStreetMap extract, ~150 MB, and the MTA GTFS once). Outputs land in `data/model/results/`: start with `summary.md` (models, back-tests, ablation, failure analysis), `gap_summary.md` (gap score, time windows, station picks) and `rigor_summary.md` (distribution shift, intervals, robustness, equity). `experiments.csv` logs every experiment with the commit it ran on. Rebuilding the per-hexagon feature tables themselves from raw sources is described under [Per-hexagon features](#per-hexagon-features).
+This rebuilds the walk-area (smoothed and exact) and network features, runs every model experiment, the gap score, the rigor checks, the external checks and the figures from the data committed in the repo (it downloads the NYC OpenStreetMap extract ~150 MB, the MTA GTFS, the Census blocks / LODES / PLUTO ~250 MB and the MTA appendix PDF ~48 MB once). Outputs land in `data/model/results/`: start with `summary.md` (models, back-tests, ablation, failure analysis), `gap_summary.md` (gap score, time windows, station picks), `rigor_summary.md` (distribution shift, intervals, robustness, equity) and `external_summary.md` (planned lines, MTA forecasts). The hexagon-size experiment is separate (`run_grid.py` + `compare_grids.py`, below; about an hour). `experiments.csv` logs every experiment with the commit it ran on. Rebuilding the per-hexagon feature tables themselves from raw sources is described under [Per-hexagon features](#per-hexagon-features).
 
 ## Run the map
 
@@ -36,7 +38,7 @@ The page loads local files with `fetch`, so it has to be served over HTTP (openi
 python -m http.server 8000
 ```
 
-Then open http://localhost:8000. No API keys are needed. **View** switches between the 3D city, night lights, the hex grid, station and walk distance, people, ridership by hour, **Transit gaps** (need at night / by day, and the new riders a station would add per time window, with the stations picked one at a time) and **Model error** (each station's held-out prediction against its real ridership).
+Then open http://localhost:8000. No API keys are needed. **View** switches between the 3D city, night lights, the hex grid, station and walk distance, people, ridership by hour, **Transit gaps** (need at night / by day, and the new riders a station would add per time window, with the stations picked one at a time; a 250 m / 500 m / 1 km switch to see the results on each cell size from the hexagon-size experiment, and optional overlays of the planned lines and the MTA's 2045 expansion candidates, whose popups put the MTA's forecast next to our scores) and **Model error** (each station's held-out prediction against its real ridership).
 
 ## Stack
 
@@ -155,6 +157,7 @@ All modelling goes through `scripts/modeling.py`, the shared library (data loadi
 Feature builders (run after the feature scripts above and `build_training_table.py`):
 
 - `python scripts/features_catchment.py` (after `features_walk.py`, which leaves the walking network in `data/raw/walk_graph.npz`): what is within an 800 m walk of each station and candidate (`ws_*`): hexagon counts carried over by land share, rates averaged by overlap, students counted exactly from school points.
+- `python scripts/features_catchment_exact.py`: the same 800 m walking catchments, but residents and jobs counted from 2020 Census blocks and LODES (each block split by its area inside) and floor area and housing from every PLUTO tax lot inside (`ex_*`; downloads ~250 MB once).
 - `python scripts/features_network.py`: where each station sits in the subway network (`net_*`): routes, transfer, weekday peak and daily trains (MTA GTFS), station complexes and jobs reachable within a 30-minute ride. Candidates get assumed service in two scenarios: `local` (one route, typical frequency; default) and `extend` (the nearest station's routes and frequency).
 
 `python scripts/model_ridership.py [--ablation]` (needs `pip install scikit-learn tabulate`) runs every experiment and writes `data/model/results/`:
@@ -171,7 +174,12 @@ Feature builders (run after the feature scripts above and `build_training_table.
 
 Experiments, each adding one thing: baselines (mean, people, ridge), Random Forest, 800 m walk area, the proposal's floor-area baseline, gradient boosting, network features, a direct ridership model (the standard log-linear form from transport planning, 10 terms), access-only network features, and closures (the 11 Rockaway stations open < 300 days in 2025).
 
-**Two models, on purpose.** Service level (routes, trains/hour, transfer) explains existing ridership best (direct ridership model, held-out R² about 0.74), but it follows demand and is unknown for a new station, and models that use it under-predict the Second Avenue Subway by about 65%. Candidates are therefore scored with `avg_access`, the average of a Random Forest and a ridge model on hexagon features plus where the station sits in the network (what can be reached in 30 minutes), without service level; the average beats either alone on every held-out measure. `scripts/model_ridership_gbm.py` compares boosting with the forest in detail (hub vs non-hub bias).
+**Two models, on purpose.** Service level (routes, trains/hour, transfer) explains existing ridership best (direct ridership model, held-out R² about 0.74), but it follows demand and is unknown for a new station, and models that use it under-predict the Second Avenue Subway by about 65%. Candidates are therefore scored with `avg_access_exact`: the average of a Random Forest and a ridge model on hexagon features, where the station sits in the network (what can be reached in 30 minutes) and exact counts of residents, jobs and floor area within an 800 m walk, without service level. The average beats either alone, and the exact counts improve every held-out measure and both back-tests. `scripts/model_ridership_gbm.py` compares boosting with the forest in detail (hub vs non-hub bias).
+
+### External checks and the hexagon-size experiment
+
+- `python scripts/validate_external.py`: (A) are our top sites, picks and highest-need cells closer than chance to the planned Interborough Express, Second Avenue Subway Phase 2 and Utica Avenue alignments (20,000 random draws)? (B) the MTA 2025-2044 20-Year Needs Assessment, Comparative Evaluation: every 2045 project metric is parsed from the PDF (`data/model/published/mta_2045_projects.csv`, with page numbers), each NYC project that adds stations is located in OpenStreetMap, and our need and opportunity scores for its area are compared with the MTA's forecasts. Writes `external_*.csv` and `external_summary.md`.
+- `python scripts/run_grid.py 250 500 1000`, then `python scripts/compare_grids.py 250 500 1000`: the whole pipeline rebuilt on hexagons of each radius (`NYC_GRID=r250` etc. sends every grid-dependent script to `data/grids/r250/`; night light is computed locally from the VIIRS image, and the 500 m grid is rebuilt the same way as a control). Compares accuracy, where the top sites land, the need map and predicted riders across sizes (`grid_comparison.csv`, `grid_agreement.csv`, `grid_summary.md`, `fig_grid_size`). Rebuilding the three grids takes about 25 minutes (longer the first time, for the raw downloads); their outputs are committed in `data/grids/` (see `data/grids/README.md`). Finding: models built on cell features get worse as cells get coarser (Random Forest R² 0.60 at 250 m, 0.58 at 500 m, 0.48 at 1 km), while models built on each station's own 800 m walk area barely change (direct ridership model 0.74-0.75 on every size); the 250 m and 500 m results agree well, the 1 km grid does not.
 
 ### Gap score, rigor checks, map data and figures
 

@@ -1,17 +1,17 @@
 # Transit gaps (2026-11-29)
 
-Need = people more than a comfortable walk from the subway (0 within 400 m, full at 1200 m+), per km²; night = residents, day = workers + students + 0.5 x residents. Opportunity = new riders a station would add (avg_access, one model per time window).
+Need = people more than a comfortable walk from the subway (0 within 400 m, full at 1200 m+), per km²; night = residents, day = workers + students + 0.5 x residents. Opportunity = new riders a station would add (avg_access_exact, one model per time window).
 
 ## Time-window models (held-out scores)
 
 | window     |   share_of_weekday_entries |   r2_neighborhoods |   r2_boroughs |   spearman |   median_abs_pct_err |
 |:-----------|---------------------------:|-------------------:|--------------:|-----------:|---------------------:|
-| daily_2025 |                    nan     |              0.633 |         0.523 |      0.781 |               33.593 |
-| am_peak    |                      0.26  |              0.354 |         0.185 |      0.601 |               35.397 |
-| midday     |                      0.29  |              0.655 |         0.557 |      0.802 |               35.182 |
-| pm_peak    |                      0.306 |              0.766 |         0.717 |      0.872 |               35.128 |
-| night      |                      0.144 |              0.598 |         0.515 |      0.751 |               38.085 |
-| day        |                      0.856 |              0.641 |         0.535 |      0.792 |               33.041 |
+| daily_2025 |                    nan     |              0.647 |         0.553 |      0.794 |               31.226 |
+| am_peak    |                      0.26  |              0.375 |         0.209 |      0.621 |               34.206 |
+| midday     |                      0.29  |              0.669 |         0.582 |      0.813 |               33.146 |
+| pm_peak    |                      0.306 |              0.773 |         0.723 |      0.876 |               33.574 |
+| night      |                      0.144 |              0.612 |         0.549 |      0.77  |               36.133 |
+| day        |                      0.856 |              0.655 |         0.558 |      0.803 |               31.79  |
 
 The daily_2025 target is the 2025 mean; the windows use the last 6 months of hourly data (data/ridership/station_hourly.csv).
 
@@ -49,34 +49,34 @@ Day (workers + students + a x residents):
 
 ## Highest opportunity by window (eligible candidates)
 
-Top 20 sites shared between the night and day windows: **13 of 20**.
+Top 20 sites shared between the night and day windows: **15 of 20**.
 
 |    | daily_2025   | am_peak   | midday   | pm_peak   | night    | day      |
 |---:|:-------------|:----------|:---------|:----------|:---------|:---------|
-|  0 | r018c033     | r037c039  | r037c027 | r037c027  | r018c033 | r018c033 |
-|  1 | r056c042     | r056c042  | r018c033 | r041c025  | r024c038 | r056c042 |
-|  2 | r037c039     | r040c037  | r056c042 | r036c028  | r056c042 | r037c039 |
-|  3 | r037c027     | r024c032  | r037c039 | r042c026  | r037c027 | r037c027 |
-|  4 | r041c036     | r018c033  | r036c028 | r038c024  | r041c025 | r036c028 |
-|  5 | r036c028     | r039c042  | r041c025 | r038c028  | r036c028 | r041c025 |
-|  6 | r024c038     | r024c033  | r033c027 | r041c030  | r041c036 | r041c030 |
-|  7 | r024c032     | r040c038  | r041c030 | r033c027  | r048c037 | r033c039 |
-|  8 | r033c027     | r042c032  | r042c026 | r018c033  | r037c039 | r041c036 |
-|  9 | r040c037     | r040c036  | r041c036 | r056c042  | r047c036 | r024c038 |
+|  0 | r018c033     | r037c039  | r041c025 | r041c025  | r018c033 | r056c042 |
+|  1 | r056c042     | r040c037  | r018c033 | r037c027  | r024c038 | r018c033 |
+|  2 | r037c039     | r056c042  | r056c042 | r042c026  | r041c025 | r041c025 |
+|  3 | r041c025     | r018c033  | r037c027 | r038c028  | r056c042 | r037c039 |
+|  4 | r037c027     | r024c033  | r037c039 | r038c024  | r037c027 | r037c027 |
+|  5 | r024c038     | r024c032  | r041c036 | r018c033  | r041c036 | r024c038 |
+|  6 | r041c036     | r039c042  | r024c038 | r041c030  | r037c039 | r040c037 |
+|  7 | r040c037     | r040c038  | r042c026 | r028c024  | r019c032 | r024c033 |
+|  8 | r024c033     | r042c032  | r039c042 | r056c042  | r048c037 | r042c032 |
+|  9 | r024c032     | r040c036  | r042c032 | r039c028  | r024c033 | r041c036 |
 
-## Stations picked one at a time (daily, avg_access)
+## Stations picked one at a time (daily, avg_access_exact)
 
 Each pick counts its 800 m walk area as served and becomes competition for its neighbours, so later picks are spread out instead of clustering.
 
 |   pick | hex_id   | borough   | ntaname                             |   new_riders_when_picked |   new_riders_alone |
 |-------:|:---------|:----------|:------------------------------------|-------------------------:|-------------------:|
-|      1 | r018c033 | Brooklyn  | Marine Park-Mill Basin-Bergen Beach |                     9493 |               9493 |
-|      2 | r056c042 | Bronx     | Co-op City                          |                     8625 |               8625 |
-|      3 | r037c039 | Queens    | Corona                              |                     8112 |               8112 |
-|      4 | r037c027 | Manhattan | Murray Hill-Kips Bay                |                     7932 |               7932 |
-|      5 | r041c036 | Queens    | East Elmhurst                       |                     7171 |               7171 |
-|      6 | r024c038 | Brooklyn  | Spring Creek-Starrett City          |                     6802 |               6802 |
-|      7 | r024c032 | Brooklyn  | East Flatbush-Rugby                 |                     6217 |               6217 |
-|      8 | r033c027 | Manhattan | Lower East Side                     |                     6199 |               6199 |
-|      9 | r042c032 | Queens    | Old Astoria-Hallets Point           |                     6050 |               6050 |
-|     10 | r041c025 | Manhattan | Hell's Kitchen                      |                     6048 |               6048 |
+|      1 | r018c033 | Brooklyn  | Marine Park-Mill Basin-Bergen Beach |                     9920 |               9920 |
+|      2 | r056c042 | Bronx     | Co-op City                          |                     9753 |               9753 |
+|      3 | r037c039 | Queens    | Corona                              |                     7902 |               7902 |
+|      4 | r041c025 | Manhattan | Hell's Kitchen                      |                     7460 |               7460 |
+|      5 | r037c027 | Manhattan | Murray Hill-Kips Bay                |                     7437 |               7437 |
+|      6 | r024c038 | Brooklyn  | Spring Creek-Starrett City          |                     7073 |               7073 |
+|      7 | r041c036 | Queens    | East Elmhurst                       |                     6336 |               6336 |
+|      8 | r024c033 | Brooklyn  | East Flatbush-Rugby                 |                     5781 |               5781 |
+|      9 | r039c042 | Queens    | Flushing-Willets Point              |                     5502 |               5502 |
+|     10 | r042c032 | Queens    | Old Astoria-Hallets Point           |                     5494 |               5494 |

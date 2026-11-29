@@ -1,0 +1,232 @@
+hex_id,borough,nta2020,ntaname,uncovered_share_subway,uncovered_share_any_rail,nonresidential_nta,share_unbuilt_unlivable,population,jobs,students,walk_to_entrance_m,near_any_proposal,predicted_riders,new_riders,extrapolation,eligible,rank
+r021c015,Manhattan,MN0801,Upper East Side-Lenox Hill-Roosevelt Island,0.911,0.911,0,0.192,71027,43536,6796,1283,0,8843.0,8056.0,0,1,1.0
+r019c014,Manhattan,MN0603,Murray Hill-Kips Bay,0.96,0.96,0,0.267,32447,41382,3260,1538,0,6672.0,6405.0,0,1,2.0
+r021c018,Queens,QN0302,East Elmhurst,1.0,1.0,0,0.438,19761,6049,1954,2467,0,5793.0,5793.0,0,1,3.0
+r018c022,Queens,QN0801,Kew Gardens Hills,1.0,1.0,0,0.006,37025,8277,6861,2431,0,5298.0,5298.0,0,1,4.0
+r011c016,Brooklyn,BK1801,Flatlands,1.0,1.0,0,0.049,29357,5629,1412,1721,1,5159.0,5159.0,0,1,5.0
+r010c017,Brooklyn,BK1802,Marine Park-Mill Basin-Bergen Beach,1.0,1.0,0,0.023,26667,4886,3807,3210,1,4920.0,4920.0,0,1,6.0
+r017c014,Brooklyn,BK0102,Williamsburg,0.424,0.424,0,0.228,42886,21989,1830,1157,0,10322.0,4377.0,0,1,7.0
+r019c023,Queens,QN0803,Fresh Meadows-Utopia,1.0,1.0,0,0.129,18502,5166,4240,3548,0,4343.0,4343.0,0,1,8.0
+r012c017,Brooklyn,BK1803,Canarsie,1.0,1.0,0,0.08,29397,5251,4017,1766,1,4299.0,4299.0,0,1,9.0
+r018c016,Brooklyn,BK0101,Greenpoint,0.838,0.838,0,0.212,11031,6487,652,1330,0,5103.0,4276.0,0,1,10.0
+r021c021,Queens,QN0704,Murray Hill-Broadway Flushing,0.691,0.59,0,0.048,53748,18946,3748,1239,0,7148.0,4217.0,0,1,11.0
+r010c016,Brooklyn,BK1801,Flatlands,1.0,1.0,0,0.017,34935,9806,2774,1664,0,4204.0,4204.0,0,1,12.0
+r008c016,Brooklyn,BK1503,Sheepshead Bay-Manhattan Beach-Gerritsen Beach,1.0,1.0,0,0.094,35459,4664,5546,1726,0,4117.0,4117.0,0,1,13.0
+r019c019,Queens,QN0402,Corona,0.627,0.627,0,0.06,81307,13661,11822,1198,0,6550.0,4107.0,0,1,14.0
+r025c019,Bronx,BX0902,Soundview-Clason Point,0.97,0.97,0,0.089,41297,5164,6264,1437,0,4097.0,3974.0,0,1,15.0
+r013c019,Brooklyn,BK0505,East New York-City Line,1.0,1.0,0,0.299,10186,5210,1091,1907,0,3970.0,3970.0,0,1,16.0
+r017c017,Queens,QN0501,Maspeth,0.893,0.893,0,0.161,31239,6389,4485,1248,0,4354.0,3888.0,0,1,17.0
+r018c018,Queens,QN0501,Maspeth,1.0,1.0,0,0.157,27515,4959,4531,2090,0,3511.0,3511.0,0,1,18.0
+r018c023,Queens,QN0802,Pomonok-Electchester-Hillcrest,1.0,1.0,0,0.006,15577,4018,20019,1994,0,3500.0,3500.0,0,1,19.0
+r015c012,Brooklyn,BK0601,Carroll Gardens-Cobble Hill-Gowanus-Red Hook,1.0,1.0,0,0.075,7450,2540,0,1604,0,3495.0,3495.0,0,1,20.0
+r020c022,Queens,QN0705,East Flushing,1.0,0.893,0,0.143,42081,8024,5169,1733,0,3858.0,3445.0,0,1,21.0
+r021c017,Queens,QN0101,Astoria (North)-Ditmars-Steinway,0.708,0.708,0,0.19,33417,9093,2141,1097,0,4841.0,3427.0,0,1,22.0
+r014c024,Queens,QN1204,Springfield Gardens (North)-Rochdale Village,1.0,0.803,0,0.139,28023,4335,2737,4280,0,4253.0,3415.0,0,1,23.0
+r028c021,Bronx,BX1103,Pelham Gardens,1.0,1.0,0,0.145,15352,6075,2054,1614,0,3347.0,3347.0,0,1,24.0
+r020c027,Queens,QN1301,Glen Oaks-Floral Park-New Hyde Park,1.0,1.0,0,0.041,10586,12687,308,5000,0,3088.0,3088.0,0,1,25.0
+r025c020,Bronx,BX0903,Castle Hill-Unionport,1.0,1.0,0,0.178,15876,7341,1292,1798,0,3066.0,3066.0,0,1,26.0
+r030c017,Bronx,BX0803,Riverdale-Spuyten Duyvil,0.951,0.951,0,0.263,21487,3895,2777,1312,0,3108.0,2956.0,0,1,27.0
+r017c016,Brooklyn,BK0104,East Williamsburg,0.68,0.68,0,0.166,3598,9914,0,1102,0,4238.0,2882.0,0,1,28.0
+r011c018,Brooklyn,BK1803,Canarsie,1.0,1.0,0,0.5,18097,971,506,2006,0,2855.0,2855.0,0,1,29.0
+r015c023,Queens,QN1203,Baisley Park,1.0,1.0,0,0.152,25391,2413,1786,2496,0,2655.0,2655.0,0,1,30.0
+r022c021,Queens,QN0701,College Point,1.0,1.0,0,0.08,9609,8221,2082,2980,0,2645.0,2645.0,0,1,31.0
+r014c022,Queens,QN1001,South Ozone Park,1.0,1.0,0,0.035,27789,2729,3899,1920,0,2643.0,2643.0,0,1,32.0
+r022c020,Queens,QN0701,College Point,1.0,1.0,0,0.016,11536,5068,0,4295,0,2632.0,2632.0,0,1,33.0
+r018c025,Queens,QN1303,Queens Village,1.0,1.0,0,0.065,19990,2071,1649,3018,0,2610.0,2610.0,0,1,34.0
+r025c021,Bronx,BX1002,Throgs Neck-Schuylerville,1.0,1.0,0,0.35,19023,2183,3749,3244,0,2576.0,2576.0,0,1,35.0
+r015c024,Queens,QN1205,St. Albans,1.0,0.975,0,0.136,18142,2391,1782,3924,0,2631.0,2565.0,0,1,36.0
+r011c017,Brooklyn,BK1803,Canarsie,1.0,1.0,0,0.124,36787,1938,2859,2334,0,2522.0,2522.0,0,1,37.0
+r014c023,Queens,QN1203,Baisley Park,1.0,1.0,0,0.217,20530,2371,2110,3495,0,2522.0,2522.0,0,1,38.0
+r021c020,Queens,QN0701,College Point,1.0,1.0,0,0.108,2349,9193,331,1995,0,2491.0,2491.0,0,1,39.0
+r020c023,Queens,QN1101,Auburndale,1.0,0.801,0,0.146,16716,2121,1478,3463,0,3087.0,2473.0,0,1,40.0
+r015c022,Queens,QN1202,South Jamaica,1.0,1.0,0,0.029,31370,1250,1009,1975,0,2426.0,2426.0,0,1,41.0
+r020c024,Queens,QN1102,Bayside,1.0,1.0,0,0.001,18531,3078,2335,5000,0,2347.0,2347.0,0,1,42.0
+r019c021,Queens,QN0706,Queensboro Hill,1.0,1.0,0,0.324,18132,6996,21457,2399,0,2311.0,2311.0,0,1,43.0
+r016c025,Queens,QN1205,St. Albans,1.0,1.0,0,0.01,25074,1915,3609,3518,0,2291.0,2291.0,0,1,44.0
+r022c023,Queens,QN0703,Bay Terrace-Clearview,1.0,1.0,0,0.275,14116,1158,1014,4566,0,2247.0,2247.0,0,1,45.0
+r022c022,Queens,QN0702,Whitestone-Beechhurst,1.0,1.0,0,0.029,19226,2726,5048,3302,0,2246.0,2246.0,0,1,46.0
+r031c017,Bronx,BX0803,Riverdale-Spuyten Duyvil,1.0,0.91,0,0.228,15435,3453,1705,2005,0,2468.0,2246.0,0,1,47.0
+r019c024,Queens,QN1104,Oakland Gardens-Hollis Hills,1.0,1.0,0,0.372,12358,1017,2532,4367,0,2205.0,2205.0,0,1,48.0
+r014c012,Brooklyn,BK0601,Carroll Gardens-Cobble Hill-Gowanus-Red Hook,1.0,1.0,0,0.109,3250,3222,536,2401,0,2188.0,2188.0,0,1,49.0
+r022c018,Queens,QN0101,Astoria (North)-Ditmars-Steinway,1.0,1.0,0,0.46,1151,4381,0,2078,0,2092.0,2092.0,0,1,50.0
+r017c025,Queens,QN1303,Queens Village,1.0,0.713,0,0.04,21427,2523,745,3907,0,2886.0,2058.0,0,1,51.0
+r018c017,Queens,QN0501,Maspeth,1.0,1.0,0,0.269,2718,12854,0,1966,0,2019.0,2019.0,0,1,52.0
+r008c013,Brooklyn,BK1103,Gravesend (West),0.6,0.6,0,0.088,22580,3071,2339,1197,0,3345.0,2007.0,0,1,53.0
+r016c024,Queens,QN1205,St. Albans,1.0,0.894,0,0.147,18083,1310,1676,2034,0,2173.0,1943.0,0,1,54.0
+r013c020,Queens,QN1003,Howard Beach-Lindenwood,1.0,1.0,0,0.099,13640,1924,1813,1708,0,1880.0,1880.0,0,1,55.0
+r016c026,Queens,QN1304,Cambria Heights,1.0,1.0,0,0.005,14389,872,413,5000,0,1858.0,1858.0,0,1,56.0
+r012c019,Brooklyn,BK0504,Spring Creek-Starrett City,1.0,1.0,0,0.415,12394,3705,1209,2568,0,1814.0,1814.0,0,1,57.0
+r021c022,Queens,QN0704,Murray Hill-Broadway Flushing,1.0,0.559,0,0.045,19471,4128,1046,2563,0,3221.0,1801.0,0,1,58.0
+r019c026,Queens,QN1302,Bellerose,1.0,1.0,0,0.031,12443,2979,3210,5000,0,1782.0,1782.0,0,1,59.0
+r026c021,Bronx,BX1002,Throgs Neck-Schuylerville,0.776,0.776,0,0.145,15797,5068,3983,1110,0,2248.0,1744.0,0,1,60.0
+r021c026,Queens,QN1103,Douglaston-Little Neck,1.0,1.0,0,0.011,4261,1092,0,5000,0,1740.0,1740.0,0,1,61.0
+r014c026,Queens,QN1307,Rosedale,1.0,0.708,0,0.075,12065,1789,1065,5000,0,2391.0,1693.0,0,1,62.0
+r018c026,Queens,QN1302,Bellerose,1.0,0.632,0,0.06,18589,2928,1710,5000,0,2583.0,1632.0,0,1,63.0
+r021c023,Queens,QN1101,Auburndale,1.0,0.604,0,0.052,18645,3656,5913,4125,0,2663.0,1608.0,0,1,64.0
+r021c024,Queens,QN1102,Bayside,1.0,0.747,0,0.349,8020,9378,579,5000,0,2094.0,1564.0,0,1,65.0
+r012c016,Brooklyn,BK1703,East Flatbush-Rugby,0.759,0.759,0,0.164,40127,2148,1858,1310,1,1960.0,1488.0,0,1,66.0
+r021c025,Queens,QN1103,Douglaston-Little Neck,1.0,0.595,0,0.207,8892,2072,2213,5000,0,2390.0,1422.0,0,1,67.0
+r013c025,Queens,QN1306,Springfield Gardens (South)-Brookville,1.0,0.888,0,0.339,17477,895,2221,5000,0,1545.0,1372.0,0,1,68.0
+r019c027,Queens,QN1301,Glen Oaks-Floral Park-New Hyde Park,1.0,1.0,0,0.002,6977,619,1581,5000,0,1337.0,1337.0,0,1,69.0
+r023c022,Queens,QN0702,Whitestone-Beechhurst,1.0,1.0,0,0.005,8787,1773,556,5000,0,1300.0,1300.0,0,1,70.0
+r020c025,Queens,QN1102,Bayside,1.0,1.0,0,0.353,12539,1892,13720,5000,0,1249.0,1249.0,0,1,71.0
+r023c021,Queens,QN0702,Whitestone-Beechhurst,1.0,1.0,0,0.097,6244,1313,0,4469,0,1232.0,1232.0,0,1,72.0
+r024c020,Bronx,BX0902,Soundview-Clason Point,1.0,1.0,0,0.299,10681,592,814,2996,0,1166.0,1166.0,0,1,73.0
+r024c019,Bronx,BX0201,Hunts Point,1.0,1.0,0,0.217,619,6594,0,2741,0,1119.0,1119.0,0,1,74.0
+r007c015,Brooklyn,BK1503,Sheepshead Bay-Manhattan Beach-Gerritsen Beach,0.385,0.385,0,0.154,25682,14169,3710,1024,0,2842.0,1094.0,0,1,75.0
+r022c024,Queens,QN0703,Bay Terrace-Clearview,1.0,1.0,0,0.014,9939,2766,883,5000,0,1066.0,1066.0,0,1,76.0
+r008c025,Queens,QN1401,Far Rockaway-Bayswater,0.881,0.881,0,0.484,13487,3266,7558,1412,0,1131.0,996.0,0,1,77.0
+r020c026,Queens,QN1103,Douglaston-Little Neck,1.0,1.0,0,0.293,10698,2009,3121,5000,0,989.0,989.0,0,1,78.0
+r023c020,Queens,QN0701,College Point,1.0,1.0,0,0.26,11708,1208,1142,4631,0,892.0,892.0,0,1,79.0
+r015c025,Queens,QN1305,Laurelton,1.0,1.0,0,0.257,13944,644,1658,5000,0,878.0,878.0,0,1,80.0
+r026c022,Bronx,BX1002,Throgs Neck-Schuylerville,1.0,1.0,0,0.021,6253,413,239,2507,0,764.0,764.0,0,1,81.0
+r017c024,Queens,QN1206,Hollis,1.0,0.259,0,0.064,26386,2227,1529,2049,0,2763.0,716.0,0,1,82.0
+r027c023,Bronx,BX1003,Pelham Bay-Country Club-City Island,1.0,1.0,0,0.177,3394,565,255,5000,0,651.0,651.0,0,1,83.0
+r025c022,Bronx,BX1002,Throgs Neck-Schuylerville,1.0,1.0,0,0.042,4715,326,0,4599,0,637.0,637.0,0,1,84.0
+r009c025,Queens,QN1401,Far Rockaway-Bayswater,0.795,0.585,0,0.022,18977,5876,5917,1106,0,1031.0,603.0,0,1,85.0
+r014c025,Queens,QN1305,Laurelton,1.0,0.302,0,0.119,17296,3622,3069,5000,0,1990.0,601.0,0,1,86.0
+r007c020,Queens,QN1403,Breezy Point-Belle Harbor-Rockaway Park-Broad Channel,0.664,0.664,0,0.356,10063,1199,1184,992,0,904.0,600.0,0,1,87.0
+r018c024,Queens,QN0804,Jamaica Estates-Holliswood,1.0,1.0,0,0.41,6932,1237,677,2252,0,585.0,585.0,0,1,88.0
+r009c017,Brooklyn,BK1802,Marine Park-Mill Basin-Bergen Beach,1.0,1.0,0,0.122,6536,1303,643,5000,0,446.0,446.0,0,1,89.0
+r007c012,Brooklyn,BK1302,Coney Island-Sea Gate,1.0,1.0,0,0.049,8007,754,1982,3070,0,412.0,412.0,0,1,90.0
+r007c016,Brooklyn,BK1503,Sheepshead Bay-Manhattan Beach-Gerritsen Beach,1.0,1.0,0,0.396,3538,2137,11926,2637,0,395.0,395.0,0,1,91.0
+r021c019,Queens,QN0302,East Elmhurst,1.0,1.0,0,0.27,13332,6162,1154,3287,0,378.0,378.0,0,1,92.0
+r022c025,Queens,QN1103,Douglaston-Little Neck,1.0,0.953,0,0.125,2136,89,0,5000,0,261.0,249.0,0,1,93.0
+r013c026,Queens,QN1307,Rosedale,1.0,1.0,0,0.0,7045,79,0,5000,0,248.0,248.0,0,1,94.0
+r015c026,Queens,QN1304,Cambria Heights,1.0,1.0,0,0.024,3172,232,794,5000,0,245.0,245.0,0,1,95.0
+r024c023,Bronx,BX1002,Throgs Neck-Schuylerville,1.0,1.0,0,0.0,536,158,1286,5000,0,234.0,234.0,0,1,96.0
+r024c022,Bronx,BX1002,Throgs Neck-Schuylerville,1.0,1.0,0,0.015,2791,709,232,5000,0,218.0,218.0,0,1,97.0
+r006c017,Queens,QN1403,Breezy Point-Belle Harbor-Rockaway Park-Broad Channel,1.0,1.0,0,0.0,2015,250,0,5000,0,190.0,190.0,0,1,98.0
+r017c026,Queens,QN1303,Queens Village,1.0,1.0,0,0.027,2039,573,0,5000,0,176.0,176.0,0,1,99.0
+r025c014,Manhattan,MN0902,Manhattanville-West Harlem,0.636,0.636,0,0.431,4675,1026,1927,1469,0,229.0,146.0,0,1,100.0
+r007c019,Queens,QN1403,Breezy Point-Belle Harbor-Rockaway Park-Broad Channel,1.0,1.0,0,0.196,1382,79,0,3128,0,72.0,72.0,0,1,101.0
+r012c026,Queens,QN1307,Rosedale,1.0,1.0,0,0.436,3096,144,316,5000,0,59.0,59.0,0,1,102.0
+r032c017,Bronx,BX0803,Riverdale-Spuyten Duyvil,1.0,1.0,0,0.055,947,736,2763,4468,0,49.0,49.0,0,1,103.0
+r018c027,Queens,QN1302,Bellerose,1.0,0.033,0,0.0,5756,717,0,5000,0,1380.0,46.0,0,1,104.0
+r018c012,Manhattan,MN0203,West Village,0.025,0.012,0,0.006,3398,4360,0,1238,0,1047.0,13.0,0,1,105.0
+r026c015,Manhattan,MN1201,Washington Heights (South),0.0,0.0,0,0.431,9880,454,479,1006,0,841.0,0.0,0,1,106.0
+r011c006,Staten Island,SI0106,Port Richmond,1.0,1.0,0,0.098,17664,4846,2477,5000,0,4140.0,4140.0,1,0,
+r027c018,Bronx,BX2791,Bronx Park,0.791,0.791,1,0.537,54084,8716,8301,1184,0,5155.0,4078.0,0,0,
+r011c007,Staten Island,SI0104,West New Brighton-Silver Lake-Grymes Hill,1.0,1.0,0,0.037,17518,5251,1963,3479,0,3754.0,3754.0,1,0,
+r009c016,Brooklyn,BK1802,Marine Park-Mill Basin-Bergen Beach,1.0,1.0,0,0.561,13529,2868,885,2549,1,3566.0,3566.0,0,0,
+r013c024,Queens,QN1306,Springfield Gardens (South)-Brookville,1.0,1.0,0,0.52,11219,6111,1088,5000,0,3357.0,3357.0,0,0,
+r010c006,Staten Island,SI0105,Westerleigh-Castleton Corners,1.0,1.0,0,0.058,13955,2484,2248,5000,0,2733.0,2733.0,1,0,
+r011c008,Staten Island,SI0104,West New Brighton-Silver Lake-Grymes Hill,1.0,1.0,0,0.258,15219,2421,2708,1723,0,2566.0,2566.0,1,0,
+r006c008,Staten Island,SI0202,New Dorp-Midland Beach,0.893,0.893,0,0.522,10869,3390,3011,1383,0,2817.0,2516.0,1,0,
+r029c021,Bronx,BX1004,Co-op City,1.0,1.0,0,0.55,23604,4075,449,2025,0,2385.0,2385.0,0,0,
+r008c005,Staten Island,SI0204,New Springville-Willowbrook-Bulls Head-Travis,1.0,1.0,0,0.542,10482,1860,2187,5000,0,2238.0,2238.0,1,0,
+r017c019,Queens,QN0573,St. John Cemetery,1.0,1.0,1,0.499,15072,4580,1490,2112,0,2193.0,2193.0,0,0,
+r010c007,Staten Island,SI0105,Westerleigh-Castleton Corners,1.0,1.0,0,0.245,11123,1526,683,4275,0,2181.0,2181.0,1,0,
+r009c006,Staten Island,SI0203,Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights,1.0,1.0,0,0.042,16487,1356,799,4776,0,2179.0,2179.0,1,0,
+r019c020,Queens,QN8191,Flushing Meadows-Corona Park,1.0,1.0,1,0.786,16179,2256,2365,2085,0,2158.0,2158.0,0,0,
+r009c009,Staten Island,SI0103,Rosebank-Shore Acres-Park Hill,1.0,1.0,0,0.055,15243,900,1736,1783,0,2142.0,2142.0,1,0,
+r018c021,Queens,QN8191,Flushing Meadows-Corona Park,0.95,0.95,1,0.58,15677,3763,1688,1285,0,2121.0,2015.0,0,0,
+r009c005,Staten Island,SI0204,New Springville-Willowbrook-Bulls Head-Travis,1.0,1.0,0,0.166,8761,2880,11436,5000,0,1987.0,1987.0,1,0,
+r016c019,Queens,QN0574,Highland Park-Cypress Hills Cemeteries (North),1.0,1.0,1,0.692,13755,3193,1981,2351,0,1953.0,1953.0,0,0,
+r006c004,Staten Island,SI0391,Freshkills Park (South),1.0,1.0,1,0.857,4310,560,0,3486,0,1835.0,1835.0,1,0,
+r005c002,Staten Island,SI0303,Arden Heights-Rossville,1.0,1.0,0,0.432,4810,631,0,3962,0,1824.0,1824.0,1,0,
+r011c005,Staten Island,SI0107,Mariner's Harbor-Arlington-Graniteville,1.0,1.0,0,0.102,12635,2079,1735,5000,0,1822.0,1822.0,1,0,
+r005c003,Staten Island,SI0303,Arden Heights-Rossville,1.0,1.0,0,0.46,10371,480,828,2543,0,1788.0,1788.0,1,0,
+r008c010,Staten Island,SI0201,Grasmere-Arrochar-South Beach-Dongan Hills,1.0,1.0,0,0.361,8120,653,537,2565,0,1731.0,1731.0,1,0,
+r010c005,Staten Island,SI0107,Mariner's Harbor-Arlington-Graniteville,1.0,1.0,0,0.11,14678,1838,839,5000,0,1714.0,1714.0,1,0,
+r004c003,Staten Island,SI0304,Annadale-Huguenot-Prince's Bay-Woodrow,1.0,1.0,0,0.141,11042,1109,2137,1905,0,1543.0,1543.0,1,0,
+r004c006,Staten Island,SI0302,Great Kills-Eltingville,0.953,0.953,0,0.135,8010,1304,1796,1395,0,1594.0,1519.0,1,0,
+r010c009,Staten Island,SI0102,Tompkinsville-Stapleton-Clifton-Fox Hills,0.556,0.556,0,0.033,23329,3580,1577,1053,0,2557.0,1422.0,1,0,
+r019c022,Queens,QN0791,Kissena Park,1.0,1.0,1,0.484,16634,3132,7024,3583,0,1413.0,1413.0,0,0,
+r003c001,Staten Island,SI0305,Tottenville-Charleston,1.0,1.0,0,0.121,862,2410,0,1698,0,1403.0,1403.0,1,0,
+r023c018,Bronx,QN0151,Rikers Island,1.0,1.0,1,0.063,3472,7046,3,4767,0,1378.0,1378.0,0,0,
+r007c005,Staten Island,SI0204,New Springville-Willowbrook-Bulls Head-Travis,1.0,1.0,0,0.512,12576,885,2180,3454,0,1359.0,1359.0,1,0,
+r007c003,Staten Island,SI0291,Freshkills Park (North),1.0,1.0,1,0.756,213,1329,0,5000,0,1278.0,1278.0,1,0,
+r007c004,Staten Island,SI0291,Freshkills Park (North),1.0,1.0,1,0.776,293,3638,0,4494,0,1222.0,1222.0,1,0,
+r007c008,Staten Island,SI0202,New Dorp-Midland Beach,0.624,0.624,0,0.059,12236,3216,2072,1300,0,1952.0,1218.0,1,0,
+r008c004,Staten Island,SI0204,New Springville-Willowbrook-Bulls Head-Travis,1.0,1.0,0,0.329,3139,1011,267,5000,0,1129.0,1129.0,1,0,
+r012c021,Queens,QN1003,Howard Beach-Lindenwood,1.0,1.0,0,0.683,3065,437,0,2894,0,1057.0,1057.0,0,0,
+r008c006,Staten Island,SI0204,New Springville-Willowbrook-Bulls Head-Travis,1.0,1.0,0,0.075,6038,1411,0,3997,0,1038.0,1038.0,1,0,
+r005c004,Staten Island,SI0302,Great Kills-Eltingville,1.0,1.0,0,0.02,14966,1082,1075,1633,0,971.0,971.0,1,0,
+r006c013,Brooklyn,BK1302,Coney Island-Sea Gate,1.0,1.0,0,0.674,4971,1074,0,2335,0,961.0,961.0,0,0,
+r008c017,Brooklyn,BK1891,Marine Park-Plumb Island,1.0,1.0,1,0.873,3716,448,290,3546,0,954.0,954.0,0,0,
+r013c022,Queens,QN8381,John F. Kennedy International Airport,1.0,1.0,1,0.971,1026,7852,0,3785,0,917.0,917.0,0,0,
+r013c023,Queens,QN8381,John F. Kennedy International Airport,1.0,1.0,1,0.908,1277,5987,0,5000,0,879.0,879.0,0,0,
+r009c007,Staten Island,SI0203,Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights,1.0,1.0,0,0.162,7368,1786,2995,3630,0,835.0,835.0,1,0,
+r010c008,Staten Island,SI0104,West New Brighton-Silver Lake-Grymes Hill,1.0,1.0,0,0.428,8275,888,0,4490,0,666.0,666.0,1,0,
+r012c023,Queens,QN8381,John F. Kennedy International Airport,1.0,1.0,1,1.0,0,4616,0,5000,0,665.0,665.0,0,0,
+r007c009,Staten Island,SI0201,Grasmere-Arrochar-South Beach-Dongan Hills,1.0,1.0,0,0.77,663,3282,9,2553,0,661.0,661.0,1,0,
+r019c025,Queens,QN1302,Bellerose,1.0,1.0,0,0.548,7662,1986,1661,5000,0,661.0,661.0,0,0,
+r023c016,Manhattan,MN1191,Randall's Island,1.0,1.0,1,0.689,11321,4710,3432,2627,0,645.0,645.0,0,0,
+r023c023,Queens,QN0761,Fort Totten,1.0,1.0,1,0.0,2366,750,0,5000,0,645.0,645.0,0,0,
+r010c018,Brooklyn,BK1802,Marine Park-Mill Basin-Bergen Beach,1.0,1.0,0,0.672,4993,567,0,4788,0,617.0,617.0,0,0,
+r001c001,Staten Island,SI0305,Tottenville-Charleston,1.0,1.0,0,0.298,5114,254,0,2146,0,609.0,609.0,1,0,
+r002c003,Staten Island,SI0304,Annadale-Huguenot-Prince's Bay-Woodrow,1.0,1.0,0,0.448,3375,392,0,1715,0,586.0,586.0,1,0,
+r022c016,Manhattan,MN1191,Randall's Island,1.0,1.0,1,0.607,21842,6565,2522,3576,0,561.0,561.0,0,0,
+r009c011,Brooklyn,BK1061,Fort Hamilton,1.0,1.0,1,0.452,5196,2115,1287,2086,0,515.0,515.0,0,0,
+r011c004,Staten Island,SI0107,Mariner's Harbor-Arlington-Graniteville,1.0,1.0,0,0.204,6750,1249,0,5000,0,489.0,489.0,1,0,
+r003c005,Staten Island,SI0302,Great Kills-Eltingville,1.0,1.0,0,0.003,2726,562,0,2471,0,462.0,462.0,1,0,
+r009c004,Staten Island,SI0204,New Springville-Willowbrook-Bulls Head-Travis,1.0,1.0,0,0.109,4933,3738,2332,5000,0,460.0,460.0,1,0,
+r004c002,Staten Island,SI0305,Tottenville-Charleston,1.0,1.0,0,0.218,5271,1443,463,2709,0,432.0,432.0,1,0,
+r007c006,Staten Island,SI0203,Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights,1.0,1.0,0,0.51,2251,1050,0,2923,0,430.0,430.0,1,0,
+r005c007,Staten Island,SI0301,Oakwood-Richmondtown,1.0,1.0,0,0.531,4205,235,0,2011,0,423.0,423.0,1,0,
+r003c004,Staten Island,SI0304,Annadale-Huguenot-Prince's Bay-Woodrow,1.0,1.0,0,0.208,2769,280,0,1793,0,387.0,387.0,1,0,
+r006c006,Staten Island,SI0302,Great Kills-Eltingville,1.0,1.0,0,0.427,6994,908,632,2210,0,387.0,387.0,1,0,
+r008c007,Staten Island,SI0203,Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights,1.0,1.0,0,0.4,4033,1190,2841,3069,0,354.0,354.0,1,0,
+r012c022,Queens,QN8381,John F. Kennedy International Airport,1.0,1.0,1,1.0,0,499,0,5000,0,333.0,333.0,0,0,
+r012c024,Queens,QN8381,John F. Kennedy International Airport,1.0,1.0,1,1.0,0,976,0,5000,0,325.0,325.0,0,0,
+r011c023,Queens,QN8381,John F. Kennedy International Airport,1.0,1.0,1,1.0,0,511,0,5000,0,310.0,310.0,0,0,
+r012c025,Queens,QN8381,John F. Kennedy International Airport,1.0,1.0,1,0.962,14,749,0,5000,0,308.0,308.0,0,0,
+r006c005,Staten Island,SI0203,Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights,1.0,1.0,0,0.721,1325,721,0,2512,0,304.0,304.0,1,0,
+r029c016,Manhattan,MN1292,Inwood Hill Park,0.847,0.847,1,0.76,12901,1374,327,1391,0,356.0,302.0,0,0,
+r030c022,Bronx,BX2891,Pelham Bay Park,1.0,1.0,1,0.803,943,91,0,2419,0,290.0,290.0,0,0,
+r022c019,Queens,QN8081,LaGuardia Airport,1.0,1.0,1,0.538,233,5235,0,5000,0,285.0,285.0,0,0,
+r005c016,Queens,QN8492,Jacob Riis Park-Fort Tilden-Breezy Point Tip,1.0,1.0,1,0.522,1120,109,0,5000,0,272.0,272.0,0,0,
+r001c000,Staten Island,SI0305,Tottenville-Charleston,1.0,1.0,0,0.469,1514,55,0,1712,0,267.0,267.0,1,0,
+r024c021,Bronx,BX1091,Ferry Point Park-St. Raymond Cemetery,1.0,1.0,1,0.908,783,7,0,3997,0,264.0,264.0,0,0,
+r011c024,Queens,QN8381,John F. Kennedy International Airport,1.0,1.0,1,1.0,0,699,0,5000,0,260.0,260.0,0,0,
+r023c017,Bronx,BX0101,Mott Haven-Port Morris,1.0,1.0,0,0.54,8,992,0,1604,0,245.0,245.0,0,0,
+r011c025,Queens,QN8381,John F. Kennedy International Airport,1.0,1.0,1,0.705,360,698,0,4453,0,242.0,242.0,0,0,
+r007c018,Brooklyn,BK5691,Barren Island-Floyd Bennett Field,1.0,1.0,1,0.873,4,74,0,5000,0,218.0,218.0,0,0,
+r012c008,Staten Island,SI0191,Snug Harbor,1.0,1.0,1,0.183,2316,882,7,5000,0,216.0,216.0,1,0,
+r028c022,Bronx,BX2891,Pelham Bay Park,1.0,1.0,1,0.954,3488,253,0,2853,0,215.0,215.0,0,0,
+r024c014,Manhattan,MN0901,Morningside Heights,1.0,1.0,0,0.839,2631,352,751,5000,0,211.0,211.0,0,0,
+r005c001,Staten Island,SI0305,Tottenville-Charleston,1.0,1.0,0,0.131,11,430,0,4934,0,183.0,183.0,1,0,
+r008c018,Brooklyn,BK5691,Barren Island-Floyd Bennett Field,1.0,1.0,1,0.348,9,155,0,5000,0,181.0,181.0,0,0,
+r005c017,Queens,QN8492,Jacob Riis Park-Fort Tilden-Breezy Point Tip,1.0,1.0,1,0.535,660,21,0,5000,0,170.0,170.0,0,0,
+r006c019,Queens,QN8492,Jacob Riis Park-Fort Tilden-Breezy Point Tip,1.0,1.0,1,0.483,165,14,0,3952,0,170.0,170.0,0,0,
+r011c003,Staten Island,SI0107,Mariner's Harbor-Arlington-Graniteville,1.0,1.0,0,0.618,2,370,0,5000,0,159.0,159.0,1,0,
+r028c023,Bronx,BX2891,Pelham Bay Park,1.0,1.0,1,0.893,467,102,0,4399,0,149.0,149.0,0,0,
+r010c004,Staten Island,SI0204,New Springville-Willowbrook-Bulls Head-Travis,1.0,1.0,0,0.045,82,11746,0,5000,0,146.0,146.0,1,0,
+r006c009,Staten Island,SI9592,Miller Field,1.0,1.0,1,0.944,831,129,0,2808,0,144.0,144.0,1,0,
+r009c003,Staten Island,SI0204,New Springville-Willowbrook-Bulls Head-Travis,1.0,1.0,0,0.054,0,1070,0,5000,0,144.0,144.0,1,0,
+r011c021,Queens,QN8491,Jamaica Bay (East),1.0,1.0,1,1.0,0,163,0,3939,0,138.0,138.0,0,0,
+r009c010,Staten Island,SI9561,Fort Wadsworth,1.0,1.0,1,0.091,645,67,0,2819,0,137.0,137.0,1,0,
+r004c001,Staten Island,SI0305,Tottenville-Charleston,1.0,1.0,0,0.005,143,1043,0,3824,0,136.0,136.0,1,0,
+r006c020,Queens,QN1403,Breezy Point-Belle Harbor-Rockaway Park-Broad Channel,1.0,1.0,0,0.553,1213,62,0,3022,0,132.0,132.0,0,0,
+r009c018,Brooklyn,BK5691,Barren Island-Floyd Bennett Field,1.0,1.0,1,0.343,3,56,0,5000,0,129.0,129.0,0,0,
+r029c022,Bronx,BX2891,Pelham Bay Park,1.0,1.0,1,1.0,0,18,0,3630,0,123.0,123.0,0,0,
+r006c018,Queens,QN8492,Jacob Riis Park-Fort Tilden-Breezy Point Tip,1.0,1.0,1,0.093,506,1,0,5000,0,116.0,116.0,0,0,
+r031c018,Bronx,BX2691,Van Cortlandt Park,1.0,1.0,1,0.99,498,21,0,2113,0,115.0,115.0,0,0,
+r010c024,Queens,QN8491,Jamaica Bay (East),1.0,1.0,1,0.747,398,77,0,2524,0,101.0,101.0,0,0,
+r004c007,Staten Island,SI9593,Great Kills Park,1.0,1.0,1,1.0,0,0,0,3236,0,96.0,96.0,1,0,
+r008c019,Brooklyn,BK5691,Barren Island-Floyd Bennett Field,1.0,1.0,1,0.016,4,74,0,5000,0,90.0,90.0,0,0,
+r006c003,Staten Island,SI0391,Freshkills Park (South),1.0,1.0,1,0.583,0,2,0,5000,0,89.0,89.0,1,0,
+r012c020,Brooklyn,BK5693,Shirley Chisholm State Park,1.0,1.0,1,0.984,141,0,0,4078,0,81.0,81.0,0,0,
+r002c004,Staten Island,SI0304,Annadale-Huguenot-Prince's Bay-Woodrow,1.0,1.0,0,0.59,596,89,0,2495,0,80.0,80.0,1,0,
+r012c004,Staten Island,SI0107,Mariner's Harbor-Arlington-Graniteville,1.0,1.0,0,0.35,2,122,0,5000,0,78.0,78.0,1,0,
+r029c023,Bronx,BX2891,Pelham Bay Park,1.0,1.0,1,1.0,0,4,0,5000,0,75.0,75.0,0,0,
+r009c023,Queens,QN1491,Rockaway Community Park,1.0,1.0,1,0.912,2124,22,0,1897,0,72.0,72.0,0,0,
+r011c019,Brooklyn,BK5692,Jamaica Bay (West),1.0,1.0,1,1.0,0,0,0,4657,0,71.0,71.0,0,0,
+r010c021,Queens,QN8491,Jamaica Bay (East),1.0,1.0,1,1.0,0,246,0,2663,0,70.0,70.0,0,0,
+r009c022,Queens,QN8491,Jamaica Bay (East),1.0,1.0,1,0.895,204,11,0,1913,0,66.0,66.0,0,0,
+r003c006,Staten Island,SI9593,Great Kills Park,1.0,1.0,1,1.0,0,0,0,5000,0,65.0,65.0,1,0,
+r008c003,Staten Island,SI0204,New Springville-Willowbrook-Bulls Head-Travis,1.0,1.0,0,0.182,0,55,0,5000,0,65.0,65.0,1,0,
+r001c002,Staten Island,SI0304,Annadale-Huguenot-Prince's Bay-Woodrow,1.0,1.0,0,0.232,73,1,0,3367,0,63.0,63.0,1,0,
+r010c023,Queens,QN8491,Jamaica Bay (East),1.0,1.0,1,1.0,0,28,0,5000,0,63.0,63.0,0,0,
+r010c022,Queens,QN8491,Jamaica Bay (East),1.0,1.0,1,0.579,171,180,0,2214,0,55.0,55.0,0,0,
+r010c003,Staten Island,SI0204,New Springville-Willowbrook-Bulls Head-Travis,1.0,1.0,0,0.037,0,0,0,5000,0,35.0,35.0,1,0,
+r006c014,Brooklyn,BK1302,Coney Island-Sea Gate,0.0,0.0,0,0.967,469,268,0,1096,0,193.0,0.0,0,0,
+r008c020,Brooklyn,BK5692,Jamaica Bay (West),,,1,1.0,0,0,0,2589,0,47.0,0.0,0,0,
+r008c021,Queens,QN8491,Jamaica Bay (East),,,1,1.0,26,3,0,1457,0,59.0,0.0,0,0,
+r009c020,Brooklyn,BK5692,Jamaica Bay (West),,,1,1.0,0,0,0,3748,0,51.0,0.0,0,0,
+r010c019,Brooklyn,BK5692,Jamaica Bay (West),,,1,1.0,0,0,0,3669,0,71.0,0.0,0,0,
+r011c020,Brooklyn,BK5692,Jamaica Bay (West),,,1,1.0,0,0,0,4769,0,58.0,0.0,0,0,
+r015c011,Manhattan,MN0191,The Battery-Governors Island-Ellis Island-Liberty Island,,,1,0.0,2,31,498,3419,0,69.0,0.0,0,0,
+r027c022,Bronx,BX2891,Pelham Bay Park,,,1,0.981,5,74,0,5000,0,75.0,0.0,0,0,
+r028c024,Bronx,BX1071,Hart Island,,,1,1.0,0,0,0,5000,0,49.0,0.0,0,0,

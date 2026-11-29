@@ -1,33 +1,33 @@
 # How far can the scoring model be trusted? (2026-11-29)
 
-Scoring model: **avg_access** (129 features). Held-out = whole neighborhoods (5 folds by NTA). Each section answers one question.
+Scoring model: **avg_access_exact** (144 features). Held-out = whole neighborhoods (5 folds by NTA). Each section answers one question.
 
 ## 1. Distribution shift: are candidate sites like the stations the model learned from?
 
-A classifier separates stations from candidate hexagons with **AUC 0.964** (all candidates) and **0.942** (eligible candidates only); 0.5 would mean indistinguishable. Most telling features (impurity importance):
+A classifier separates stations from candidate hexagons with **AUC 0.968** (all candidates) and **0.948** (eligible candidates only); 0.5 would mean indistinguishable. Most telling features (impurity importance):
 
 |                         |   importance |
 |:------------------------|-------------:|
-| nearest_other_station_m |        0.101 |
-| other_stations_1km      |        0.073 |
-| no_vehicle_households   |        0.052 |
-| floor_area_m2           |        0.048 |
-| share_mixed             |        0.045 |
-| transit_commuters       |        0.043 |
-| res_units               |        0.036 |
-| workers                 |        0.034 |
+| nearest_other_station_m |        0.081 |
+| other_stations_1km      |        0.064 |
+| ex_population           |        0.06  |
+| ex_retail_floor_m2      |        0.056 |
+| ex_res_units            |        0.052 |
+| ex_floor_area_m2        |        0.051 |
+| ex_res_floor_m2         |        0.037 |
+| ex_pop_density          |        0.027 |
 
-Novelty = mean distance to the 10 most similar training stations from other neighborhoods (log-standardized features). Held-out error grows with novelty (Spearman 0.28):
+Novelty = mean distance to the 10 most similar training stations from other neighborhoods (log-standardized features). Held-out error grows with novelty (Spearman 0.26):
 
 | quintile   |   stations |   novelty_mean |   mean_abs_error_log |
 |:-----------|-----------:|---------------:|---------------------:|
-| Q1         |         85 |          5.962 |                0.324 |
-| Q2         |         85 |          7.059 |                0.394 |
-| Q3         |         84 |          8.268 |                0.401 |
-| Q4         |         85 |          9.634 |                0.494 |
-| Q5         |         85 |         13.156 |                0.632 |
+| Q1         |         85 |          6.293 |                0.312 |
+| Q2         |         85 |          7.419 |                0.367 |
+| Q3         |         84 |          8.656 |                0.414 |
+| Q4         |         85 |         10.024 |                0.47  |
+| Q5         |         85 |         13.849 |                0.613 |
 
-Candidates beyond the 95th percentile of station novelty (13.34) are flagged **out of range**: 644 of 1080 (159 of 545 eligible).
+Candidates beyond the 95th percentile of station novelty (13.91) are flagged **out of range**: 674 of 1080 (178 of 545 eligible).
 
 ## 2. Are the prediction intervals honest? (split-conformal, 90%)
 
@@ -35,19 +35,19 @@ Calibrated on held-out residuals of the training neighborhoods only, then checke
 
 | interval       |   target_coverage |   coverage |   coverage_most_novel_20pct |   median_width_log |   median_ratio_hi_lo |
 |:---------------|------------------:|-----------:|----------------------------:|-------------------:|---------------------:|
-| plain          |               0.9 |      0.892 |                       0.776 |              2.005 |                7.422 |
-| novelty-scaled |               0.9 |      0.906 |                       0.918 |              1.857 |                6.407 |
+| plain          |               0.9 |      0.901 |                       0.788 |              1.972 |                7.184 |
+| novelty-scaled |               0.9 |      0.901 |                       0.918 |              1.826 |                6.208 |
 
 Novelty-scaled intervals are wider where the model is extrapolating; candidate intervals (`riders_lo90`, `riders_hi90` in candidate_predictions.csv) use them.
 
 ## 3. Do held-out errors cluster in space? (Moran's I, 8 nearest stations)
 
-| model      |   morans_I |   p_value |
-|:-----------|-----------:|----------:|
-| avg_access |      0.095 |     0.001 |
-| drm        |      0.14  |     0.001 |
-| rf         |      0.129 |     0.001 |
-| mean       |      0.592 |     0.001 |
+| model            |   morans_I |   p_value |
+|:-----------------|-----------:|----------:|
+| avg_access_exact |      0.082 |     0.002 |
+| drm              |      0.14  |     0.001 |
+| rf               |      0.129 |     0.001 |
+| mean             |      0.592 |     0.001 |
 
 I near 0 = errors are spatially random; positive and significant = neighbouring stations are mis-predicted together, i.e. something spatial is missing from the features.
 
@@ -55,27 +55,27 @@ I near 0 = errors are spatially random; positive and significant = neighbouring 
 
 |   train_fraction |   train_stations |   mean |   std |
 |-----------------:|-----------------:|-------:|------:|
-|             0.25 |               85 |  0.513 | 0.017 |
-|             0.5  |              170 |  0.555 | 0.025 |
-|             0.75 |              254 |  0.601 | 0.006 |
-|             1    |              339 |  0.642 | 0     |
+|             0.25 |               85 |  0.532 | 0.018 |
+|             0.5  |              170 |  0.575 | 0.031 |
+|             0.75 |              254 |  0.619 | 0.003 |
+|             1    |              339 |  0.661 | 0     |
 
-## 5. Partial dependence: rigor_partial_dependence.csv (net_jobs_30min, nearest_other_station_m, retail_floor_m2, net_reach_30min, share_commute_drive_alone, other_stations_1km)
+## 5. Partial dependence: rigor_partial_dependence.csv (nearest_other_station_m, ex_retail_floor_m2, net_jobs_30min, net_reach_30min, other_stations_1km, share_commute_drive_alone)
 
 ## 6. How stable are the top 20 sites? (shared with the scoring model's top 20)
 
 | variant                                                |   top20_shared |   spearman_all_eligible |
 |:-------------------------------------------------------|---------------:|------------------------:|
-| model: rf_access                                       |             14 |                   0.94  |
-| model: linear_access                                   |             15 |                   0.975 |
-| model: drm_access                                      |              9 |                   0.869 |
-| model: rf                                              |             12 |                   0.925 |
-| model: linear_walk                                     |             10 |                   0.88  |
-| model: drm                                             |              7 |                   0.836 |
-| target: 2019 ridership (pre-COVID)                     |             15 |                   0.991 |
-| new riders = predicted only (ignore existing coverage) |              5 |                   0.464 |
-| coverage: subway only (ignore LIRR/MNR/PATH)           |             17 |                   0.899 |
-| cautious: 90% lower bound x coverage                   |             11 |                   0.882 |
+| model: rf_access                                       |             11 |                   0.922 |
+| model: linear_access                                   |             16 |                   0.955 |
+| model: drm_access                                      |              8 |                   0.893 |
+| model: rf                                              |             10 |                   0.91  |
+| model: linear_walk                                     |             11 |                   0.905 |
+| model: drm                                             |              7 |                   0.86  |
+| target: 2019 ridership (pre-COVID)                     |             17 |                   0.99  |
+| new riders = predicted only (ignore existing coverage) |              5 |                   0.502 |
+| coverage: subway only (ignore LIRR/MNR/PATH)           |             15 |                   0.911 |
+| cautious: 90% lower bound x coverage                   |             12 |                   0.91  |
 
 ## 7. How stable is the need map? (top 20 hexagons shared with the default: walk, 400-1,200 m, a = 0.5)
 
@@ -96,8 +96,8 @@ I near 0 = errors are spatially random; positive and significant = neighbouring 
 
 | group                         |   median_hh_income |   share_no_vehicle |   share_below_poverty |
 |:------------------------------|-------------------:|-------------------:|----------------------:|
-| top 20 by new riders          |            86921.5 |              0.555 |                 0.158 |
-| stations picked one at a time |            88295   |              0.632 |                 0.166 |
+| top 20 by new riders          |            72047.7 |              0.565 |                 0.21  |
+| stations picked one at a time |            83648.9 |              0.613 |                 0.164 |
 | top 20 by night need          |            66414.6 |              0.641 |                 0.249 |
 | all eligible candidates       |            85543   |              0.449 |                 0.171 |
 

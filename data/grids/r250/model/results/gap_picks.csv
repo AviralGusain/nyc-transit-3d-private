@@ -1,0 +1,11 @@
+pick,hex_id,borough,ntaname,new_riders_when_picked,new_riders_alone
+1,r082c051,Manhattan,Hell's Kitchen,13203,13203.0
+2,r051c093,Queens,Springfield Gardens (South)-Brookville,13136,13136.0
+3,r035c065,Brooklyn,Marine Park-Mill Basin-Bergen Beach,11771,11771.0
+4,r081c071,Queens,Jackson Heights,8936,8936.0
+5,r112c083,Bronx,Co-op City,8818,8818.0
+6,r074c055,Manhattan,Murray Hill-Kips Bay,8612,8612.0
+7,r048c064,Brooklyn,East Flatbush-Rugby,8041,8041.0
+8,r052c092,Queens,Springfield Gardens (South)-Brookville,6499,9959.0
+9,r083c074,Queens,East Elmhurst,6327,7042.0
+10,r075c048,Manhattan,Chelsea-Hudson Yards,6039,6039.0

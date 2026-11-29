@@ -1,0 +1,4 @@
+grid_a,grid_b,top20_within_1km,picks_within_1km,need_night_spearman,need_night_top10pct_overlap,need_day_spearman,need_day_top10pct_overlap,predicted_riders_spearman
+250 m,500 m,0.625,0.6,0.7095,0.5777,0.671,0.4981,0.8086
+250 m,1000 m,0.2,0.2,0.4662,0.375,0.4061,0.2973,0.6372
+500 m,1000 m,0.35,0.2,0.4827,0.3864,0.4395,0.3485,0.7328
