@@ -27,12 +27,10 @@ Writes data/model/results/:
                     predicted / new riders per window and pick order
   gap_picks.csv     the stations picked one at a time
   gap_summary.md    window model scores, top needs, top opportunities, picks
-  gap_web.json      compact per-hexagon values for the map's Gap view
 Usage:   python scripts/gap_score.py [--picks 10] [--a 0.5]
 """
 
 import argparse
-import json
 from datetime import date
 
 import geopandas as gpd
@@ -168,21 +166,6 @@ def main():
     hx = hx.merge(cand[keepc], on="hex_id", how="left")
     hx.to_csv(OUT / "gap_hexes.csv", index=False)
 
-    # ---------------- web: compact per-hexagon values for the map
-    web = {"a": args.a, "near_m": NEAR_M, "far_m": FAR_M, "model": SCORING_MODEL,
-           "windows": list(windows), "hexes": {}}
-    for r in hx.itertuples():
-        v = {"nn": int(r.gap_need_night) if pd.notna(r.gap_need_night) else None,
-             "nd": int(r.gap_need_day) if pd.notna(r.gap_need_day) else None,
-             "un": int(r.underserved_night), "ud": int(r.underserved_day)}
-        if pd.notna(r.eligible):
-            v |= {"el": int(r.eligible), **{f"o_{w}": int(getattr(r, f"new_{w}")) for w in windows},
-                  **{f"p_{w}": int(getattr(r, f"pred_{w}")) for w in windows}}
-            if pd.notna(r.pick):
-                v["pk"] = int(r.pick)
-        web["hexes"][r.hex_id] = v
-    (OUT / "gap_web.json").write_text(json.dumps(web, separators=(",", ":")))
-
     # ---------------- summary
     nb = scores[scores.scheme == "neighborhood_5fold"].set_index("window")
     lobo = scores[scores.scheme == "leave_one_borough_out"].set_index("window")
@@ -219,7 +202,7 @@ def main():
         fmt(pick_df.set_index("pick")), "",
     ]
     (OUT / "gap_summary.md").write_text("\n".join(lines), encoding="utf-8")
-    print(f"wrote {OUT.relative_to(DATA.parent)}/: gap_hexes.csv, gap_picks.csv, gap_summary.md, gap_web.json")
+    print(f"wrote {OUT.relative_to(DATA.parent)}/: gap_hexes.csv, gap_picks.csv, gap_summary.md")
 
 
 if __name__ == "__main__":
