@@ -131,10 +131,23 @@ const Ridership = (() => {
   }
 
   function stopPlay(el) {
+    const was = state.playing;
     clearInterval(state.playing);
     state.playing = null;
     const b = el && el.querySelector("[data-play]");
     if (b) { b.textContent = "▶ Play"; b.setAttribute("aria-pressed", "false"); }
+    if (was && Views.current === "ridership") Story.refreshNotes();
+  }
+
+  // Callouts: the busiest station in the chosen hour, and the busiest outside Manhattan.
+  function notes() {
+    if (!rides || state.playing) return [];
+    const at = (c) => [c.lon, c.lat];
+    const sorted = rides.complexes.slice().sort((a, b) => b[state.day][state.hour] - a[state.day][state.hour]);
+    const outside = sorted.find((c) => c.lon > -73.93 || c.lat < 40.70);
+    return [sorted[0], outside].filter(Boolean).map((c) => ({
+      at: at(c), title: c.name, num: UI.short(c[state.day][state.hour]), text: `entries, ${hourLabel(state.hour)}`,
+    }));
   }
 
   function renderLegend(el) {
@@ -145,6 +158,7 @@ const Ridership = (() => {
     }
     el.innerHTML = UI.card({
       title: "When and where do people ride?",
+      stat: ["<span data-stat></span>", "<span data-stat-label></span>"],
       controls: UI.seg("day", Object.entries(DAY_TYPES), state.day, "Day type")
         + `<div class="hour-head"><b data-hour-label></b><span data-hour-total></span></div>
         <div data-bars></div>
@@ -155,26 +169,46 @@ const Ridership = (() => {
       body: `<div class="scale-caption">Circle area: entries at the station in that hour</div>
         <div class="size-keys" data-sizes>${sizeKey()}</div>
         ${UI.ramp(GRADIENT, ["few", `${n0(norm)}+ an hour`])}`,
-      takeaway: `<span data-take></span>`,
+      takeaway: `<span data-take></span> Press Play to watch the morning and evening rush.`,
       more: `<p>Mean entries at each station complex in each clock hour, ${UI.esc(rides.period)}: ${rides.days.weekday} weekdays,
         ${rides.days.saturday} Saturdays and ${rides.days.sunday} Sundays.</p><p>Source: ${UI.esc(rides.source)}.</p>
         <p>These weekday totals are what the model is trained to predict.</p>`,
     });
     el.querySelectorAll("[data-day]").forEach((b) => (b.onclick = () => {
+      Story.pause();
       state.day = b.dataset.day;
       setHour(state.hour, el);
+      Story.refreshNotes();
     }));
     el.querySelector("[data-slider]").oninput = (e) => {
+      Story.pause();
       stopPlay(el);
       setHour(+e.target.value, el);
+      Story.refreshNotes();
     };
-    el.querySelector("[data-play]").onclick = (e) => {
+    el.querySelector("[data-play]").onclick = () => {
       if (state.playing) return stopPlay(el);
-      e.currentTarget.textContent = "❚❚ Pause";
-      e.currentTarget.setAttribute("aria-pressed", "true");
-      state.playing = setInterval(() => setHour(state.hour + 1, el), 800);
+      Story.pause();
+      startPlay(el);
     };
     update(el);
+  }
+
+  function startPlay(el, ms = 800) {
+    const b = el.querySelector("[data-play]");
+    if (b) { b.textContent = "❚❚ Pause"; b.setAttribute("aria-pressed", "true"); }
+    Story.clearNotes();
+    state.playing = setInterval(() => setHour(state.hour + 1, el), ms);
+  }
+
+  // For the tour: run the day from a given hour without pausing the tour.
+  function tourPlay(hour, ms) {
+    const el = document.getElementById("legend");
+    if (!rides || !el.querySelector("[data-play]")) return;
+    clearInterval(state.playing);
+    state.playing = null;
+    setHour(hour, el);
+    startPlay(el, ms);
   }
 
   function update(el) {
@@ -189,9 +223,13 @@ const Ridership = (() => {
     const box = el.querySelector("[data-bars]");
     box.innerHTML = bars(city, state.hour, { clickable: true });
     box.querySelectorAll("rect[data-hour]").forEach((r) => (r.onclick = () => {
+      Story.pause();
       stopPlay(el);
       setHour(+r.dataset.hour, el);
+      Story.refreshNotes();
     }));
+    el.querySelector("[data-stat]").textContent = n0(city[state.hour]);
+    el.querySelector("[data-stat-label]").textContent = `entries across the city on ${state.day === "weekday" ? "weekdays" : `${DAY_TYPES[state.day]}s`}, ${hourLabel(state.hour)}.`;
   }
 
   return {
@@ -205,5 +243,8 @@ const Ridership = (() => {
       if (!on) stopPlay(document.getElementById("legend"));
     },
     renderLegend,
+    notes,
+    tourPlay,
+    stop: () => stopPlay(document.getElementById("legend")),
   };
 })();

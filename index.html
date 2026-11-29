@@ -4,81 +4,78 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>NYC Transit Gaps</title>
-  <meta name="description" content="Can ridership at existing subway stations predict demand where there is no station yet? A map of New York's transit gaps." />
+  <meta name="description" content="Where should New York build its next subway station? A model trained on 424 stations, asked about 1,080 places that have none." />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body class="intro">
   <div id="map"></div>
+  <div class="scrim" aria-hidden="true"></div>
 
-  <aside id="rail" aria-label="Story and views">
-    <header class="rail-head">
-      <h1>NYC Transit Gaps</h1>
-      <p class="question">Can ridership at today's subway stations predict demand where there is no station yet?</p>
-    </header>
+  <!-- Opening: the question over the live city -->
+  <section id="hero" aria-labelledby="hero-title">
+    <p class="hero-place">New York City, 2025 ridership</p>
+    <h1 id="hero-title">Where should New York build its next subway station?</h1>
+    <p class="hero-lede">We taught a model how busy each of New York's 424 subway stations is, then asked it about
+      1,080 places that have no station. This is what it found, and where it stops being trustworthy.</p>
+    <div class="hero-actions">
+      <button type="button" class="btn-primary" data-action="tour">▶ Play the tour</button>
+      <button type="button" class="btn-quiet" data-action="explore">Explore on your own</button>
+    </div>
+    <p class="hero-live"><span class="live-dot" aria-hidden="true"></span><span class="live-text">Connecting to live trains…</span></p>
+  </section>
 
-    <nav class="stops" aria-label="Views">
-      <ol class="line">
-        <li><button type="button" class="stop" data-stop="city">
-          <span class="bullet-num">1</span><span class="stop-name">The city, live</span>
-          <span class="stop-caption">The subway over 3D buildings. Every train is placed from the MTA's live feed.</span></button></li>
-        <li><button type="button" class="stop" data-stop="people">
-          <span class="bullet-num">2</span><span class="stop-name">Where people are</span>
-          <span class="stop-caption">Residents, workers and students per km². The daytime mix is what a station serves by day.</span></button></li>
-        <li><button type="button" class="stop" data-stop="access">
-          <span class="bullet-num">3</span><span class="stop-name">Who is far from a station</span>
-          <span class="stop-caption">Walking distance to the nearest entrance. Walking is always longer than the straight line.</span></button></li>
-        <li><button type="button" class="stop" data-stop="ridership">
-          <span class="bullet-num">4</span><span class="stop-name">Ridership by hour</span>
-          <span class="stop-caption">What the model learns from: entries at every station, hour by hour.</span></button></li>
-        <li><button type="button" class="stop" data-stop="need">
-          <span class="bullet-num">5</span><span class="stop-name">Transit need</span>
-          <span class="stop-caption">People who live or work beyond an easy walk to the subway.</span></button></li>
-        <li><button type="button" class="stop" data-stop="build">
-          <span class="bullet-num">6</span><span class="stop-name">Where to build</span>
-          <span class="stop-caption">New riders a station would add. Numbered sites are the ten picked one at a time.</span></button></li>
-        <li><button type="button" class="stop" data-stop="errors">
-          <span class="bullet-num">7</span><span class="stop-name">Where the model is wrong</span>
-          <span class="stop-caption">Each station predicted by a model that never saw its neighborhood.</span></button></li>
-      </ol>
-      <div class="extra-stops">
-        <span class="extra-label">Input data</span>
-        <button type="button" class="stop-mini" data-stop="night">Night lights</button>
-        <button type="button" class="stop-mini" data-stop="hex">Hex grid</button>
-      </div>
-    </nav>
+  <!-- Top bar: title and the chapters as a progress strip -->
+  <header id="top">
+    <button type="button" class="brand" data-action="home" title="Back to the opening">NYC Transit Gaps</button>
+    <nav id="chapters" aria-label="Chapters"></nav>
+    <div class="top-tools">
+      <button type="button" id="tour-btn" class="tool" aria-pressed="false" title="Play the tour (Space)">▶ Tour</button>
+      <button type="button" id="settings-toggle" class="tool" aria-expanded="false" aria-controls="settings">Map</button>
+    </div>
+  </header>
 
-    <footer class="rail-foot">
-      <div class="live" title="Live trains from the MTA's GTFS-realtime feeds">
-        <span class="live-dot" aria-hidden="true"></span><span id="live-status">Connecting to live trains…</span>
-      </div>
-      <div class="foot-row">
-        <button type="button" id="settings-toggle" aria-expanded="false" aria-controls="settings">Map settings</button>
-        <button type="button" id="ui-hide" title="Hide the panels (H)">Hide panels</button>
-      </div>
-      <p class="hint"><kbd>←</kbd> <kbd>→</kbd> step through the views. <kbd>H</kbd> hides the panels.</p>
-    </footer>
-  </aside>
+  <!-- The chapter card -->
+  <section id="story" aria-live="polite">
+    <div class="story-head">
+      <span class="ch-num"></span><span class="ch-name"></span>
+      <button type="button" class="fold" aria-label="Fold the card" title="Fold the card">–</button>
+    </div>
+    <div id="legend"></div>
+    <div class="story-foot">
+      <button type="button" class="step-btn" data-action="prev" aria-label="Previous chapter">←</button>
+      <span class="step-hint">Chapter <b class="ch-pos"></b> of 7</span>
+      <button type="button" class="step-btn" data-action="next" aria-label="Next chapter">→</button>
+    </div>
+  </section>
 
+  <!-- Map settings drawer -->
   <section id="settings" hidden aria-label="Map settings">
-    <header><h2>Map settings</h2><button type="button" id="settings-close" aria-label="Close map settings">✕</button></header>
+    <header><h2>Map</h2><button type="button" id="settings-close" aria-label="Close">✕</button></header>
+    <div class="live"><span class="live-dot" aria-hidden="true"></span><span id="live-status">Connecting to live trains…</span></div>
+    <h3>Show</h3>
+    <label class="toggle-row"><input type="checkbox" id="tg-3d" checked /> <span>Data as 3D columns</span></label>
+    <label class="toggle-row"><input type="checkbox" id="tg-notes" checked /> <span>Callouts on the map</span></label>
+    <label class="toggle-row"><input type="checkbox" id="tg-trains" checked /> <span>Live trains (chapter 1)</span></label>
+    <label class="toggle-row"><input type="checkbox" id="tg-buildings" checked /> <span>3D buildings (chapter 1)</span></label>
+    <label class="toggle-row"><input type="checkbox" id="tg-stations" checked /> <span>Stations</span></label>
+    <label class="toggle-row"><input type="checkbox" id="tg-rotate" /> <span>Slowly rotate the map</span></label>
     <h3>Subway lines</h3>
     <div id="routes" class="routes"></div>
     <div class="row-buttons">
       <button id="all-on" type="button">Show all</button>
       <button id="all-off" type="button">Hide all</button>
     </div>
-    <h3>Layers</h3>
-    <label class="toggle-row"><input type="checkbox" id="tg-trains" checked /> <span>Live trains (3D city)</span></label>
-    <label class="toggle-row"><input type="checkbox" id="tg-buildings" checked /> <span>3D buildings (3D city)</span></label>
-    <label class="toggle-row"><input type="checkbox" id="tg-stations" checked /> <span>Stations</span></label>
-    <label class="toggle-row"><input type="checkbox" id="tg-rotate" /> <span>Slowly rotate the map</span></label>
     <h3>Fly to</h3>
     <div id="views" class="fly"></div>
-    <p class="credits">Data: MTA GTFS and GTFS-realtime, data.ny.gov, US Census, LODES, NCES, NASA VIIRS. Map: OpenFreeMap, © OpenStreetMap contributors.</p>
+    <h3>Input data</h3>
+    <div class="fly">
+      <button type="button" data-chapter="night">Night lights</button>
+      <button type="button" data-chapter="hex">Hex grid</button>
+    </div>
+    <p class="keys"><kbd>←</kbd> <kbd>→</kbd> chapters. <kbd>Space</kbd> plays or pauses the tour. <kbd>H</kbd> hides everything but the map.</p>
+    <p class="credits">Data: MTA GTFS and GTFS-realtime, data.ny.gov, US Census, LODES, NCES, NASA VIIRS, NYC Planning. Map: OpenFreeMap, © OpenStreetMap contributors. NYU Machine Learning, fall 2026.</p>
   </section>
-
-  <section id="legend" aria-live="polite" aria-label="Key"></section>
 
   <button type="button" id="ui-show" hidden>Show panels</button>
 
@@ -88,6 +85,7 @@
   <script src="ridership.js"></script>
   <script src="gaps.js"></script>
   <script src="views.js"></script>
+  <script src="story.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

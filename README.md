@@ -57,7 +57,7 @@ The feeds don't include GPS. They give each train's upcoming stops and predicted
 
 ## Hex grid and night-time light
 
-The map tells the story as a line of numbered stops on the left: **1 The city, live**, **2 Where people are**, **3 Who is far from a station** (walking distance along streets to the nearest entrance, from `data/features/walk.csv`, or straight-line distance to the nearest station), **4 Ridership by hour**, **5 Transit need**, **6 Where to build** and **7 Where the model is wrong**, plus the input data **Night lights** (top-down satellite view) and **Hex grid**. Click a stop or use the ← → keys; the key card on the right explains each view, and *How this is made* holds the method and sources. Each stop has its own link (for example `#build`). **Map settings** holds the line toggles, layers and fly-to presets; **H** hides the panels for screen recordings.
+The map opens on the live city with the question, then tells the story in seven chapters (the strip along the top): **1 The city, live**, **2 Where people are** (3D columns), **3 Who is far** (walking distance along streets to the nearest entrance, from `data/features/walk.csv`, or straight-line distance to the nearest station), **4 Ridership** by hour, **5 Transit need**, **6 Where to build** and **7 Where it breaks** (model error), plus the input data **Night lights** and **Hex grid** under *Map*. Each chapter has its own camera, colour and callouts on the map; the card on the left explains it, and *How this is made* holds the method and sources. **Play the tour** (or Space) flies through all seven chapters by itself in about 90 seconds, for screen recording; ← → step chapters, **H** hides everything but the map, and each chapter has its own link (for example `#build`). *Map* holds the 3D and callout switches, line toggles, layers and fly-to presets.
 
 - **People**: hexagons colored by people per km² of land, with a switch between **Residents** (2020 Census blocks), **Workers** (LODES jobs), **Students** (`data/features/students.csv`; zoom in to see each school: white dots for schools, rings for colleges) and **Daytime**, the weekday daytime population `Pop_day = W + S + a·R` from the proposal, with a slider for `a` (the share of residents assumed to stay near home, an assumption, default 0.5). All four share one color scale so they can be compared.
 - **Ridership by hour**: a circle at each station complex whose area is its mean entries in the selected clock hour over the last 6 months (`data/ridership/hourly_web.json`). Switch weekday / Saturday / Sunday, drag the hour slider, click a bar in the citywide chart, or press **Play** to step through the day. Hover a station for its 24-hour profile. Ridership is drawn at stations rather than on hexagons because that is where it is counted (only 322 of the 1,402 hexagons have a station).
@@ -191,9 +191,10 @@ Experiments, each adding one thing: baselines (mean, people, ridge), Random Fore
 ## Files
 
 - `index.html`, `style.css`, `app.js`: the frontend (page shell, styles, map setup and network)
-- `ui.js`: shared colour ramps, key-card builders and the map's single hover popup
+- `ui.js`: shared colour ramps, chapter-card builders and the map's single hover popup
+- `story.js`: the opening, chapters, cameras, callouts and the tour
 - `realtime.js`: live train feed parsing, positioning and animation
-- `views.js`: the stops, view switching, and the 3D city / people / distance / night lights / hex grid views and keys
+- `views.js`: view switching and the 3D city / people / distance / night lights / hex grid layers and cards
 - `ridership.js`: the ridership-by-hour view and its controls
 - `scripts/features_catchment.py`: 800 m walking-catchment features for stations and candidates (`data/model/catchment_*.csv`)
 - `scripts/features_network.py`: subway network position and service per station, assumed service for candidates (`data/model/network_*.csv`)

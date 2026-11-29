@@ -215,13 +215,14 @@ const Realtime = (() => {
   }
 
   function updateStatus(failed) {
-    const el = document.getElementById("live-status");
-    if (!el) return;
     const time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-    el.textContent = failed === FEEDS.length
+    const text = failed === FEEDS.length
       ? "Live trains unavailable right now"
-      : `${trains.length} trains running, updated ${time}` + (failed ? ` (${failed} of ${FEEDS.length} feeds missing)` : "");
-    el.classList.toggle("warn", failed > 0);
+      : `${trains.length} trains running now, updated ${time}` + (failed ? ` (${failed} of ${FEEDS.length} feeds missing)` : "");
+    document.querySelectorAll("#live-status, .live-text").forEach((el) => {
+      el.textContent = text;
+      el.classList.toggle("warn", failed > 0);
+    });
   }
 
   function addLayers() {
@@ -274,6 +275,7 @@ const Realtime = (() => {
   }
 
   return {
+    get count() { return trains.length; },
     LAYERS: ["trains-halo", "trains", "trains-label"],
 
     async init(mapInstance, routes) {

@@ -33,7 +33,7 @@ const Gaps = (() => {
     daily_2025: "daily", am_peak: "AM-peak", midday: "midday", pm_peak: "PM-peak", night: "night-time",
   };
   const LAYERS = {
-    gap: ["gap-fill", "gap-line", "gap-oor", "gap-picks", "gap-pick-dots", "gap-pick-labels"],
+    gap: ["gap-fill", "gap-hit", "gap-line", "gap-oor", "gap-picks", "gap-pick-dots", "gap-pick-labels"],
     errors: ["err-dots"],
   };
   const PICK_LAYERS = ["gap-picks", "gap-pick-dots", "gap-pick-labels"];
@@ -56,6 +56,7 @@ const Gaps = (() => {
   let mainWeb = null;    // the main grid's results: station errors and MTA projects come from here
   let shown = null;      // "gap" or "errors" while one is on screen
   let loadingSize = null;
+  let threeD = true;
   const cache = {};
   const state = { mode: "need", need: "night", window: "daily_2025", showOor: true, plans: true, mta: false,
                   size: MAIN_SIZE };
@@ -71,7 +72,9 @@ const Gaps = (() => {
       const get = (url) => fetch(url, { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(url); return r.json(); });
       const [w, g] = await Promise.all([get(src.web), get(src.hex)]);
       for (const f of g.features) {
-        f.properties = { hex_id: f.properties.hex_id, borough: f.properties.borough, ...(w.hexes[f.properties.hex_id] || {}) };
+        const c0 = f.properties.center;
+        f.properties = { hex_id: f.properties.hex_id, borough: f.properties.borough,
+          center: typeof c0 === "string" ? JSON.parse(c0) : c0, ...(w.hexes[f.properties.hex_id] || {}) };
       }
       // Pick numbers sit on a point at each picked hexagon's centre.
       const picks = {
@@ -125,7 +128,7 @@ const Gaps = (() => {
     UI.hidePopup();
     map.getSource("gap-picks").setData(cache[size].picks);
     refresh();
-    if (shown === "gap") gapLegend(el);
+    if (shown === "gap") { gapLegend(el); Story.refreshNotes(); }
   }
 
   async function load() {
@@ -138,8 +141,13 @@ const Gaps = (() => {
     }
     map.addSource("gap", { type: "geojson", data: withValues() });
     map.addSource("gap-picks", { type: "geojson", data: cache[MAIN_SIZE].picks });
-    map.addLayer({ id: "gap-fill", type: "fill", source: "gap", layout: { visibility: "none" },
-      paint: { "fill-color": UI.stepFill("v", NEED_BANDS.slice(1), "rgba(0,0,0,0)", UI.NONE), "fill-opacity": 0.9 } }, "subway-glow");
+    // Columns: colour and height both show the value. Hexagons with a station (no value in Where to
+    // build) are left out of the columns; "gap-hit" covers every hexagon on the ground for hovering.
+    map.addLayer({ id: "gap-fill", type: "fill-extrusion", source: "gap", filter: ["has", "v"], layout: { visibility: "none" },
+      paint: { "fill-extrusion-color": UI.stepFill("v", NEED_BANDS.slice(1), UI.NONE, UI.NONE),
+        "fill-extrusion-height": 0, "fill-extrusion-opacity": 0.92, "fill-extrusion-vertical-gradient": true } }, "subway-glow");
+    map.addLayer({ id: "gap-hit", type: "fill", source: "gap", layout: { visibility: "none" },
+      paint: { "fill-color": "#000", "fill-opacity": 0 } }, "subway-glow");
     map.addLayer({ id: "gap-line", type: "line", source: "gap", layout: { visibility: "none" },
       paint: { "line-color": "rgba(0,0,0,0.35)", "line-width": 0.4 } }, "subway-glow");
     map.addLayer({ id: "gap-oor", type: "line", source: "gap", filter: ["==", ["get", "oor"], 1],
@@ -153,12 +161,12 @@ const Gaps = (() => {
 
     map.addLayer({ id: "gap-pick-dots", type: "circle", source: "gap-picks", layout: { visibility: "none" },
       paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 9, 14, 13], "circle-color": "#f4f4f1",
-        "circle-stroke-color": "#111112", "circle-stroke-width": 1.5 } });
+        "circle-stroke-color": "#060911", "circle-stroke-width": 1.5 } });
     map.addLayer({ id: "gap-pick-labels", type: "symbol", source: "gap-picks",
       layout: { visibility: "none", "text-field": ["to-string", ["get", "pk"]],
         "text-size": ["interpolate", ["linear"], ["zoom"], 10, 11, 14, 14],
         "text-font": ["Noto Sans Bold"], "text-allow-overlap": true, "text-ignore-placement": true },
-      paint: { "text-color": "#111112" } });
+      paint: { "text-color": "#060911" } });
 
     if (mainWeb.stations) {
       map.addSource("err", { type: "geojson", data: {
@@ -191,7 +199,8 @@ const Gaps = (() => {
       });
     }
 
-    UI.onHover("gap-fill", 20, (f) => hexPopup(f.properties));
+    UI.onHover("gap-fill", 21, (f) => hexPopup(f.properties));
+    UI.onHover("gap-hit", 20, (f) => hexPopup(f.properties));
     UI.onHover("gap-pick-dots", 60, (f) => hexPopup(f.properties));
   }
 
@@ -274,16 +283,29 @@ const Gaps = (() => {
   }
 
   function withValues() {
-    for (const f of grid.features) f.properties.v = value(f.properties);
+    for (const f of grid.features) {
+      const v = value(f.properties);
+      if (v == null) delete f.properties.v; else f.properties.v = v;
+    }
     return grid;
+  }
+
+  // Column height in meters: need per km² capped at 40,000; new riders against the top band of
+  // the current window, so every window rises to a similar height.
+  function heightExpr() {
+    if (!threeD) return 0;
+    if (state.mode === "need") return ["*", ["min", ["max", ["get", "v"], 0], 40000], 0.06];
+    const top = oppBands()[3].max;
+    return ["*", ["/", ["min", ["max", ["get", "v"], 0], top * 1.4], top], 2200];
   }
 
   function refresh() {
     map.getSource("gap").setData(withValues());
     const opp = state.mode === "opportunity";
-    map.setPaintProperty("gap-fill", "fill-color", opp
+    map.setPaintProperty("gap-fill", "fill-extrusion-color", opp
       ? ["case", ["==", ["get", "v"], -0.5], UI.NOT_RANKED, UI.stepFill("v", oppBands())]
-      : UI.stepFill("v", NEED_BANDS.slice(1), "rgba(0,0,0,0)", UI.NONE));
+      : UI.stepFill("v", NEED_BANDS.slice(1), UI.NONE, UI.NONE));
+    map.setPaintProperty("gap-fill", "fill-extrusion-height", heightExpr());
     if (shown === "gap") {
       map.setLayoutProperty("gap-oor", "visibility", opp && state.showOor ? "visible" : "none");
       PICK_LAYERS.forEach((id) => map.setLayoutProperty(id, "visibility", opp ? "visible" : "none"));
@@ -294,7 +316,8 @@ const Gaps = (() => {
 
   function hexPopup(p) {
     const size = GRIDS[state.size].label;
-    const c = { title: p.borough || "Hexagon", sub: `${size} hexagon${p.pk ? `, site #${p.pk} picked` : ""}`, rows: [], notes: [] };
+    const name = state.size === MAIN_SIZE ? Views.nta(p.hex_id) : null;
+    const c = { title: name || p.borough || "Hexagon", sub: `${name ? `${p.borough}, ` : ""}${size} hexagon${p.pk ? `, site #${p.pk} picked` : ""}`, rows: [], notes: [] };
     if (state.mode === "need") {
       const night = state.need === "night";
       c.lead = [n0(night ? p.un : p.ud), night ? "residents beyond an easy walk" : "people beyond an easy walk by day"];
@@ -341,8 +364,11 @@ const Gaps = (() => {
       const bands = oppBands();
       const vals = props.map((p) => p.v).filter((v) => v != null && v >= 0);
       const f = cache[state.size].factors[state.window];
+      const best = props.filter((p) => p.el === 1 && p.v != null).sort((a, b) => b.v - a.v)[0];
+      const topPick = best && { o: best.v, name: (state.size === MAIN_SIZE && Views.nta(best.hex_id)) || best.borough };
       html = UI.card({
         title: "Where would a new station add the most riders?",
+        stat: topPick ? [UI.n0(topPick.o), `new ${WINDOW_NOUN[state.window]} riders at the best site, ${topPick.name}.`] : null,
         controls: UI.seg("window", Object.entries(WINDOWS), state.window, "Time window") + sizeSeg,
         body: UI.bands(bands, UI.shares(vals, bands), { caption: `New ${WINDOW_NOUN[state.window]} riders a station here would add`, shareLabel: "of candidate sites" })
           + `<div class="symbols">
@@ -351,7 +377,7 @@ const Gaps = (() => {
             <div class="sym-row"><i class="sw" style="background:${UI.NOT_RANKED}"></i>Not ranked (parks, airports, Staten Island)</div>
             <div class="sym-row"><i class="sw" style="background:transparent;border:1px solid var(--rule)"></i>Clear: has a station already</div>
           </div>` + overlayToggles(),
-        takeaway: "Our top 20 sites are <b>3.1 times</b> as likely as chance to lie within 800 m of a line that is already planned.",
+        takeaway: "Picking sites one at a time, each counting only riders the earlier ones don't already serve, lands on known transit deserts. Our top 20 are <b>3.1 times</b> as likely as chance to lie within 800 m of a line that is already planned.",
         more: `<p>New riders = predicted riders of a station at the hexagon's centre × the share of its 800 m walk area not already near rail. Model: ${UI.esc(web.model)}, with a held-out R² of 0.65 (log ridership) on neighborhoods it never saw and 0.55 on whole unseen boroughs.</p>
           ${state.window !== "daily_2025" ? `<p>The ${WINDOWS[state.window]} window carries ${Math.round(f * 100)}% of daily new riders, so its colour breaks are scaled by that much. Colours show where within this window; compare windows by the numbers.</p>` : ""}
           <p>Back-test: predicted as if new, the Second Avenue Subway's three stations come out 15% low.</p>${sizeNote}`,
@@ -362,18 +388,19 @@ const Gaps = (() => {
       const total = props.reduce((s, p) => s + ((night ? p.un : p.ud) || 0), 0);
       html = UI.card({
         title: "Who lives or works beyond an easy walk?",
+        stat: [UI.big(total), night ? "residents live beyond an easy walk to the subway." : "people spend the day beyond an easy walk to the subway."],
         controls: UI.seg("need", [["night", "Night: residents"], ["day", "Day: everyone there"]], state.need, "Time of day") + sizeSeg,
         body: UI.bands(NEED_BANDS, UI.shares(vals, NEED_BANDS), { caption: `Underserved ${night ? "residents" : "people"} per km²` })
           + overlayToggles(),
-        takeaway: `<b>${UI.big(total)}</b> ${night ? "residents live" : "people spend the day"} beyond an easy walk to the subway.`,
+        takeaway: `This is the Transit Gap Score from our proposal: ${night ? "residents" : "workers, students and half the residents"}, weighted by how far they are from an entrance. Taller, brighter columns are bigger gaps.`,
         more: `<p>Each person counts 0 within ${web.near_m} m of a subway entrance and fully from ${web.far_m} m, rising in between. ${night
           ? "Night counts residents." : `Day counts workers + students + ${web.a} × residents.`} This is the Transit Gap Score from our proposal.</p>${sizeNote}`,
       });
     }
     el.innerHTML = html + (error ? UI.message("", error) : "");
-    el.querySelectorAll("[data-size]").forEach((b) => (b.onclick = () => { if (!loadingSize) setSize(b.dataset.size, el); }));
-    el.querySelectorAll("[data-need]").forEach((b) => (b.onclick = () => { state.need = b.dataset.need; refresh(); gapLegend(el); }));
-    el.querySelectorAll("[data-window]").forEach((b) => (b.onclick = () => { state.window = b.dataset.window; refresh(); gapLegend(el); }));
+    el.querySelectorAll("[data-size]").forEach((b) => (b.onclick = () => { Story.pause(); if (!loadingSize) setSize(b.dataset.size, el); }));
+    el.querySelectorAll("[data-need]").forEach((b) => (b.onclick = () => { Story.pause(); state.need = b.dataset.need; refresh(); gapLegend(el); Story.refreshNotes(); }));
+    el.querySelectorAll("[data-window]").forEach((b) => (b.onclick = () => { Story.pause(); state.window = b.dataset.window; refresh(); gapLegend(el); Story.refreshNotes(); }));
     el.querySelectorAll("[data-overlay]").forEach((cb) => (cb.onchange = () => {
       state[cb.dataset.overlay] = cb.checked;
       showOverlays(true);
@@ -391,20 +418,57 @@ const Gaps = (() => {
     const med = errs.map(Math.abs).sort((a, b) => a - b)[Math.floor(errs.length / 2)];
     el.innerHTML = UI.card({
       title: "Where is the model wrong?",
+      stat: [`${Math.round(med * 100)}%`, "is how far off the typical station is, predicted by a model that never saw its neighborhood."],
       body: UI.bands(ERR_BANDS, UI.shares(errs, ERR_BANDS), { caption: "Prediction against real 2025 weekday entries", shareLabel: "of stations" })
         + `<div class="symbols"><div class="sym-row"><span class="sym ring" style="border-width:1px"></span>Circle size: weekday entries</div></div>`,
-      takeaway: `The typical station is off by <b>${Math.round(med * 100)}%</b>. Big hubs come out too low; the Rockaways, closed for months in 2025, too high.`,
+      takeaway: "Big transfer hubs come out too low: their crowds come from the trains, which the model is not allowed to see. The Rockaways come out too high: they were closed for months in 2025.",
       more: `<p>Each station is predicted by a model that never saw its neighborhood (${UI.esc(mainWeb.model)}, five folds held out by neighborhood). Held-out R² 0.65 on neighborhoods, 0.55 on whole boroughs.</p>
         <p>The model sees where a station sits in the network but not its service level, so transfer hubs, whose crowds come from the trains, are under-predicted.</p>`,
     });
   }
 
+  // ---------- callouts ----------
+
+  function notes(name) {
+    if (!web) return [];
+    if (name === "errors" && mainWeb.stations) {
+      const st = mainWeb.stations.map(([n, lon, lat, a, p]) => ({ n, at: [lon, lat], a, e: p / a - 1 }));
+      const hub = st.filter((x) => x.e < -0.3).sort((x, y) => y.a - x.a)[0];
+      const rock = st.filter((x) => x.at[1] < 40.61 && x.at[0] > -73.96).sort((x, y) => y.e - x.e)[0];
+      return [hub && { at: hub.at, title: hub.n, num: `${Math.round(hub.e * 100)}%`, text: "a hub, predicted too low" },
+        rock && { at: rock.at, title: rock.n, num: `+${Math.round(rock.e * 100)}%`, text: "the Rockaways, closed for months" }].filter(Boolean);
+    }
+    if (name !== "gap") return [];
+    const props = grid.features.map((f) => f.properties);
+    const place = (p) => (state.size === MAIN_SIZE && Views.nta(p.hex_id)) || p.borough;
+    if (state.mode === "need") {
+      const k = state.need === "night" ? "un" : "ud";
+      const seen = new Set();
+      return props.filter((p) => p[k] != null).sort((a, b) => b[k] - a[k])
+        .filter((p) => { const n = place(p); if (seen.has(n)) return false; seen.add(n); return true; }).slice(0, 2)
+        .map((p) => ({ at: p.center, title: place(p), num: UI.short(p[k]), text: state.need === "night" ? "residents beyond an easy walk" : "people beyond an easy walk by day" }));
+    }
+    return props.filter((p) => p.pk && p.pk <= 3).sort((a, b) => a.pk - b.pk)
+      .map((p) => ({ at: p.center, title: `${p.pk}. ${place(p)}`, num: UI.short(p[`o_${state.window}`]), text: `new ${WINDOW_NOUN[state.window]} riders` }));
+  }
+
+  // Where to fly for each picked site, for the tour: the picks in order.
+  function picks() {
+    return grid ? grid.features.map((f) => f.properties).filter((p) => p.pk).sort((a, b) => a.pk - b.pk).map((p) => p.center) : [];
+  }
+
   return {
+    picks,
     views: Object.keys(LAYERS),
     async init(mapInstance) {
       map = mapInstance;
       await load();
     },
+    set3D(on) {
+      threeD = on;
+      if (web && map.getLayer("gap-fill")) map.setPaintProperty("gap-fill", "fill-extrusion-height", heightExpr());
+    },
+    notes(name) { return notes(name); },
     setMode(mode) {
       state.mode = mode;
       if (web && map.getSource("gap")) refresh();

@@ -1,9 +1,10 @@
-// Shared pieces for every view: the colour ramps, number formatting, the key card (legend) builder,
-// and one hover popup for the whole map, so two layers under the cursor never open two popups.
+// Shared pieces for every chapter: the colour ramps, number formatting, the chapter card's blocks
+// (question, headline number, controls, a horizontal legend that doubles as a histogram, takeaway,
+// method), and one hover popup for the whole map, so two layers under the cursor never open two.
 //
 // Colour ramps are banded (each band is one colour) and were checked with the dataviz palette
-// validator against the land colour of the basemap (#18181a): every step is at least 2:1 against
-// it, lightness rises monotonically, and each ramp stays within one hue family.
+// validator against the land colour: every step is at least 2:1 against it, lightness rises
+// monotonically, and each ramp stays within one hue family.
 //   amber - people (People, Transit need, Ridership by hour)
 //   blue  - distance to the subway
 //   teal  - new riders a station would add (Where to build)
@@ -17,8 +18,8 @@ const UI = (() => {
     // too low (strong, mild), about right, too high (mild, strong)
     error: ["#4c99f8", "#517dae", "#5b5b5b", "#b46957", "#f75e51"],
   };
-  const NONE = "#2a2a2e";       // a hexagon with nobody in it
-  const NOT_RANKED = "#323236"; // parks, airports, Staten Island
+  const NONE = "#252b3a";       // a hexagon with nobody in it
+  const NOT_RANKED = "#2c3243"; // parks, airports, Staten Island
 
   // ---------- numbers ----------
 
@@ -29,6 +30,8 @@ const UI = (() => {
     return n + (s[(v - 20) % 10] || s[v] || s[0]);
   };
   const km = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`);
+  // 1000 -> "1k", 1500 -> "1.5k", 400 -> "400"
+  const short = (x) => (x >= 1000 ? `${+(x / 1000).toFixed(x % 1000 ? 1 : 0)}k` : `${Math.round(x)}`);
   // Round to a "nice" legend break: 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 8 × 10^k.
   function nice(x) {
     if (x <= 0) return 0;
@@ -37,15 +40,15 @@ const UI = (() => {
     const steps = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 8, 10];
     return steps.reduce((best, s) => (Math.abs(s - m) < Math.abs(best - m) ? s : best)) * k;
   }
-  // "under 1,000", "1,000–5,000", "40,000+" from ascending upper limits (last = Infinity).
+  // Bands from ascending upper limits (last = Infinity): long labels for popups, short for the legend.
   function bandsFrom(limits, colors, { unit = "", first = null } = {}) {
     return limits.map((max, i) => {
       const lo = i === 0 ? null : limits[i - 1];
-      let label;
-      if (i === 0) label = first || `under ${n0(max)}`;
-      else if (max === Infinity) label = `${n0(lo)}+`;
-      else label = `${n0(lo)}–${n0(max)}`;
-      return { max, color: colors[i], label: label + unit };
+      let label, s;
+      if (i === 0) { label = first || `under ${n0(max)}`; s = `<${short(max)}`; }
+      else if (max === Infinity) { label = `${n0(lo)}+`; s = `${short(lo)}+`; }
+      else { label = `${n0(lo)}–${n0(max)}`; s = `${short(lo)}–${short(max)}`; }
+      return { max, color: colors[i], label: label + unit, short: s };
     });
   }
 
@@ -68,7 +71,7 @@ const UI = (() => {
     return expr;
   }
 
-  // ---------- key card ----------
+  // ---------- chapter card blocks ----------
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -78,26 +81,28 @@ const UI = (() => {
       `<button type="button" data-${attr}="${k}" aria-pressed="${k === active}">${v}</button>`).join("")}</div>`;
   }
 
-  // Banded scale: swatch, label, and a thin bar showing the share of cells in that band.
+  // Horizontal banded legend that doubles as a histogram: equal-width colour steps, each with a bar
+  // above it showing the share of cells in that band.
   function bands(list, s, { caption = "", shareLabel = "of hexagons" } = {}) {
     const max = Math.max(...s, 0.0001);
-    return `<div class="scale">
-      ${caption ? `<div class="scale-caption">${caption}</div>` : ""}
-      <div class="bands">${list.map((b, i) => `<div class="band">
-        <i class="sw" style="background:${b.color}"></i><span class="band-label">${b.label}</span>
-        <span class="band-bar"><span style="width:${(s[i] / max) * 100}%"></span></span>
-        <b>${Math.round(s[i] * 100)}%</b></div>`).join("")}</div>
-      <div class="scale-foot">Bars: share ${shareLabel}</div>
-    </div>`;
+    return `<figure class="legend">
+      ${caption ? `<figcaption>${caption}</figcaption>` : ""}
+      <div class="steps" style="--n:${list.length}">${list.map((b, i) => `<div class="step" title="${esc(b.label)}: ${Math.round(s[i] * 100)}% ${shareLabel}">
+          <span class="share"><span style="height:${Math.max(1, (s[i] / max) * 100)}%"></span><em>${Math.round(s[i] * 100)}%</em></span>
+          <i style="background:${b.color}"></i>
+          <span class="step-label">${b.short || b.label}</span>
+        </div>`).join("")}</div>
+      <div class="legend-foot">Bars: share ${shareLabel}</div>
+    </figure>`;
   }
 
   // Continuous ramp with tick labels.
   function ramp(colors, ticks, caption) {
-    return `<div class="scale">
-      ${caption ? `<div class="scale-caption">${caption}</div>` : ""}
+    return `<figure class="legend">
+      ${caption ? `<figcaption>${caption}</figcaption>` : ""}
       <div class="ramp" style="background:linear-gradient(to right, ${colors.join(", ")})"></div>
       <div class="ramp-ticks">${ticks.map((t) => `<span>${t}</span>`).join("")}</div>
-    </div>`;
+    </figure>`;
   }
 
   // A toggle row (checkbox) with an optional symbol.
@@ -106,17 +111,18 @@ const UI = (() => {
       ${symbol}<span>${label}</span></label>`;
   }
 
-  // The whole card. `more` is the method and sources, collapsed by default.
-  function card({ title, controls = "", body = "", takeaway = "", more = "" }) {
-    return `<h2 class="key-title">${title}</h2>
-      ${controls ? `<div class="key-controls">${controls}</div>` : ""}
-      ${body}
+  // The chapter card body. `stat` is the headline number: [value, sentence after it].
+  function card({ title, stat = null, controls = "", body = "", takeaway = "", more = "" }) {
+    return `<h2 class="question">${title}</h2>
+      ${stat ? `<p class="stat"><b>${stat[0]}</b> <span>${stat[1]}</span></p>` : ""}
       ${takeaway ? `<p class="takeaway">${takeaway}</p>` : ""}
+      ${controls ? `<div class="controls">${controls}</div>` : ""}
+      ${body}
       ${more ? `<details class="more" ${moreOpen ? "open" : ""}><summary>How this is made</summary><div class="more-body">${more}</div></details>` : ""}`;
   }
   let moreOpen = false;   // remember whether the reader opened "How this is made"
   document.addEventListener("toggle", (e) => {
-    if (e.target.matches && e.target.matches("#legend details.more")) moreOpen = e.target.open;
+    if (e.target.matches && e.target.matches("details.more")) moreOpen = e.target.open;
   }, true);
 
   function message(text, detail = "") {
@@ -136,7 +142,7 @@ const UI = (() => {
     hovers.sort((a, b) => b.priority - a.priority);
   }
 
-  // content: {title, sub, lead: [value, label], rows: [[k, v]], notes: [text], node: Element}
+  // content: {title, sub, lead: [value, label], rows: [[k, v]], notes: [text], node, after}
   function content(c) {
     const wrap = document.createElement("div");
     wrap.className = "pop";
@@ -201,7 +207,7 @@ const UI = (() => {
 
   function initPopup(mapInstance) {
     map = mapInstance;
-    popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, maxWidth: "320px" });
+    popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 14, maxWidth: "320px" });
     map.on("mousemove", (e) => {
       pending = e;
       requestAnimationFrame(() => { if (pending) { update(pending); pending = null; } });
@@ -214,7 +220,7 @@ const UI = (() => {
 
   return {
     RAMP, NONE, NOT_RANKED,
-    n0, big, ordinal, km, nice, bandsFrom, shares, stepFill,
+    n0, big, ordinal, km, short, nice, bandsFrom, shares, stepFill,
     seg, bands, ramp, toggle, card, message, esc,
     initPopup, onHover, hidePopup: hide,
   };

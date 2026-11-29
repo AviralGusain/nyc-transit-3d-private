@@ -1,5 +1,5 @@
 // NYC Transit Gaps: MapLibre GL + OpenFreeMap (no API key required).
-// This file sets up the map: a quieter basemap, 3D buildings, the subway network (official colours
+// This file sets up the map: a night-blue basemap, 3D buildings, the subway network (official colours
 // in the 3D city, a grey context layer in the analysis views), the map-settings panel and fly-to.
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/dark";
@@ -20,7 +20,7 @@ const map = new maplibregl.Map({
   maxPitch: 80,
   antialias: true,
   attributionControl: { compact: true },
-  // The arrow keys step through the views (views.js), so they don't also pan the map.
+  // The arrow keys step through the chapters (story.js), so they don't also pan the map.
   keyboard: false,
   // With browser zoom below 100% (devicePixelRatio < 1) the canvas otherwise ends up smaller than the window.
   pixelRatio: Math.max(window.devicePixelRatio, 1),
@@ -33,8 +33,8 @@ map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
 let routes = [];                 // line features' properties, in MTA sort order
 const hiddenRoutes = new Set();  // route_ids currently toggled off
 
-// The stops can be clicked before the data arrives; Views queues the choice until it is ready.
-Views.bindNav(map);
+// The chapters can be clicked before the data arrives; Story queues the choice until it is ready.
+Story.bind(map);
 
 map.on("load", async () => {
   const [lines, stations] = await Promise.all([
@@ -52,12 +52,12 @@ map.on("load", async () => {
   Realtime.init(map, routes)
     .then(() => { applyRouteFilter(); Network.apply(); })
     .catch((err) => console.error("Live trains unavailable", err));
-  Views.init(map);
+  Views.init(map).then(() => Story.ready());
 
   map.setSky({
-    "sky-color": "#0c0d10",
-    "horizon-color": "#1b1c21",
-    "fog-color": "#0a0b0d",
+    "sky-color": "#04060c",
+    "horizon-color": "#15203a",
+    "fog-color": "#060911",
     "sky-horizon-blend": 0.6,
     "horizon-fog-blend": 0.7,
     "fog-ground-blend": 0.4,
@@ -67,41 +67,41 @@ map.on("load", async () => {
 // ---------- Basemap ----------
 
 // OpenFreeMap's dark style draws water lighter than land; flip that so the five boroughs read as
-// land masses, keep roads faint, and keep place names readable but quiet.
+// land masses, tint everything night blue, keep roads faint and place names readable but quiet.
 function restyleBasemap() {
   const set = (id, prop, value) => { if (map.getLayer(id)) map.setPaintProperty(id, prop, value); };
-  set("background", "background-color", "#18181a");
-  set("water", "fill-color", "#0a0b0d");
-  set("waterway", "line-color", "#0a0b0d");
-  set("landuse_residential", "fill-color", "#1a1a1d");
-  set("landcover_wood", "fill-color", "#1b1e1c");
-  set("landuse_park", "fill-color", "#1b1e1c");
-  set("aeroway-area", "fill-color", "#1f1f22");
-  set("road_area_pier", "fill-color", "#18181a");
-  set("road_pier", "line-color", "#18181a");
-  set("highway_path", "line-color", "#1f1f22");
-  set("highway_minor", "line-color", "#212124");
-  set("highway_major_casing", "line-color", "rgba(255,255,255,0.05)");
-  set("highway_major_inner", "line-color", "#232327");
-  set("highway_major_subtle", "line-color", "#262629");
-  set("highway_motorway_casing", "line-color", "rgba(255,255,255,0.06)");
-  set("highway_motorway_inner", "line-color", "#2a2a2e");
-  set("highway_motorway_subtle", "line-color", "#232326");
-  for (const id of ["railway", "railway_transit", "railway_minor"]) set(id, "line-color", "#28282c");
-  for (const id of ["railway_dashline", "railway_transit_dashline", "railway_minor_dashline"]) set(id, "line-color", "#18181a");
+  set("background", "background-color", "#0e1320");
+  set("water", "fill-color", "#060911");
+  set("waterway", "line-color", "#060911");
+  set("landuse_residential", "fill-color", "#101626");
+  set("landcover_wood", "fill-color", "#0f1a1f");
+  set("landuse_park", "fill-color", "#0f1a1f");
+  set("aeroway-area", "fill-color", "#141a2a");
+  set("road_area_pier", "fill-color", "#0e1320");
+  set("road_pier", "line-color", "#0e1320");
+  set("highway_path", "line-color", "#141b2b");
+  set("highway_minor", "line-color", "#161d2e");
+  set("highway_major_casing", "line-color", "rgba(150,170,220,0.06)");
+  set("highway_major_inner", "line-color", "#1a2233");
+  set("highway_major_subtle", "line-color", "#1b2335");
+  set("highway_motorway_casing", "line-color", "rgba(150,170,220,0.08)");
+  set("highway_motorway_inner", "line-color", "#1f2840");
+  set("highway_motorway_subtle", "line-color", "#1a2235");
+  for (const id of ["railway", "railway_transit", "railway_minor"]) set(id, "line-color", "#1d2539");
+  for (const id of ["railway_dashline", "railway_transit_dashline", "railway_minor_dashline"]) set(id, "line-color", "#0e1320");
   for (const id of ["highway_name_other", "highway_name_motorway"]) {
-    set(id, "text-color", "#5c5c60");
-    set(id, "text-halo-color", "#18181a");
+    set(id, "text-color", "#4b5670");
+    set(id, "text-halo-color", "#0e1320");
   }
   for (const l of map.getStyle().layers) {
     if (l.type === "symbol" && l.id.startsWith("place_")) {
-      set(l.id, "text-color", "#8a8a8e");
-      set(l.id, "text-halo-color", "#0a0b0d");
+      set(l.id, "text-color", "#7d889f");
+      set(l.id, "text-halo-color", "#060911");
       set(l.id, "text-halo-width", 1.2);
     }
-    if (l.id.startsWith("boundary_")) set(l.id, "line-color", "#333338");
+    if (l.id.startsWith("boundary_")) set(l.id, "line-color", "#2a3550");
   }
-  set("water_name", "text-color", "#4a4f57");
+  set("water_name", "text-color", "#36415a");
 }
 
 function addBuildings() {
@@ -117,10 +117,10 @@ function addBuildings() {
     paint: {
       "fill-extrusion-color": [
         "interpolate", ["linear"], ["coalesce", ["get", "render_height"], 0],
-        0, "#222225",
-        50, "#2d2d31",
-        150, "#3a3a40",
-        300, "#4d4d55",
+        0, "#1a2133",
+        50, "#232c42",
+        150, "#2f3a55",
+        300, "#43506f",
       ],
       "fill-extrusion-height": ["coalesce", ["get", "render_height"], 0],
       "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
@@ -168,7 +168,7 @@ function addSubway(lines, stations) {
     paint: {
       "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 2, 15, 6],
       "circle-color": "#ffffff",
-      "circle-stroke-color": "#111112",
+      "circle-stroke-color": "#060911",
       "circle-stroke-width": 1.5,
     },
   });
@@ -188,7 +188,7 @@ function addSubway(lines, stations) {
     },
     paint: {
       "text-color": "#e8e8e4",
-      "text-halo-color": "#0a0b0d",
+      "text-halo-color": "#060911",
       "text-halo-width": 1.5,
     },
   });
@@ -207,16 +207,16 @@ const Network = {
   apply() {
     if (!map.getLayer("subway-lines")) return;
     const color = this.mode === "color";
-    map.setPaintProperty("subway-lines", "line-color", color ? ["get", "color"] : "#6c6c72");
+    map.setPaintProperty("subway-lines", "line-color", color ? ["get", "color"] : "#7884a0");
     map.setPaintProperty("subway-lines", "line-width", color ? LINE_WIDTH : LINE_WIDTH_CONTEXT);
-    map.setPaintProperty("subway-lines", "line-opacity", color ? 1 : 0.85);
+    map.setPaintProperty("subway-lines", "line-opacity", color ? 1 : 0.7);
     map.setLayoutProperty("subway-glow", "visibility", color ? "visible" : "none");
     // In context mode stations are beads on the grey lines, darker than any data dot (schools are white).
-    map.setPaintProperty("subway-stations", "circle-color", color ? "#ffffff" : "#8a8a90");
+    map.setPaintProperty("subway-stations", "circle-color", color ? "#ffffff" : "#8d97ad");
     map.setPaintProperty("subway-stations", "circle-radius",
       color ? ["interpolate", ["linear"], ["zoom"], 11, 2, 15, 6] : ["interpolate", ["linear"], ["zoom"], 11, 1.5, 15, 3.5]);
     map.setPaintProperty("subway-stations", "circle-stroke-width", color ? 1.5 : 1);
-    map.setPaintProperty("subway-station-labels", "text-color", color ? "#e8e8e4" : "#a5a5aa");
+    map.setPaintProperty("subway-station-labels", "text-color", color ? "#eef1f7" : "#aeb6c7");
     const showStations = this.stations && document.getElementById("tg-stations").checked;
     ["subway-stations", "subway-station-labels"].forEach((id) =>
       map.setLayoutProperty(id, "visibility", showStations ? "visible" : "none"));
@@ -290,13 +290,16 @@ function buildSettings() {
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = name;
-    b.onclick = () => map.flyTo({ ...view, padding: Views.padding(), duration: 3000, essential: true });
+    b.onclick = () => { Story.pause(); map.flyTo({ ...view, padding: Story.padding(), duration: 3000, essential: true }); };
     flyEl.appendChild(b);
   }
 
   // Buildings only belong to the 3D city view.
   document.getElementById("tg-buildings").onchange = (e) =>
     map.setLayoutProperty("buildings-3d", "visibility", e.target.checked && Views.current === "city" ? "visible" : "none");
+  document.getElementById("tg-3d").onchange = (e) => Story.set3D(e.target.checked);
+  document.getElementById("tg-notes").onchange = (e) => document.body.classList.toggle("no-notes", !e.target.checked);
+  document.querySelectorAll("#settings [data-chapter]").forEach((b) => (b.onclick = () => Story.go(b.dataset.chapter)));
   document.getElementById("tg-stations").onchange = () => Network.apply();
   document.getElementById("tg-trains").onchange = () => Network.apply();
   document.getElementById("tg-rotate").onchange = (e) => (e.target.checked ? startRotate() : stopRotate());
