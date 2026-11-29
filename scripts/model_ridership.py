@@ -1,274 +1,239 @@
-"""First ridership model: baselines vs a Random Forest, with neighborhood holdout.
+"""Ridership model runner: every experiment so far, scored with the shared protocol in
+scripts/modeling.py, logged to data/model/results/experiments.csv, and the best Random
+Forest used to score the candidate hexagons.
 
-Predicts log(1 + mean weekday entries) of each subway station complex from the
-features of the hexagon it is in (data/model/training.csv, inputs = rows with
-role 'feature' in data/model/feature_columns.csv) plus the student counts from
-data/features/students.csv, joined by hex_id.
+Experiments (each adds one thing; names are the `model` column in the results):
 
-Evaluation holds out whole neighborhoods (2020 NTAs, GroupKFold, repeated with 3
-shuffles and averaged), because nearby stations look alike and a random split
-would flatter the model. A stricter leave-one-borough-out run is reported too.
-Models, each adding one thing:
-
-  mean        predict the average station (floor any model must beat)
-  people      linear fit on log(residents + jobs + students in the hexagon), 1 feature
-  linear      ridge regression on all features (log-transformed, standardized)
-  rf_no_stud  Random Forest on all features except the student counts
-  rf          Random Forest on all features
-and, if scripts/features_catchment.py has been run, the same described by what is
-within an 800 m walk instead of the 500 m hexagon:
-  people_walk, linear_walk, rf_walk   walk-area features (+ competition + borough)
-  rf_both                             hexagon and walk-area features together
-
-The Random Forest with the lowest held-out error is the final model. Then:
-permutation importance (on held-out folds), the Second Avenue Subway check
-(train without its three 2017 stations, predict them), and the final Random
-Forest scored on every candidate hexagon, ranked by new riders =
-predicted riders x share of the 800 m walk area not already near rail.
+  baselines     mean          predict the average station (the floor)
+                people        log(residents + jobs + students in the hexagon), 1 feature
+                linear        ridge on every hexagon feature (log-transformed, standardized)
+  forest        rf_no_stud    Random Forest on the hexagon features without students
+                rf            Random Forest on the hexagon features
+  walk_area     people_walk   the 1-feature baseline on what is within an 800 m walk
+                linear_walk   ridge on the walk-area features
+                rf_walk       Random Forest on the walk-area features
+                rf_both       Random Forest on hexagon + walk-area features
+  (more experiments: network features etc. are added below as they are built)
 
 Writes data/model/results/:
-  cv_metrics.csv          one row per model and CV scheme
-  oof_predictions.csv     each station's held-out prediction from every model
-  importance.csv          permutation importance of each feature (Random Forest)
+  cv_metrics.csv             one row per model and holdout scheme (this run)
+  experiments.csv            the running log of every experiment (all runs)
+  oof_predictions.csv        each station's held-out prediction from every model
+  importance.csv             permutation importance (best Random Forest)
+  failure_analysis.csv       bias by station size, lines served, borough, closure; worst misses
   candidate_predictions.csv  predicted and new riders for every candidate hexagon, ranked
-  summary.md              the numbers above in one page
-Usage:   python scripts/model_ridership.py
+  summary.md                 all of the above on one page
+  ablation.csv               (--ablation) R² without / with only each feature group
+Usage:   python scripts/model_ridership.py [--ablation]
 """
 
+import argparse
 from datetime import date
 
 import numpy as np
 import pandas as pd
-from scipy.stats import spearmanr
-from sklearn.base import clone
-from sklearn.compose import ColumnTransformer
-from sklearn.dummy import DummyRegressor
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.impute import SimpleImputer
-from sklearn.inspection import permutation_importance
-from sklearn.linear_model import LinearRegression, RidgeCV
-from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.model_selection import GroupKFold, LeaveOneGroupOut
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import FunctionTransformer, StandardScaler
 
 from features_common import DATA
-
-MODEL = DATA / "model"
-OUT = MODEL / "results"
-SEED = 0
-REPEATS = 3   # neighborhood CV shuffles
-STUDENT_COLS = ["students", "students_k12_public", "students_k12_private", "students_college",
-                "student_density", "k12_schools", "college_campuses"]
-SAS = {"477": "72 St (Q)", "476": "86 St (Q)", "475": "96 St (Q)"}   # Second Avenue Subway, opened 2017-01-01
+# Re-exported for scripts that import them from here (model_ridership_gbm.py).
+from modeling import (OUT, REPEATS, SAS, SEED, STATION_COLS, STUDENT_COLS, ablation, backtest,  # noqa: F401
+                      MIN_DAYS, average, best_model, cross_validate, evaluate, failure_analysis, gbm, importance, load,
+                      load_data, log_experiment, log_linear, log_linear_on, mean_model, metrics, people, rf,
+                      score_candidates)
 
 
-def load():
-    cols = pd.read_csv(MODEL / "feature_columns.csv")
-    feats = cols[cols.role == "feature"].column.tolist()
-    train = pd.read_csv(MODEL / "training.csv", comment="#", dtype={"station_complex_id": str})
-    cand = pd.read_csv(MODEL / "candidates.csv", comment="#")
-    stud = pd.read_csv(DATA / "features" / "students.csv", comment="#")
-    train = train.merge(stud, on="hex_id", how="left", validate="many_to_one")
-    cand = cand.merge(stud, on="hex_id", how="left", validate="one_to_one")
-    # What is within an 800 m walk (scripts/features_catchment.py), if it has been built.
-    ws_feats = []
-    if (MODEL / "catchment_stations.csv").exists():
-        ws_s = pd.read_csv(MODEL / "catchment_stations.csv", comment="#", dtype={"station_complex_id": str})
-        ws_c = pd.read_csv(MODEL / "catchment_candidates.csv", comment="#")
-        ws_feats = [c for c in ws_s.columns if c.startswith("ws_") and c != "ws_snap_m"]
-        train = train.merge(ws_s, on="station_complex_id", how="left", validate="one_to_one")
-        cand = cand.merge(ws_c, on="hex_id", how="left", validate="one_to_one")
-    for c in train.columns:   # pandas reads 0/1 dummies as int, keep everything numeric as float
-        if c in feats or c in ws_feats:
-            train[c] = train[c].astype(float)
-    return train, cand, feats + STUDENT_COLS, ws_feats
-
-
-STATION_COLS = ["other_stations_1km", "nearest_other_station_m"]   # competition, same for both feature sets
-
-
-def models(feats, ws_feats):
-    def log_linear():
-        # all features are counts, shares or distances (>= 0); log1p tames the long tails
-        return make_pipeline(SimpleImputer(strategy="median"),
-                             FunctionTransformer(lambda x: np.log1p(np.clip(x, 0, None))),
-                             StandardScaler(), RidgeCV(alphas=np.logspace(-2, 4, 25)))
-
-    def people(cols):
-        return make_pipeline(ColumnTransformer([("p", make_pipeline(
-            SimpleImputer(strategy="median"),
-            FunctionTransformer(lambda x: np.log1p(x.sum(axis=1, keepdims=True)))), cols)]), LinearRegression())
-
-    def rf():
-        return make_pipeline(SimpleImputer(strategy="median"), RandomForestRegressor(
-            n_estimators=500, min_samples_leaf=2, max_features=0.33, n_jobs=-1, random_state=SEED))
-
-    no_stud = [f for f in feats if f not in STUDENT_COLS]
-    specs = {
-        "mean": (DummyRegressor(), feats),
-        "people": (people(["population", "jobs", "students"]), feats),
-        "linear": (log_linear(), feats),
-        "rf_no_stud": (rf(), no_stud),
-        "rf": (rf(), feats),
+def experiments(d):
+    """{experiment: {model: (estimator, columns)}}"""
+    hexf = d.sets["hex"]
+    ex = {
+        "baselines": {"mean": (mean_model(), hexf),
+                      "people": (people(["population", "jobs", "students"]), hexf),
+                      "linear": (log_linear(), hexf)},
+        "forest": {"rf_no_stud": (rf(), d.sets["hex_no_students"]), "rf": (rf(), hexf)},
     }
-    if ws_feats:
-        boro = [f for f in feats if f.startswith("boro_")]
-        walk = ws_feats + STATION_COLS + boro
-        specs |= {
-            "people_walk": (people(["ws_population", "ws_jobs", "ws_students"]), walk),
-            "linear_walk": (log_linear(), walk),
-            "rf_walk": (rf(), walk),
-            "rf_both": (rf(), feats + ws_feats),
-        }
-    return specs
+    if "walk" in d.sets:
+        walk = d.sets["walk"]
+        ex["walk_area"] = {"people_walk": (people(["ws_population", "ws_jobs", "ws_students"]), walk),
+                           "linear_walk": (log_linear(), walk), "rf_walk": (rf(), walk),
+                           "rf_both": (rf(), d.sets["hex+walk"])}
+        # The proposal's floor-area baseline: riders follow building floor area within walking distance.
+        ex["floor_area"] = {"floor_area_walk": (people(["ws_floor_area_m2"]), walk)}
+        ex["boosting"] = {"gbm": (gbm(), hexf), "gbm_walk": (gbm(), walk)}
+    if "hex+net" in d.sets:
+        ex["network"] = {"linear_net": (log_linear(), d.sets["hex+net"]), "rf_net": (rf(), d.sets["hex+net"])}
+        if "walk+net" in d.sets:
+            ex["network"] |= {"linear_walk_net": (log_linear(), d.sets["walk+net"]),
+                              "rf_walk_net": (rf(), d.sets["walk+net"])}
+            # Direct ridership model (transport-planning literature): log riders on people and jobs in
+            # the walk area, service, competition and location, all log-linear, a handful of terms.
+            ex["direct_ridership"] = {"drm": (log_linear_on(DRM_COLS), DRM_COLS)}
+        # Access only: where the station sits in the network (what can be reached in 30 minutes), without
+        # its service level (routes, trains/hour, transfer), which follows demand and is unknown for a new
+        # station. These are the models that can score candidate sites.
+        access = d.sets["hex"] + ACCESS_COLS
+        ex["network_access"] = {"rf_access": (rf(), access), "linear_access": (log_linear(), access),
+                                "drm_access": (log_linear_on(DRM_ACCESS), DRM_ACCESS),
+                                # forest and ridge make different errors; their average beats both
+                                "avg_access": (average(rf=rf(), linear=log_linear()), access)}
+    return ex
 
 
-def metrics(y_log, p_log):
-    y, p = np.expm1(y_log), np.expm1(p_log)
-    return {
-        "r2_log": r2_score(y_log, p_log),
-        "mae_log": mean_absolute_error(y_log, p_log),
-        "rmse_log": np.sqrt(mean_squared_error(y_log, p_log)),
-        "mae_riders": mean_absolute_error(y, p),
-        "rmse_riders": np.sqrt(mean_squared_error(y, p)),
-        "median_abs_pct_err": np.median(np.abs(p - y) / y) * 100,
-        "spearman": spearmanr(y, p).statistic,
-    }
-
-
-def cross_validate(train, specs, y, splitter, groups):
-    oof = {name: np.full(len(train), np.nan) for name in specs}
-    for tr, te in splitter.split(train, y, groups):
-        for name, (est, cols) in specs.items():
-            m = clone(est).fit(train.iloc[tr][cols], y[tr])
-            oof[name][te] = m.predict(train.iloc[te][cols])
-    return oof
+SERVICE_COLS = ["net_routes", "net_stations", "net_transfer", "net_peak_trains_hr", "net_daily_trains"]
+ACCESS_COLS = ["net_reach_30min", "net_jobs_30min"]
+DRM_COLS = ["ws_population", "ws_jobs", "ws_students", "ws_retail_floor_m2", "net_peak_trains_hr", "net_routes",
+            "net_transfer", "net_jobs_30min", "nearest_other_station_m", "km_to_midtown"]
+DRM_ACCESS = [c for c in DRM_COLS if c not in SERVICE_COLS]
+# The model that scores candidate sites: the best held-out model that uses no service-level feature
+# (see the network_access experiment and the back-tests in summary.md for why).
+SCORING_MODEL = "avg_access"
+HUDSON_YARDS = {"471": "34 St-Hudson Yards (7)"}   # 7 line extension, opened 2015-09-13
+BACKTEST_MODELS = ["rf", "rf_net", "drm", "rf_access", "linear_access", "drm_access", "avg_access"]
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ablation", action="store_true", help="also run the feature-group ablation (slow)")
+    args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    train, cand, feats, ws_feats = load()
-    y = train.log_weekday_riders.to_numpy()
-    specs = models(feats, ws_feats)
-    print(f"{len(train)} stations, {train.nta2020.nunique()} neighborhoods, {len(feats)} hexagon features "
-          f"(incl. {len(STUDENT_COLS)} student columns), {len(ws_feats)} 800 m walk features")
 
-    # ---- cross-validation: whole neighborhoods held out (5 folds, repeated with 3 shuffles so one
-    # lucky split doesn't decide a comparison), then whole boroughs
-    schemes = {
-        **{f"neighborhood_5fold_s{s}": (GroupKFold(n_splits=5, shuffle=True, random_state=s), train.nta2020)
-           for s in range(REPEATS)},
-        "leave_one_borough_out": (LeaveOneGroupOut(), train.borough),
-    }
-    rows, oof_main = [], None
-    for scheme, (splitter, groups) in schemes.items():
-        oof = cross_validate(train, specs, y, splitter, groups)
-        if scheme == "neighborhood_5fold_s0":
-            oof_main = oof
-        for name, p in oof.items():
-            rows.append({"scheme": scheme, "model": name, **metrics(y, p)})
-        print(f"  {scheme}: done")
-    runs = pd.DataFrame(rows)
-    runs["scheme"] = runs.scheme.str.replace(r"_s\d+$", "", regex=True)
-    cv = runs.groupby(["scheme", "model"], sort=False).mean().reset_index()
-    cv["r2_log_sd"] = runs.groupby(["scheme", "model"], sort=False).r2_log.std().values   # spread over shuffles
+    d = load_data()
+    train, y = d.train, d.y
+    print(f"{len(train)} stations, {train.nta2020.nunique()} neighborhoods; feature sets: "
+          + ", ".join(f"{k} ({len(v)})" for k, v in d.sets.items()))
+
+    ex = experiments(d)
+    specs = {m: s for e in ex.values() for m, s in e.items()}
+    cv_parts, oof = [], {}
+    for name, e in ex.items():
+        cv, o = evaluate(train, e, y)
+        log_experiment(cv, name, e)
+        cv_parts.append(cv)
+        oof |= o
+        print(f"  {name}: " + ", ".join(f"{m} {r:.3f}" for m, r in
+                                         cv[cv.scheme == "neighborhood_5fold"][["model", "r2_log"]].values))
+    cv = pd.concat(cv_parts, ignore_index=True)
+    cv = pd.concat([cv[cv.scheme == "neighborhood_5fold"], cv[cv.scheme == "leave_one_borough_out"]])
     cv.round(4).to_csv(OUT / "cv_metrics.csv", index=False)
 
-    # The Random Forest variant with the lowest held-out-neighborhood error is the final model.
-    nb_rf = cv[(cv.scheme == "neighborhood_5fold") & cv.model.str.startswith("rf")]
-    best = nb_rf.sort_values("rmse_log").model.iloc[0]
-    print(f"  best Random Forest: {best}")
+    explain = best_model(cv)   # lowest held-out error of any model
+    best = SCORING_MODEL if SCORING_MODEL in specs else best_model(cv, "rf")
+    est, cols = specs[best]
+    print(f"  best held-out model: {explain}; scoring model: {best}")
+
+    # Back-tests: stations opened recently, held out of training and predicted as if new.
+    bt_rows = []
+    for m in [m for m in BACKTEST_MODELS if m in specs]:
+        for event, ids in [("Second Avenue Subway (2017)", SAS), ("34 St-Hudson Yards (2015)", HUDSON_YARDS)]:
+            b = backtest(train, *specs[m], ids)
+            bt_rows.append({"model": m, "event": event, "actual": int(b.weekday_riders.sum()),
+                            "predicted": int(b.predicted.sum()),
+                            "error_pct": round((b.predicted.sum() / b.weekday_riders.sum() - 1) * 100)})
+    backtests = pd.DataFrame(bt_rows)
+    backtests.to_csv(OUT / "backtests.csv", index=False)
 
     oof_df = train[["station_complex_id", "station_complex", "borough", "nta2020", "hex_id", "weekday_riders"]].copy()
-    for name, p in oof_main.items():
+    for name, p in oof.items():
         oof_df[f"pred_{name}"] = np.round(np.expm1(p))
     oof_df["best_error_pct"] = np.round((oof_df[f"pred_{best}"] - oof_df.weekday_riders)
                                         / oof_df.weekday_riders * 100, 1)
     oof_df.sort_values("best_error_pct", key=abs, ascending=False).to_csv(OUT / "oof_predictions.csv", index=False)
 
-    # ---- permutation importance on held-out neighborhoods (best RF)
-    est, cols = specs[best]
-    imp = np.zeros(len(cols))
-    splitter, groups = schemes["neighborhood_5fold_s0"]
-    for tr, te in splitter.split(train, y, groups):
-        m = clone(est).fit(train.iloc[tr][cols], y[tr])
-        r = permutation_importance(m, train.iloc[te][cols], y[te], n_repeats=5, random_state=SEED,
-                                   scoring="neg_root_mean_squared_error", n_jobs=-1)
-        imp += r.importances_mean / splitter.n_splits
-    importance = pd.DataFrame({"feature": cols, "rmse_increase_log": np.round(imp, 5)}) \
-        .sort_values("rmse_increase_log", ascending=False)
-    importance.to_csv(OUT / "importance.csv", index=False)
+    imp = importance(train, est, cols)
+    imp.to_csv(OUT / "importance.csv", index=False)
+    fail, worst = failure_analysis(train, oof[best])
+    pd.concat([fail, worst.assign(by="worst")]).to_csv(OUT / "failure_analysis.csv", index=False)
+    sas = backtest(train, est, cols, SAS)
 
-    # ---- Second Avenue Subway: train without its stations, predict them
-    sas = train.station_complex_id.isin(SAS)
-    m = clone(est).fit(train.loc[~sas, cols], y[~sas])
-    sas_check = train.loc[sas, ["station_complex", "weekday_riders"]].assign(
-        predicted=np.round(np.expm1(m.predict(train.loc[sas, cols]))))
+    # Closures: stations open fewer than MIN_DAYS days in 2025 (the Rockaways) have odd averages.
+    # (a) the best model scored on full-year stations only; (b) retrained without the others.
+    full = train.full_year.to_numpy() == 1
+    cv_a, _ = evaluate(train, {f"{best}_scored_full_year": (est, cols)}, y, mask=full)
+    sub = train[full].reset_index(drop=True)
+    cv_b, _ = evaluate(sub, {f"{best}_trained_full_year": (est, cols)})
+    closures = pd.concat([cv_a, cv_b], ignore_index=True)
+    log_experiment(closures, "closures", {f"{best}_scored_full_year": (est, cols),
+                                          f"{best}_trained_full_year": (est, cols)},
+                   note=f"{(~full).sum()} stations open < {MIN_DAYS} days")
 
-    # ---- final model on every station, scored on the candidate hexagons
-    final = clone(est).fit(train[cols], y)
-    rf = final[-1]
-    x_cand = final[:-1].transform(cand[cols])
-    trees = np.stack([t.predict(x_cand) for t in rf.estimators_])
-    cand_out = cand[["hex_id", "borough", "nta2020", "ntaname", "uncovered_share_subway", "uncovered_share_any_rail",
-                     "nonresidential_nta", "share_unbuilt_unlivable", "population", "jobs", "students",
-                     "walk_to_entrance_m", "near_any_proposal"]].copy()
-    cand_out["predicted_riders"] = np.round(np.expm1(trees.mean(axis=0)))
-    cand_out["predicted_p10"] = np.round(np.expm1(np.percentile(trees, 10, axis=0)))
-    cand_out["predicted_p90"] = np.round(np.expm1(np.percentile(trees, 90, axis=0)))
-    cand_out["new_riders"] = np.round(cand_out.predicted_riders * cand_out.uncovered_share_any_rail.fillna(0))
-    cand_out["extrapolation"] = (cand_out.borough == "Staten Island").astype(int)
-    cand_out["eligible"] = ((cand_out.nonresidential_nta != 1) & (cand_out.share_unbuilt_unlivable <= 0.5)
-                            & (cand_out.extrapolation == 0)).astype(int)
-    cand_out = cand_out.sort_values(["eligible", "new_riders"], ascending=False)
-    cand_out["rank"] = np.where(cand_out.eligible == 1, np.arange(1, len(cand_out) + 1), np.nan)
+    cand_out, _ = score_candidates(train, d.cand, est, cols)
+    # Service scenario for a new station: 'local' (default) vs 'extend' the nearest line.
+    scen_md = []
+    if any(c in SERVICE_COLS for c in cols):
+        ext = d.cand.copy()
+        for c in ["net_routes", "net_peak_trains_hr", "net_daily_trains"]:
+            ext[c] = ext[f"{c}__extend"]
+        cand_ext, _ = score_candidates(train, ext, est, cols)
+        cand_out = cand_out.merge(cand_ext[["hex_id", "predicted_riders", "new_riders", "rank"]]
+                                  .add_suffix("_extend").rename(columns={"hex_id_extend": "hex_id"}), on="hex_id")
+        top_l = set(cand_out.nsmallest(20, "rank").hex_id)
+        top_e = set(cand_out.nsmallest(20, "rank_extend").hex_id)
+        scen_md = ["## Service scenario for a new station", "",
+                   f"Top 20 sites shared between the 'local' (one route, typical one-route frequency) and "
+                   f"'extend' (nearest station's routes and frequency) scenarios: **{len(top_l & top_e)} of 20**. "
+                   f"Median predicted riders, eligible sites: local "
+                   f"{cand_out[cand_out.eligible == 1].predicted_riders.median():,.0f}, extend "
+                   f"{cand_out[cand_out.eligible == 1].predicted_riders_extend.median():,.0f}.", ""]
+        print(f"  scenario overlap (top 20, local vs extend): {len(top_l & top_e)}/20")
     cand_out.to_csv(OUT / "candidate_predictions.csv", index=False)
 
-    # ---- summary
-    nb = cv[cv.scheme == "neighborhood_5fold"].set_index("model")
-    lobo = cv[cv.scheme == "leave_one_borough_out"].set_index("model")
+    abl_md = []
+    if args.ablation:
+        abl, abl_r2 = ablation(train, est, cols, d.groups)
+        abl.round(4).to_csv(OUT / "ablation.csv", index=False)
+        abl_md = [f"## Ablation by feature group ({best}, all features R² = {abl_r2:.3f})", "",
+                  abl.round(3).set_index("group").to_markdown(), ""]
+
+    nb = cv[cv.scheme == "neighborhood_5fold"].set_index("model").drop(columns="scheme")
+    lobo = cv[cv.scheme == "leave_one_borough_out"].set_index("model").drop(columns=["scheme", "r2_log_sd"])
     top = cand_out[cand_out.eligible == 1].head(15)
     fmt = lambda df: df.round(3).to_markdown()
     lines = [
-        f"# Ridership model results ({date.today().isoformat()})",
-        "",
-        f"{len(train)} subway station complexes, target log(1 + mean weekday entries, 2025). "
-        f"Hexagon features: {len(feats)} (the station's 500 m hexagon); walk features: {len(ws_feats)} (what is "
-        "within an 800 m walk, `_walk` models). Scores are on stations the model did not train on. "
-        f"Final model (lowest held-out error among the Random Forests): **{best}**.",
-        "",
-        f"## Whole neighborhoods held out (5 folds by NTA, mean of {REPEATS} shuffles; r2_log_sd = spread)",
-        "", fmt(nb.drop(columns="scheme")), "",
-        "## Whole boroughs held out", "", fmt(lobo.drop(columns="scheme")), "",
+        f"# Ridership model results ({date.today().isoformat()})", "",
+        f"{len(train)} subway station complexes, target log(1 + mean weekday entries, 2025). Feature sets: "
+        + ", ".join(f"`{k}` ({len(v)})" for k, v in d.sets.items())
+        + f". Scores are on stations the model did not train on. Every run is also logged in "
+        f"`experiments.csv`.", "",
+        f"**Best held-out model: {explain}** (explains existing ridership). **Scoring model for candidate "
+        f"sites: {best}**: it uses where a station sits in the network (what can be reached in 30 minutes) "
+        "but not its service level (routes, trains/hour, transfer). Service follows demand (the MTA runs "
+        "more trains where riders are) and is unknown for a new station, so models that use it explain "
+        "existing stations well but under-predict new one-line stations; see the back-tests.", "",
+        f"## Whole neighborhoods held out (5 folds by NTA, mean of {REPEATS} shuffles; r2_log_sd = spread)", "",
+        fmt(nb), "", "## Whole boroughs held out", "", fmt(lobo), "",
         "`r2_log`, `mae_log`, `rmse_log` are on the log scale the model trains on; `mae_riders` is in weekday "
         "entries; `median_abs_pct_err` is the typical miss in percent; `spearman` is rank agreement "
-        "(what matters for ranking sites).",
-        "",
-        "## Most important features (Random Forest, permutation on held-out neighborhoods)",
-        "", fmt(importance.head(15).set_index("feature")), "",
-        "## Second Avenue Subway check (trained without these three stations)",
-        "", fmt(sas_check.set_index("station_complex")), "",
-        "## Top 15 candidate hexagons by new riders",
-        "",
+        "(what matters for ranking sites).", "",
+        f"## Where {best} goes wrong (held-out predictions; bias in log units, + = over-predicted)", "",
+        fmt(fail.set_index(["by", "group"])), "",
+        "Worst misses:", "", fmt(worst.set_index("station_complex")), "",
+        f"## Most important features ({best}, permutation on held-out neighborhoods)", "",
+        fmt(imp.head(15).set_index("feature")), "",
+        *abl_md,
+        "## Back-tests: recent stations held out and predicted as if new", "",
+        "Total weekday riders of the held-out stations; error = predicted / actual - 1.", "",
+        fmt(backtests.pivot(index="model", columns="event", values="error_pct")), "",
+        f"Second Avenue Subway station by station ({best}):", "",
+        fmt(sas.set_index("station_complex")), "",
+        f"## Closures ({(~full).sum()} stations open fewer than {MIN_DAYS} days in 2025)", "",
+        fmt(closures[closures.scheme == "neighborhood_5fold"].set_index("model")
+            [["r2_log", "rmse_log", "median_abs_pct_err", "spearman"]]), "",
+        *scen_md,
+        "## Top 15 candidate hexagons by new riders", "",
         "Eligible = not a park/airport/cemetery neighborhood, at most half unbuildable land, not Staten Island "
         "(no training stations there). New riders = predicted riders x share of the 800 m walk area not "
-        "already within 800 m of the subway, LIRR, Metro-North or PATH.",
-        "", fmt(top[["hex_id", "borough", "ntaname", "predicted_riders", "predicted_p10", "predicted_p90",
-                     "uncovered_share_any_rail", "new_riders", "near_any_proposal"]].set_index("hex_id")), "",
+        "already within 800 m of the subway, LIRR, Metro-North or PATH.", "",
+        fmt(top[[c for c in ["hex_id", "borough", "ntaname", "predicted_riders", "predicted_p10", "predicted_p90",
+                             "uncovered_share_any_rail", "new_riders", "near_any_proposal"] if c in top]]
+            .set_index("hex_id")), "",
     ]
     (OUT / "summary.md").write_text("\n".join(lines), encoding="utf-8")
 
     print("\nHeld-out neighborhoods:")
-    print(nb[["r2_log", "mae_log", "rmse_log", "mae_riders", "median_abs_pct_err", "spearman"]].round(3).to_string())
+    print(nb[["r2_log", "r2_log_sd", "rmse_log", "median_abs_pct_err", "spearman"]].round(3).to_string())
     print("\nHeld-out boroughs:")
-    print(lobo[["r2_log", "mae_riders", "median_abs_pct_err", "spearman"]].round(3).to_string())
-    print("\nTop features:\n" + importance.head(10).to_string(index=False))
-    print("\nSecond Avenue Subway:\n" + sas_check.to_string(index=False))
-    print("\nTop candidates:\n" + top[["hex_id", "borough", "ntaname", "predicted_riders", "uncovered_share_any_rail",
-                                       "new_riders"]].head(10).to_string(index=False))
-    print(f"\nwrote {OUT.relative_to(DATA.parent)}/: cv_metrics.csv, oof_predictions.csv, importance.csv, "
-          "candidate_predictions.csv, summary.md")
+    print(lobo[["r2_log", "median_abs_pct_err", "spearman"]].round(3).to_string())
+    print("\nBias by lines served:\n" + fail[fail.by == "lines"].to_string(index=False))
+    print("\nBack-tests (error %):\n" + backtests.pivot(index="model", columns="event", values="error_pct").to_string())
+    print(f"\nwrote {OUT.relative_to(DATA.parent)}/")
 
 
 if __name__ == "__main__":

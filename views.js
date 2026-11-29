@@ -308,9 +308,10 @@ const Views = (() => {
     show(POP_LAYERS, name === "population");
     show(SCHOOL_LAYERS, name === "population" && people.mode === "students");
     Ridership.show(name);
+    Gaps.show(name);
 
     // Let the lights, the banded colors or the ridership circles read as the main picture.
-    const muted = ["night", "distance", "walk", "population", "ridership"].includes(name);
+    const muted = ["night", "distance", "walk", "population", "ridership", ...Gaps.views].includes(name);
     map.setPaintProperty("subway-lines", "line-opacity", muted ? 0.35 : 1);
     map.setPaintProperty("subway-glow", "line-opacity", muted ? 0 : 0.35);
 
@@ -322,6 +323,11 @@ const Views = (() => {
       if (name === "ridership") {
         legend("&nbsp;");
         Ridership.renderLegend(document.getElementById("legend"));
+        return;
+      }
+      if (Gaps.views.includes(name)) {
+        legend("&nbsp;");
+        Gaps.renderLegend(name, document.getElementById("legend"));
         return;
       }
       legend({ night: nightLegend, hex: hexLegend, distance: distanceLegend, walk: walkLegend, population: populationLegend }[name]());
@@ -432,7 +438,7 @@ const Views = (() => {
   return {
     async init(mapInstance) {
       map = mapInstance;
-      await Promise.all([loadNtl(), loadHexes(), Ridership.init(map)]);
+      await Promise.all([loadNtl(), loadHexes(), Ridership.init(map), Gaps.init(map)]);
       await loadSchools();
       document.querySelectorAll("#views-mode button").forEach((b) => (b.onclick = () => setView(b.dataset.view)));
     },
