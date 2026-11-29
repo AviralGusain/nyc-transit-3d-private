@@ -1,21 +1,42 @@
-# NYC Transit 3D
+# NYC Transit Gaps
 
-A 3D map of New York City with every subway line drawn in its official MTA color, on top of extruded 3D buildings.
+**Can ridership at existing subway stations tell us where new stations would be used, and where does that break down?**
 
-This is the visualization frontend for the transit-gap analysis project (population density → Random Forest classification → candidate new lines).
+NYU Machine Learning final project. We describe every part of New York City (1,402 hexagons, 500 m radius) by who lives, works and studies there, its land use, bus and rail service, walking network and position in the subway network; learn weekday ridership at the 424 existing station complexes; and use that model to score 1,080 places without a station, at night and in the weekday daytime. The repo also contains the interactive 3D map used to explore the data and the results.
 
-## Run it
+## Results at a glance
 
-The page loads local GeoJSON with `fetch`, so it has to be served over HTTP. Opening `index.html` directly from disk won't work.
+All numbers are on stations the model never saw (whole neighborhoods held out, averaged over 3 shuffles), from `data/model/results/`.
+
+| Finding | Evidence |
+|---|---|
+| Area features alone reach R² 0.57; adding **where a station sits in the network** lifts a 10-term direct ridership model to **0.74** (0.71 on unseen boroughs) and removes most of the under-prediction of transfer hubs | `summary.md`, `fig_model_ladder`, `fig_hub_bias` |
+| But **service level** (routes, trains/hour) **follows demand** and is unknown for a new station: models that use it miss the Second Avenue Subway back-test by about 65% | `backtests.csv`, `fig_backtests` |
+| Candidates are scored with an access-only model (forest + ridge average, R² 0.63): Second Avenue Subway −23%, Hudson Yards −38% | `summary.md` |
+| Candidate sites are **unlike** training stations (a classifier tells them apart with AUC 0.96); error grows with novelty; plain 90% intervals cover only 78% of the most novel stations, **novelty-scaled conformal intervals** cover 91–92% | `rigor_summary.md`, `fig_shift` |
+| AM-peak ridership is much harder to predict (R² 0.35) than PM peak (0.77) | `gap_summary.md`, `fig_time_windows` |
+| The top sites match known transit deserts (Marine Park, Co-op City, Corona, East Elmhurst, Starrett City, the Utica Ave corridor) but **ridership-maximizing sites are better off** (median income $87k, 16% poverty) than the highest-need ones ($66k, 25%) | `gap_summary.md`, `rigor_equity.csv` |
+| Things that did not help: gradient boosting, tuning, student counts, night-light trends, 800 m walk-area features for the forest | `experiments.csv`, `ablation.csv` |
+
+## Reproduce the main experiments
 
 ```bash
-cd nyc-transit-3d
+python -m venv .venv && .venv/Scripts/activate      # Windows; source .venv/bin/activate elsewhere
+pip install -r requirements.txt
+python scripts/run_experiments.py                   # about 10-15 minutes
+```
+
+This rebuilds the walk-area and network features, runs every model experiment, the gap score, the rigor checks and the figures from the data committed in the repo (it downloads the NYC OpenStreetMap extract, ~150 MB, and the MTA GTFS once). Outputs land in `data/model/results/`: start with `summary.md` (models, back-tests, ablation, failure analysis), `gap_summary.md` (gap score, time windows, station picks) and `rigor_summary.md` (distribution shift, intervals, robustness, equity). `experiments.csv` logs every experiment with the commit it ran on. Rebuilding the per-hexagon feature tables themselves from raw sources is described under [Per-hexagon features](#per-hexagon-features).
+
+## Run the map
+
+The page loads local files with `fetch`, so it has to be served over HTTP (opening `index.html` from disk won't work):
+
+```bash
 python -m http.server 8000
 ```
 
-Then open http://localhost:8000.
-
-No API keys are needed.
+Then open http://localhost:8000. No API keys are needed. **View** switches between the 3D city, night lights, the hex grid, station and walk distance, people, ridership by hour, **Transit gaps** (need at night / by day, and the new riders a station would add per time window, with the stations picked one at a time) and **Model error** (each station's held-out prediction against its real ridership).
 
 ## Stack
 
@@ -152,6 +173,13 @@ Experiments, each adding one thing: baselines (mean, people, ridge), Random Fore
 
 **Two models, on purpose.** Service level (routes, trains/hour, transfer) explains existing ridership best (direct ridership model, held-out R² about 0.74), but it follows demand and is unknown for a new station, and models that use it under-predict the Second Avenue Subway by about 65%. Candidates are therefore scored with `avg_access`, the average of a Random Forest and a ridge model on hexagon features plus where the station sits in the network (what can be reached in 30 minutes), without service level; the average beats either alone on every held-out measure. `scripts/model_ridership_gbm.py` compares boosting with the forest in detail (hub vs non-hub bias).
 
+### Gap score, rigor checks, map data and figures
+
+- `python scripts/gap_score.py`: the **Transit Gap Score** from the proposal. *Need* (every hexagon): people beyond a comfortable walk to a subway entrance (0 within 400 m, full weight from 1,200 m), at night (residents) and by day (workers + students + a × residents, a = 0.5), per km². *Opportunity* (candidates): the scoring model retrained on weekday time-window targets from the hourly data (AM peak, midday, PM peak, night, day) and the 2025 daily target; new riders = predicted × share of the 800 m walk area not already near rail. Then stations are **picked one at a time**: each pick counts its walk area as served and becomes competition for its neighbours, who are re-predicted. Writes `gap_hexes.csv`, `gap_picks.csv`, `gap_summary.md`.
+- `python scripts/analysis_rigor.py`: how far the scoring model can be trusted. Distribution shift (adversarial validation; novelty = distance to similar training stations; error vs novelty; out-of-range flag), split-conformal 90% intervals checked on unseen neighborhoods (plain and novelty-scaled), Moran's I of held-out errors, learning curve, partial dependence, stability of the top 20 sites (model, 2019 vs 2025 target, coverage definition, cautious lower-bound ranking) and of the need map (a, walk thresholds, straight-line distance), and an equity comparison. Writes `rigor_*.csv`, `rigor_summary.md`, and adds novelty, out-of-range and 90% intervals to `candidate_predictions.csv`.
+- `python scripts/export_web.py`: `gap_web.json` for the map's Transit gaps and Model error views.
+- `python scripts/make_figures.py`: report figures in `data/model/results/figures/` (PNG + PDF), drawn only from the results files.
+
 ## Files
 
 - `index.html`, `style.css`, `app.js`: the frontend
@@ -163,6 +191,9 @@ Experiments, each adding one thing: baselines (mean, people, ridge), Random Fore
 - `scripts/modeling.py`: shared modelling library (protocol, models, analyses)
 - `scripts/model_ridership.py`: runs every experiment, back-tests, scores candidates (`data/model/results/`)
 - `scripts/model_ridership_gbm.py`: gradient boosting vs Random Forest, hub vs non-hub
+- `scripts/gap_score.py`, `scripts/analysis_rigor.py`, `scripts/export_web.py`, `scripts/make_figures.py`: gap score, rigor checks, map data, figures
+- `scripts/run_experiments.py`: runs all of the above in order
+- `gaps.js`: the Transit gaps and Model error map views
 - `data/ridership/station_hourly.csv`: entries per station complex per hour (weekday / Saturday / Sunday), last 6 months; `hourly_web.json` is the same for the map
 - `scripts/build_hexgrid.py`, `scripts/gee_ntl.py`: hexagon grid and Earth Engine night-light statistics
 - `data/hexgrid.geojson` (with night-light values), `data/hexgrid_land.geojson` (land-clipped, for statistics)
