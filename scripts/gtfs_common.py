@@ -47,13 +47,33 @@ def departures(zf, day: date, hours=None):
     `hours` = (start, end) keeps only departures in that clock-hour range.
     """
     trips = read(zf, "trips", usecols=["trip_id", "route_id", "service_id"])
-    trips = trips[trips.service_id.isin(services_on(zf, day))]
+    active = services_on(zf, day)
+    if not active:
+        # Feeds are republished with new calendars; a fixed sample date can fall outside them.
+        fallback = typical_wednesday(zf, day)
+        print(f"  {day.isoformat()} is outside this feed's calendar; using {fallback.isoformat()} instead")
+        active = services_on(zf, fallback)
+    trips = trips[trips.service_id.isin(active)]
     st = read(zf, "stop_times", usecols=["trip_id", "stop_id", "departure_time"])
     st = st.merge(trips[["trip_id", "route_id"]], on="trip_id")
     st["hour"] = st.departure_time.str.split(":").str[0].astype(float)
     if hours:
         st = st[(st.hour >= hours[0]) & (st.hour < hours[1])]
     return st[["stop_id", "trip_id", "route_id", "hour"]]
+
+
+def typical_wednesday(zf, near: date, span_days=180):
+    """The Wednesday closest to `near` on which the feed runs at least 80% of its busiest Wednesday's
+    services (a normal weekday, not a holiday or a construction weekend)."""
+    from datetime import timedelta
+    start = near - timedelta(days=span_days)
+    weds = [start + timedelta(days=i) for i in range(2 * span_days) if (start + timedelta(days=i)).weekday() == 2]
+    counts = {d: len(services_on(zf, d)) for d in weds}
+    top = max(counts.values())
+    if top == 0:
+        raise ValueError("feed has no weekday service within the search window")
+    ok = [d for d, n in counts.items() if n >= 0.8 * top]
+    return min(ok, key=lambda d: abs((d - near).days))
 
 
 def parse_day(s):
