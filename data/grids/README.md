@@ -8,7 +8,7 @@ The whole pipeline rebuilt on hexagons of three sizes (circumradius), so the res
 | `r500/` | 500 m (control: the main grid's cells, rebuilt the same way) | 1,402 | 1,080 (545) |
 | `r1000/` | 1 km | 383 | 231 (106) |
 
-Each folder has the same layout as the main grid: `hexgrid.geojson`, `features/` (one table per source, plus `hex_features.csv`), `model/` (training and candidate tables, walk-area and network features) and `model/results/` (model metrics, back-tests, candidate scores, gap score). These are committed so they can be inspected without rerunning.
+Each folder has the same layout as the main grid: `hexgrid.geojson`, `features/` (one table per source, plus `hex_features.csv`), `model/` (training and candidate tables, walk-area and network features) and `model/results/` (model metrics, back-tests, candidate scores, gap score). These are committed so they can be inspected without rerunning, and `model/results/gap_web.json` feeds the 250 m / 1 km switch in the map's Transit gaps view.
 
 ## Rebuilding them takes a while
 

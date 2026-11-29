@@ -47,11 +47,23 @@ const Gaps = (() => {
   const PLAN_COLOR = "#5ad1ff";
   const MTA_COLOR = "#ff5fd2";   // distinct from every subway line colour
 
+  // Cell sizes (hexagon circumradius). 500 m is the main analysis; 250 m and 1 km come from the
+  // hexagon-size experiment (scripts/run_grid.py, data/grids/), loaded the first time they are picked.
+  const GRIDS = {
+    250: { label: "250 m", web: "data/grids/r250/model/results/gap_web.json", hex: "data/grids/r250/hexgrid.geojson" },
+    500: { label: "500 m", web: "data/model/results/gap_web.json", hex: "data/hexgrid.geojson" },
+    1000: { label: "1 km", web: "data/grids/r1000/model/results/gap_web.json", hex: "data/grids/r1000/hexgrid.geojson" },
+  };
+  const MAIN_SIZE = "500";
+
   let map;
   let popup;
-  let web = null;
+  let web = null;        // results of the grid on screen
   let grid = null;
-  const state = { mode: "need", need: "night", window: "daily_2025", showOor: true, plans: true, mta: false };
+  let mainWeb = null;    // the main grid's results: station errors and MTA projects come from here
+  const cache = {};
+  const state = { mode: "need", need: "night", window: "daily_2025", showOor: true, plans: true, mta: false,
+                  size: MAIN_SIZE };
 
   const n0 = (x) => (x == null ? "–" : Math.round(x).toLocaleString());
 
@@ -73,19 +85,41 @@ const Gaps = (() => {
 
   // ---------- data ----------
 
-  async function load() {
+  // One grid's results joined onto its hexagons (fetched once, then cached).
+  async function fetchGrid(size) {
+    if (!cache[size]) {
+      const src = GRIDS[size];
+      const get = (url) => fetch(url, { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(url); return r.json(); });
+      const [w, g] = await Promise.all([get(src.web), get(src.hex)]);
+      for (const f of g.features) f.properties = { hex_id: f.properties.hex_id, ...(w.hexes[f.properties.hex_id] || {}) };
+      cache[size] = { web: w, grid: g };
+    }
+    return cache[size];
+  }
+
+  async function setSize(size, el) {
     try {
-      const [w, g] = await Promise.all([
-        fetch("data/model/results/gap_web.json", { cache: "no-store" }).then((r) => { if (!r.ok) throw 0; return r.json(); }),
-        fetch("data/hexgrid.geojson", { cache: "no-store" }).then((r) => r.json()),
-      ]);
-      web = w;
-      grid = g;
+      const c = await fetchGrid(size);
+      state.size = size;
+      web = c.web;
+      grid = c.grid;
     } catch {
+      el.querySelector(".legend-note").textContent = `${GRIDS[size].label} results not found: run scripts/run_grid.py, `
+        + "then NYC_GRID=r" + size + " python scripts/export_web.py.";
       return;
     }
-    for (const f of grid.features) {
-      f.properties = { hex_id: f.properties.hex_id, ...(web.hexes[f.properties.hex_id] || {}) };
+    popup.remove();
+    refresh();
+    gapLegend(el);
+  }
+
+  async function load() {
+    try {
+      const c = await fetchGrid(MAIN_SIZE);
+      web = mainWeb = c.web;
+      grid = c.grid;
+    } catch {
+      return;
     }
     map.addSource("gap", { type: "geojson", data: withValues() });
     map.addLayer({ id: "gap-fill", type: "fill", source: "gap", layout: { visibility: "none" },
@@ -104,10 +138,10 @@ const Gaps = (() => {
 
     await loadOverlays();
 
-    if (web.stations) {
+    if (mainWeb.stations) {
       map.addSource("err", { type: "geojson", data: {
         type: "FeatureCollection",
-        features: web.stations.map(([name, lon, lat, actual, pred]) => ({
+        features: mainWeb.stations.map(([name, lon, lat, actual, pred]) => ({
           type: "Feature", geometry: { type: "Point", coordinates: [lon, lat] },
           properties: { name, actual, pred, v: pred / actual - 1 },
         })),
@@ -162,8 +196,8 @@ const Gaps = (() => {
       });
       map.on("mouseleave", "gap-plans", () => popup.remove());
     }
-    if (mta && web.mta_projects) {
-      for (const f of mta.features) f.properties = { ...f.properties, ...(web.mta_projects[f.properties.project] || {}) };
+    if (mta && mainWeb.mta_projects) {
+      for (const f of mta.features) f.properties = { ...f.properties, ...(mainWeb.mta_projects[f.properties.project] || {}) };
       map.addSource("mta", { type: "geojson", data: mta });
       map.addLayer({ id: "gap-mta-line", type: "line", source: "mta",
         filter: ["in", ["geometry-type"], ["literal", ["LineString", "MultiLineString"]]],
@@ -256,7 +290,7 @@ const Gaps = (() => {
     } else {
       rows.push(["Subway", "has a station already"]);
     }
-    showPopup(e.lngLat, `Hexagon ${p.hex_id}`, rows);
+    showPopup(e.lngLat, `Hexagon ${p.hex_id} (${GRIDS[state.size].label})`, rows);
   }
 
   // ---------- legends ----------
@@ -276,7 +310,10 @@ const Gaps = (() => {
     const vals = props.map((p) => p.v).filter((v) => v == null || v >= 0);
     const bands = opp ? OPP_BANDS : NEED_BANDS;
     const total = props.reduce((s, p) => s + ((state.need === "night" ? p.un : p.ud) || 0), 0);
+    const other = state.size !== MAIN_SIZE;
     el.innerHTML = `<div class="legend-title">Transit gaps</div>
+      <div class="seg" title="Hexagon size">${Object.entries(GRIDS).map(([k, g]) =>
+        `<button type="button" data-size="${k}" class="${k === state.size ? "active" : ""}">${g.label}</button>`).join("")}</div>
       <div class="seg">${[["need", "Need"], ["opportunity", "Opportunity"]].map(([k, v]) =>
         `<button type="button" data-mode="${k}" class="${k === state.mode ? "active" : ""}">${v}</button>`).join("")}</div>
       ${opp
@@ -285,7 +322,7 @@ const Gaps = (() => {
         : `<div class="seg">${[["night", "Night"], ["day", "Day"]].map(([k, v]) =>
             `<button type="button" data-need="${k}" class="${k === state.need ? "active" : ""}">${v}</button>`).join("")}</div>`}
       ${bandRows(bands, shares(vals.filter((v) => v != null), bands))}
-      ${opp ? `<label class="legend-band"><input type="checkbox" data-oor ${state.showOor ? "checked" : ""} />
+      ${opp && !other ? `<label class="legend-band"><input type="checkbox" data-oor ${state.showOor ? "checked" : ""} />
           <span>dotted: outside the training range</span></label>` : ""}
       <div class="legend-band"><i style="background:none;border:2px solid #ff3b3b"></i><span>stations picked one at a time (numbered)</span></div>
       <label class="legend-band"><input type="checkbox" data-overlay="plans" ${state.plans ? "checked" : ""} />
@@ -299,7 +336,11 @@ const Gaps = (() => {
         : `People per km² ${state.need === "night" ? "living" : "living or working"} beyond a comfortable walk to a
            subway entrance (0 within ${web.near_m} m, full weight from ${web.far_m} m). ${state.need === "night"
              ? "Night = residents." : `Day = workers + students + ${web.a} × residents.`}
-           ${n0(total)} people underserved. Share of hexagons.`}</div>`;
+           ${n0(total)} people underserved. Share of hexagons.`}
+        ${other ? `<br><b>${GRIDS[state.size].label} cells</b> (${n0(grid.features.length)}), from the hexagon-size
+           experiment: the whole pipeline rebuilt on this cell size. The main analysis uses 500 m; 90% intervals and
+           out-of-range flags exist only there.` : ""}</div>`;
+    el.querySelectorAll("[data-size]").forEach((b) => (b.onclick = () => setSize(b.dataset.size, el)));
     el.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => { state.mode = b.dataset.mode; refresh(); gapLegend(el); }));
     el.querySelectorAll("[data-need]").forEach((b) => (b.onclick = () => { state.need = b.dataset.need; refresh(); gapLegend(el); }));
     el.querySelectorAll("[data-window]").forEach((b) => (b.onclick = () => { state.window = b.dataset.window; refresh(); gapLegend(el); }));
@@ -312,16 +353,16 @@ const Gaps = (() => {
   }
 
   function errorsLegend(el) {
-    if (!web || !web.stations) {
+    if (!mainWeb || !mainWeb.stations) {
       el.innerHTML = `<b>Held-out predictions not found.</b><br>Run <code>python scripts/export_web.py</code>.`;
       return;
     }
-    const errs = web.stations.map(([, , , a, p]) => p / a - 1);
+    const errs = mainWeb.stations.map(([, , , a, p]) => p / a - 1);
     const med = errs.map(Math.abs).sort((a, b) => a - b)[Math.floor(errs.length / 2)];
     el.innerHTML = `<div class="legend-title">Where the model is wrong</div>
       ${bandRows(ERR_BANDS, shares(errs, ERR_BANDS))}
       <div class="legend-note">Each station's prediction from a model that never saw its neighborhood
-        (${web.model}), against its real 2025 weekday entries. Circle size = entries. Typical miss
+        (${mainWeb.model}), against its real 2025 weekday entries. Circle size = entries. Typical miss
         ${Math.round(med * 100)}%. Hubs tend to be too low, the Rockaways (closed for months) too high.</div>`;
   }
 

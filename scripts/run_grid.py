@@ -5,7 +5,8 @@ step that depends on the grid, writing to data/grids/r<size>/ (hexgrid, features
 
   build_hexgrid (night light computed locally from the VIIRS GeoTIFF), the per-hexagon feature
   scripts, features_merge, build_training_table, the 800 m walk-area and exact counts (their
-  candidates are the grid's cells), the network features, model_ridership and gap_score.
+  candidates are the grid's cells), the network features, model_ridership, gap_score and
+  export_web (the map's Transit gaps view can switch to this grid size).
 
 Skipped on every size, so all sizes are built the same way: features_ntl_trend.py (needs a Google
 Earth Engine login; the ablation shows the trend adds nothing) and features_ridership.py (per-hexagon
@@ -32,7 +33,7 @@ STEPS = ["build_hexgrid.py", "features_neighborhoods.py", "features_landuse.py",
          "features_proposals.py", "features_walk.py", "features_rail.py", "features_bus.py", "features_acs.py",
          "features_demographics.py", "features_students.py", "features_midtown.py", "features_merge.py",
          "build_training_table.py", "features_catchment.py", "features_network.py", "features_catchment_exact.py",
-         "model_ridership.py", "gap_score.py"]
+         "model_ridership.py", "gap_score.py", "export_web.py"]
 SHARED = ["data/proposals.geojson", "data/students", "data/ridership/station_travel_time.csv",
           "data/features/walk.csv"]
 

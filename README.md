@@ -38,7 +38,7 @@ The page loads local files with `fetch`, so it has to be served over HTTP (openi
 python -m http.server 8000
 ```
 
-Then open http://localhost:8000. No API keys are needed. **View** switches between the 3D city, night lights, the hex grid, station and walk distance, people, ridership by hour, **Transit gaps** (need at night / by day, and the new riders a station would add per time window, with the stations picked one at a time; optional overlays of the planned lines and the MTA's 2045 expansion candidates, whose popups put the MTA's forecast next to our scores) and **Model error** (each station's held-out prediction against its real ridership).
+Then open http://localhost:8000. No API keys are needed. **View** switches between the 3D city, night lights, the hex grid, station and walk distance, people, ridership by hour, **Transit gaps** (need at night / by day, and the new riders a station would add per time window, with the stations picked one at a time; a 250 m / 500 m / 1 km switch to see the results on each cell size from the hexagon-size experiment, and optional overlays of the planned lines and the MTA's 2045 expansion candidates, whose popups put the MTA's forecast next to our scores) and **Model error** (each station's held-out prediction against its real ridership).
 
 ## Stack
 
