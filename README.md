@@ -57,9 +57,9 @@ The feeds don't include GPS. They give each train's upcoming stops and predicted
 
 ## Hex grid and night-time light
 
-Use **View** in the side panel to switch between **3D city**, **Night lights** (top-down satellite view), **Hex grid**, **Station distance** (each hexagon colored by straight-line distance from its center to the nearest subway station), **Walk distance** (walking distance along streets to the nearest subway entrance, from `data/features/walk.csv`) **People** and **Ridership by hour**:
+The map tells the story as a line of numbered stops on the left: **1 The city, live**, **2 Where people are**, **3 Who is far from a station** (walking distance along streets to the nearest entrance, from `data/features/walk.csv`, or straight-line distance to the nearest station), **4 Ridership by hour**, **5 Transit need**, **6 Where to build** and **7 Where the model is wrong**, plus the input data **Night lights** (top-down satellite view) and **Hex grid**. Click a stop or use the ← → keys; the key card on the right explains each view, and *How this is made* holds the method and sources. Each stop has its own link (for example `#build`). **Map settings** holds the line toggles, layers and fly-to presets; **H** hides the panels for screen recordings.
 
-- **People**: hexagons colored by people per km² of land, with a switch between **Residents** (2020 Census blocks), **Workers** (LODES jobs), **Students** (`data/features/students.csv`; zoom in to see each school, colored by type) and **Daytime**, the weekday daytime population `Pop_day = W + S + a·R` from the proposal, with a slider for `a` (the share of residents assumed to stay near home, an assumption, default 0.5). All four share one color scale so they can be compared.
+- **People**: hexagons colored by people per km² of land, with a switch between **Residents** (2020 Census blocks), **Workers** (LODES jobs), **Students** (`data/features/students.csv`; zoom in to see each school: white dots for schools, rings for colleges) and **Daytime**, the weekday daytime population `Pop_day = W + S + a·R` from the proposal, with a slider for `a` (the share of residents assumed to stay near home, an assumption, default 0.5). All four share one color scale so they can be compared.
 - **Ridership by hour**: a circle at each station complex whose area is its mean entries in the selected clock hour over the last 6 months (`data/ridership/hourly_web.json`). Switch weekday / Saturday / Sunday, drag the hour slider, click a bar in the citywide chart, or press **Play** to step through the day. Hover a station for its 24-hour profile. Ridership is drawn at stations rather than on hexagons because that is where it is counted (only 322 of the 1,402 hexagons have a station).
 
 **Hex grid** (`scripts/build_hexgrid.py`): 1,402 pointy-top hexagons with a 500 m circumradius (0.65 km² each), laid out in UTM 18N so all cells are the same true size. Cells are cut to the shoreline (NYC's shoreline-clipped borough boundaries) and cells that are 90%+ water are dropped, so the grid traces the five boroughs. Each records its borough, land area, the subway stations inside it (each station counted in exactly one cell) and the distance from its center to the nearest station. 322 hexagons contain a station; 1,080 don't. With ~464 m satellite pixels, each cell covers about 4 pixels, so neighbouring cells' night-light values are partly shared.
@@ -185,14 +185,15 @@ Experiments, each adding one thing: baselines (mean, people, ridge), Random Fore
 
 - `python scripts/gap_score.py`: the **Transit Gap Score** from the proposal. *Need* (every hexagon): people beyond a comfortable walk to a subway entrance (0 within 400 m, full weight from 1,200 m), at night (residents) and by day (workers + students + a × residents, a = 0.5), per km². *Opportunity* (candidates): the scoring model retrained on weekday time-window targets from the hourly data (AM peak, midday, PM peak, night, day) and the 2025 daily target; new riders = predicted × share of the 800 m walk area not already near rail. Then stations are **picked one at a time**: each pick counts its walk area as served and becomes competition for its neighbours, who are re-predicted. Writes `gap_hexes.csv`, `gap_picks.csv`, `gap_summary.md`.
 - `python scripts/analysis_rigor.py`: how far the scoring model can be trusted. Distribution shift (adversarial validation; novelty = distance to similar training stations; error vs novelty; out-of-range flag), split-conformal 90% intervals checked on unseen neighborhoods (plain and novelty-scaled), Moran's I of held-out errors, learning curve, partial dependence, stability of the top 20 sites (model, 2019 vs 2025 target, coverage definition, cautious lower-bound ranking) and of the need map (a, walk thresholds, straight-line distance), and an equity comparison. Writes `rigor_*.csv`, `rigor_summary.md`, and adds novelty, out-of-range and 90% intervals to `candidate_predictions.csv`.
-- `python scripts/export_web.py`: `gap_web.json` for the map's Transit gaps and Model error views.
+- `python scripts/export_web.py`: `gap_web.json` for the map's Transit need, Where to build and Model error views.
 - `python scripts/make_figures.py`: report figures in `data/model/results/figures/` (PNG + PDF), drawn only from the results files.
 
 ## Files
 
-- `index.html`, `style.css`, `app.js`: the frontend
+- `index.html`, `style.css`, `app.js`: the frontend (page shell, styles, map setup and network)
+- `ui.js`: shared colour ramps, key-card builders and the map's single hover popup
 - `realtime.js`: live train feed parsing, positioning and animation
-- `views.js`: 3D city / night lights / hex grid / station distance views and legend
+- `views.js`: the stops, view switching, and the 3D city / people / distance / night lights / hex grid views and keys
 - `ridership.js`: the ridership-by-hour view and its controls
 - `scripts/features_catchment.py`: 800 m walking-catchment features for stations and candidates (`data/model/catchment_*.csv`)
 - `scripts/features_network.py`: subway network position and service per station, assumed service for candidates (`data/model/network_*.csv`)
@@ -201,7 +202,7 @@ Experiments, each adding one thing: baselines (mean, people, ridge), Random Fore
 - `scripts/model_ridership_gbm.py`: gradient boosting vs Random Forest, hub vs non-hub
 - `scripts/gap_score.py`, `scripts/analysis_rigor.py`, `scripts/export_web.py`, `scripts/make_figures.py`: gap score, rigor checks, map data, figures
 - `scripts/run_experiments.py`: runs all of the above in order
-- `gaps.js`: the Transit gaps and Model error map views
+- `gaps.js`: the Transit need, Where to build and Model error map views
 - `data/ridership/station_hourly.csv`: entries per station complex per hour (weekday / Saturday / Sunday), last 6 months; `hourly_web.json` is the same for the map
 - `scripts/build_hexgrid.py`, `scripts/gee_ntl.py`: hexagon grid and Earth Engine night-light statistics
 - `data/hexgrid.geojson` (with night-light values), `data/hexgrid_land.geojson` (land-clipped, for statistics)

@@ -215,12 +215,12 @@ const Realtime = (() => {
   }
 
   function updateStatus(failed) {
-    const tag = document.getElementById("tag-count");
-    if (tag) tag.textContent = `${trains.length} trains`;
     const el = document.getElementById("live-status");
     if (!el) return;
-    const time = new Date().toLocaleTimeString();
-    el.textContent = `${trains.length} trains · updated ${time}` + (failed ? ` · ${failed} feed(s) failed` : "");
+    const time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    el.textContent = failed === FEEDS.length
+      ? "Live trains unavailable right now"
+      : `${trains.length} trains running, updated ${time}` + (failed ? ` (${failed} of ${FEEDS.length} feeds missing)` : "");
     el.classList.toggle("warn", failed > 0);
   }
 
@@ -265,20 +265,11 @@ const Realtime = (() => {
       paint: { "text-color": ["get", "text_color"] },
     });
 
-    const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12 });
-    map.on("mousemove", "trains", (e) => {
-      map.getCanvas().style.cursor = "pointer";
-      const p = e.features[0].properties;
+    // One popup for the whole map (ui.js); trains sit on top of everything else.
+    UI.onHover("trains", 100, (f) => {
+      const p = f.properties;
       const eta = p.eta > 30 ? `in ${Math.round(p.eta / 60)} min` : "now";
-      const wrap = document.createElement("div");
-      wrap.innerHTML = `<div class="popup-title"></div><div class="popup-meta"></div>`;
-      wrap.querySelector(".popup-title").textContent = `${p.name} train to ${p.dest}`;
-      wrap.querySelector(".popup-meta").textContent = `Next: ${p.next} (${eta})`;
-      popup.setLngLat(e.features[0].geometry.coordinates).setDOMContent(wrap).addTo(map);
-    });
-    map.on("mouseleave", "trains", () => {
-      map.getCanvas().style.cursor = "";
-      popup.remove();
+      return { title: `${p.name} train to ${p.dest}`, sub: `Next stop: ${p.next}, ${eta}` };
     });
   }
 

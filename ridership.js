@@ -7,22 +7,21 @@
 // Data: data/ridership/hourly_web.json (scripts/features_ridership_hourly.py).
 
 const Ridership = (() => {
-  const RAMP = ["#5c1a6b", "#a3306e", "#e0583f", "#f9a23a", "#fde68a"];
-  const GRADIENT = `linear-gradient(to right, ${RAMP.join(", ")})`;
+  const RAMP = UI.RAMP.amber;   // same family as people per km²
+  const GRADIENT = RAMP;
   const DAY_TYPES = { weekday: "Weekday", saturday: "Saturday", sunday: "Sunday" };
   const LAYERS = ["ridership-circles"];
   // Circle radius = sqrt(entries per hour) × this factor, which grows with zoom.
   const SCALE_STOPS = [[10, 0.2], [12, 0.33], [14, 0.6], [16, 1.2]];
 
   let map;
-  let popup;
   let rides = null;   // hourly_web.json, plus byId
   let norm = 1;       // entries per hour at the top of the color scale
   const state = { day: "weekday", hour: 8, playing: null };
 
   const fmtHour = (h) => `${h % 12 === 0 ? 12 : h % 12}${h < 12 || h === 24 ? " am" : " pm"}`;
   const hourLabel = (h) => `${fmtHour(h)}–${fmtHour(h + 1)}`;
-  const n0 = (x) => Math.round(x).toLocaleString();
+  const n0 = UI.n0;
 
   function scaleAt(zoom) {
     if (zoom <= SCALE_STOPS[0][0]) return SCALE_STOPS[0][1];
@@ -34,15 +33,21 @@ const Ridership = (() => {
     return SCALE_STOPS[SCALE_STOPS.length - 1][1];
   }
 
-  // 24 bars; the selected hour highlighted. Returns an SVG string.
-  function bars(values, hour, { w = 252, h = 54, clickable = false } = {}) {
+  // 24 bars with the selected hour in white and an hour axis underneath. Returns an SVG string.
+  function bars(values, hour, { w = 300, h = 64, clickable = false, axis = true } = {}) {
     const max = Math.max(...values, 1);
     const bw = w / 24;
-    return `<svg class="hour-bars" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${values.map((v, i) => {
-      const bh = Math.max(1, (v / max) * (h - 2));
-      return `<rect ${clickable ? `data-hour="${i}"` : ""} x="${i * bw + 1}" y="${h - bh}" width="${bw - 2}" height="${bh}"
-        rx="1.5" fill="${i === hour ? "#fbc54a" : "#4f5d78"}"><title>${hourLabel(i)}: ${n0(v)}</title></rect>`;
-    }).join("")}</svg>`;
+    const ax = axis ? 14 : 0;
+    const plot = h - ax;
+    const ticks = axis ? [[0, "12a"], [6, "6a"], [12, "12p"], [18, "6p"], [23, "11p"]].map(([i, t]) =>
+      `<text x="${i * bw + bw / 2}" y="${h - 2}" text-anchor="middle">${t}</text>`).join("") : "";
+    return `<svg class="hour-bars" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img"
+      aria-label="Entries by hour of the day">${values.map((v, i) => {
+      const bh = Math.max(1, (v / max) * (plot - 2));
+      return `<rect ${clickable ? `data-hour="${i}"` : ""} x="${i * bw + 1}" y="${plot - bh}" width="${bw - 2}" height="${bh}"
+        rx="1.5" fill="${i === hour ? "#f4f4f1" : "#55555c"}"><title>${hourLabel(i)}: ${n0(v)}</title></rect>`;
+    }).join("")}${clickable ? values.map((_, i) =>
+      `<rect data-hour="${i}" x="${i * bw}" y="0" width="${bw}" height="${plot}" fill="transparent"><title>${hourLabel(i)}: ${n0(values[i])}</title></rect>`).join("") : ""}${ticks}</svg>`;
   }
 
   function features() {
@@ -69,6 +74,7 @@ const Ridership = (() => {
     const all = rides.complexes.flatMap((c) => c.weekday).filter((x) => x > 0).sort((a, b) => a - b);
     norm = all[Math.floor(all.length * 0.99)] || 1;
 
+    const stops = RAMP.flatMap((c, i) => [i / (RAMP.length - 1), c]);
     map.addSource("ridership-hourly", { type: "geojson", data: features() });
     map.addLayer({
       id: "ridership-circles", type: "circle", source: "ridership-hourly",
@@ -76,38 +82,31 @@ const Ridership = (() => {
       paint: {
         // ["zoom"] may only appear at the top level, so interpolate between per-zoom size formulas.
         "circle-radius": ["interpolate", ["linear"], ["zoom"],
-          ...SCALE_STOPS.flatMap(([z, k]) => [z, ["max", 1.5, ["*", ["sqrt", ["get", "v"]], k]]])],
-        "circle-color": ["interpolate", ["linear"], ["sqrt", ["/", ["get", "v"], norm]],
-          0, RAMP[0], 0.25, RAMP[1], 0.5, RAMP[2], 0.75, RAMP[3], 1, RAMP[4]],
-        "circle-opacity": 0.8,
-        "circle-stroke-color": "rgba(14,17,22,0.8)",
-        "circle-stroke-width": 0.6,
+          ...SCALE_STOPS.flatMap(([z, k]) => [z, ["max", 2, ["*", ["sqrt", ["get", "v"]], k]]])],
+        "circle-color": ["interpolate", ["linear"], ["min", 1, ["sqrt", ["/", ["get", "v"], norm]]], ...stops],
+        "circle-opacity": 0.88,
+        "circle-stroke-color": "#0a0b0d",
+        "circle-stroke-width": 0.8,
       },
-    });
+    }, "subway-station-labels");
 
-    map.on("mousemove", "ridership-circles", (e) => {
-      const c = rides.byId.get(e.features[0].properties.id);
+    UI.onHover("ridership-circles", 65, (f) => {
+      const c = rides.byId.get(f.properties.id);
       const day = c[state.day];
-      const wrap = document.createElement("div");
-      wrap.innerHTML = `<div class="popup-title"></div><table class="popup-table"></table>${bars(day, state.hour, { w: 220, h: 40 })}`;
-      wrap.querySelector(".popup-title").textContent = c.name;
-      const table = wrap.querySelector("table");
-      for (const [k, v] of [
-        [`${DAY_TYPES[state.day]} ${hourLabel(state.hour)}`, `${n0(day[state.hour])} entries`],
-        [`${DAY_TYPES[state.day]} total`, `${n0(day.reduce((s, x) => s + x, 0))} entries`],
-      ]) {
-        const tr = table.insertRow();
-        tr.insertCell().textContent = k;
-        tr.insertCell().textContent = v;
-      }
-      popup.setLngLat(e.lngLat).setDOMContent(wrap).addTo(map);
+      const chart = document.createElement("div");
+      chart.innerHTML = bars(day, state.hour, { w: 240, h: 50 });
+      return {
+        title: c.name,
+        sub: `${DAY_TYPES[state.day]}, ${hourLabel(state.hour)}`,
+        lead: [n0(day[state.hour]), "entries in this hour"],
+        rows: [[`${DAY_TYPES[state.day]} total`, `${n0(day.reduce((s, x) => s + x, 0))} entries`]],
+        after: chart.firstChild,
+      };
     });
-    map.on("mouseleave", "ridership-circles", () => popup.remove());
     // Keep the size key in the legend true to the circles on screen.
     map.on("zoomend", () => {
       const el = document.getElementById("legend");
-      if (map.getLayer("ridership-circles") && map.getLayoutProperty("ridership-circles", "visibility") === "visible"
-          && el.querySelector("[data-sizes]")) {
+      if (map.getLayoutProperty("ridership-circles", "visibility") === "visible" && el.querySelector("[data-sizes]")) {
         el.querySelector("[data-sizes]").innerHTML = sizeKey();
       }
     });
@@ -118,10 +117,10 @@ const Ridership = (() => {
   function sizeKey() {
     const k = scaleAt(map.getZoom());
     return [100, 1000, 5000, 10000].map((v) => {
-      const r = Math.max(1.5, Math.sqrt(v) * k);
-      return `<span class="size-key"><svg width="${2 * r + 2}" height="${2 * r + 2}">
-        <circle cx="${r + 1}" cy="${r + 1}" r="${r}" fill="none" stroke="#c9cfdb" stroke-width="1"/></svg>
-        ${v.toLocaleString()}</span>`;
+      const r = Math.max(2, Math.sqrt(v) * k);
+      return `<span class="size-key"><svg width="${2 * r + 2}" height="${2 * r + 2}" aria-hidden="true">
+        <circle cx="${r + 1}" cy="${r + 1}" r="${r}" fill="none" stroke="#bdbdb8" stroke-width="1"/></svg>
+        ${v.toLocaleString("en-US")}</span>`;
     }).join("");
   }
 
@@ -135,29 +134,32 @@ const Ridership = (() => {
     clearInterval(state.playing);
     state.playing = null;
     const b = el && el.querySelector("[data-play]");
-    if (b) b.textContent = "▶ Play";
+    if (b) { b.textContent = "▶ Play"; b.setAttribute("aria-pressed", "false"); }
   }
 
   function renderLegend(el) {
     if (!rides) {
-      el.innerHTML = `<b>Hourly ridership not found.</b><br>Run <code>python scripts/features_ridership_hourly.py</code>.`;
+      el.innerHTML = UI.card({ title: "When and where do people ride?",
+        body: UI.message("Hourly ridership not found.", "Run <code>python scripts/features_ridership_hourly.py</code>.") });
       return;
     }
-    el.innerHTML = `<div class="legend-title">Subway entries by hour</div>
-      <div class="seg">${Object.entries(DAY_TYPES).map(([k, v]) =>
-        `<button type="button" data-day="${k}">${v}</button>`).join("")}</div>
-      <div class="hour-head"><b data-hour-label></b><span data-hour-total></span></div>
-      <div data-bars></div>
-      <div class="hour-row">
-        <button type="button" data-play>▶ Play</button>
-        <input type="range" min="0" max="23" step="1" data-slider aria-label="Hour of day" />
-      </div>
-      <div class="size-keys" data-sizes>${sizeKey()}</div>
-      <div class="legend-bar" style="background:${GRADIENT}"></div>
-      <div class="legend-scale"><span>few</span><span>${n0(norm)}+ entries/hour</span></div>
-      <div class="legend-note">Circle area = mean entries at the station complex in that clock hour, ${rides.period}
-        (${rides.days.weekday} weekdays, ${rides.days.saturday} Saturdays, ${rides.days.sunday} Sundays) ·
-        ${rides.source}</div>`;
+    el.innerHTML = UI.card({
+      title: "When and where do people ride?",
+      controls: UI.seg("day", Object.entries(DAY_TYPES), state.day, "Day type")
+        + `<div class="hour-head"><b data-hour-label></b><span data-hour-total></span></div>
+        <div data-bars></div>
+        <div class="slider-row">
+          <button type="button" class="play" data-play aria-pressed="false">▶ Play</button>
+          <input type="range" min="0" max="23" step="1" data-slider aria-label="Hour of day" />
+        </div>`,
+      body: `<div class="scale-caption">Circle area: entries at the station in that hour</div>
+        <div class="size-keys" data-sizes>${sizeKey()}</div>
+        ${UI.ramp(GRADIENT, ["few", `${n0(norm)}+ an hour`])}`,
+      takeaway: `<span data-take></span>`,
+      more: `<p>Mean entries at each station complex in each clock hour, ${UI.esc(rides.period)}: ${rides.days.weekday} weekdays,
+        ${rides.days.saturday} Saturdays and ${rides.days.sunday} Sundays.</p><p>Source: ${UI.esc(rides.source)}.</p>
+        <p>These weekday totals are what the model is trained to predict.</p>`,
+    });
     el.querySelectorAll("[data-day]").forEach((b) => (b.onclick = () => {
       state.day = b.dataset.day;
       setHour(state.hour, el);
@@ -168,7 +170,8 @@ const Ridership = (() => {
     };
     el.querySelector("[data-play]").onclick = (e) => {
       if (state.playing) return stopPlay(el);
-      e.target.textContent = "❚❚ Pause";
+      e.currentTarget.textContent = "❚❚ Pause";
+      e.currentTarget.setAttribute("aria-pressed", "true");
       state.playing = setInterval(() => setHour(state.hour + 1, el), 800);
     };
     update(el);
@@ -176,50 +179,29 @@ const Ridership = (() => {
 
   function update(el) {
     const city = rides.citywide[state.day];
-    el.querySelectorAll("[data-day]").forEach((b) => b.classList.toggle("active", b.dataset.day === state.day));
+    const total = city.reduce((s, x) => s + x, 0);
+    el.querySelectorAll("[data-day]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.day === state.day)));
     el.querySelector("[data-hour-label]").textContent = `${DAY_TYPES[state.day]}, ${hourLabel(state.hour)}`;
-    el.querySelector("[data-hour-total]").textContent = `${n0(city[state.hour])} entries citywide`;
+    el.querySelector("[data-hour-total]").textContent = `${n0(city[state.hour])} entries`;
+    el.querySelector("[data-take]").innerHTML =
+      `This hour carries <b>${Math.round((city[state.hour] / total) * 100)}%</b> of ${state.day === "weekday" ? "a weekday" : `a ${DAY_TYPES[state.day]}`}'s ${UI.big(total)} entries.`;
     el.querySelector("[data-slider]").value = state.hour;
     const box = el.querySelector("[data-bars]");
     box.innerHTML = bars(city, state.hour, { clickable: true });
-    box.querySelectorAll("rect").forEach((r) => (r.onclick = () => {
+    box.querySelectorAll("rect[data-hour]").forEach((r) => (r.onclick = () => {
       stopPlay(el);
       setHour(+r.dataset.hour, el);
     }));
   }
 
-  // ---------- Station and train dots ----------
-
-  // Fade the regular station and live-train dots so the ridership circles read clearly.
-  const DIM = [
-    ["subway-stations", ["circle-opacity", "circle-stroke-opacity"], 0.15],
-    ["trains-halo", ["circle-opacity"], 0],
-    ["trains", ["circle-opacity", "circle-stroke-opacity"], 0.25],
-    ["subway-station-labels", ["text-opacity"], 0.5],
-    ["trains-label", ["text-opacity"], 0],
-  ];
-  const saved = new Map();
-  function dimNetwork(on) {
-    for (const [id, props, value] of DIM) {
-      if (!map.getLayer(id)) continue;
-      for (const prop of props) {
-        const key = `${id}|${prop}`;
-        if (!saved.has(key)) saved.set(key, map.getPaintProperty(id, prop) ?? 1);
-        map.setPaintProperty(id, prop, on ? value : saved.get(key));
-      }
-    }
-  }
-
   return {
     async init(mapInstance) {
       map = mapInstance;
-      popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8, maxWidth: "260px" });
       await load();
     },
     show(name) {
       const on = name === "ridership";
       LAYERS.forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, "visibility", on ? "visible" : "none"));
-      dimNetwork(on);
       if (!on) stopPlay(document.getElementById("legend"));
     },
     renderLegend,
