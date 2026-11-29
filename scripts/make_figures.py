@@ -32,7 +32,9 @@ LADDER = [  # (model, label, colour)
     ("linear_walk", "Ridge, 800 m walk area", "walk"), ("rf_walk", "Random Forest, walk area", "walk"),
     ("rf_net", "Random Forest + network (service)", "net"), ("drm", "Direct ridership model + service", "drm"),
     ("rf_access", "Random Forest + access only", "access"), ("linear_access", "Ridge + access only", "access"),
-    ("avg_access", "Average + access only (scoring)", "access"),
+    ("avg_access", "Average + access only", "access"),
+    ("rf_walk_exact", "Random Forest, exact walk area", "walk"),
+    ("avg_access_exact", "Average + access + exact walk area (scoring)", "access"),
 ]
 
 
@@ -65,12 +67,13 @@ def ladder(out):
 
 def backtests(out):
     bt = pd.read_csv(OUT / "backtests.csv")
-    order = [m for m in ["rf", "rf_net", "drm", "rf_access", "linear_access", "drm_access", "avg_access"]
+    order = [m for m in ["rf", "rf_net", "drm", "rf_access", "linear_access", "avg_access", "avg_access_exact"]
              if m in set(bt.model)]
     piv = bt.pivot(index="model", columns="event", values="error_pct").reindex(order)
     cv = pd.read_csv(OUT / "cv_metrics.csv").query("scheme == 'neighborhood_5fold'").set_index("model").r2_log
     names = {"rf": "RF\nhexagon", "rf_net": "RF\n+service", "drm": "DRM\n+service", "rf_access": "RF\n+access",
-             "linear_access": "Ridge\n+access", "drm_access": "DRM\n+access", "avg_access": "Average\n+access"}
+             "linear_access": "Ridge\n+access", "drm_access": "DRM\n+access", "avg_access": "Average\n+access",
+             "avg_access_exact": "Average\n+access\n+exact"}
     fig, ax = plt.subplots(figsize=(6, 2.8))
     x = np.arange(len(order))
     for i, (ev, col) in enumerate(zip(piv.columns, ["#4C78A8", "#F58518"])):
@@ -91,7 +94,7 @@ def hub_bias(out):
     fig, ax = plt.subplots(figsize=(4, 2.6))
     x = np.arange(4)
     models = [m for m in [("rf", "Random Forest, hexagon"), ("drm", "Direct ridership + service"),
-                          ("avg_access", "Average + access only")] if f"pred_{m[0]}" in oof]
+                          ("avg_access_exact", "Scoring model (access + exact walk area)")] if f"pred_{m[0]}" in oof]
     for i, (m, lab) in enumerate(models):
         bias = (np.log1p(oof[f"pred_{m}"]) - y).groupby(lines, observed=True).mean()
         ax.bar(x + (i - 1) * 0.27, bias.values, 0.27, label=lab,
@@ -179,6 +182,9 @@ def pdp(out):
              "net_reach_30min": ("stations reachable in 30 min", 1),
              "nearest_other_station_m": ("nearest other station (m)", 1), "other_stations_1km": ("other stations within 1 km", 1),
              "retail_floor_m2": ("retail floor area in hexagon (1,000 m²)", 1e3),
+             "ex_retail_floor_m2": ("retail floor area within an 800 m walk (1,000 m²)", 1e3),
+             "ex_jobs": ("jobs within an 800 m walk (1,000s)", 1e3),
+             "ex_population": ("residents within an 800 m walk (1,000s)", 1e3),
              "share_commute_drive_alone": ("share commuting by car (alone)", 1), "floor_area_m2": ("floor area (1,000 m²)", 1e3),
              "com_floor_m2": ("commercial floor area (1,000 m²)", 1e3), "km_to_midtown": ("km to Midtown", 1)}
     for ax, f in zip(axes.flat, feats):
