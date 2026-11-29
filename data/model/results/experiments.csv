@@ -53,3 +53,15 @@ date,commit,experiment,scheme,model,r2_log,mae_log,rmse_log,mae_riders,rmse_ride
 2026-11-29,e29a101+dirty,closures,leave_one_borough_out,avg_access_scored_full_year,0.5157,0.4984,0.6322,5016.7336,11173.531,38.6064,0.7096,,129,log_weekday_riders,11 stations open < 300 days
 2026-11-29,e29a101+dirty,closures,neighborhood_5fold,avg_access_trained_full_year,0.6135,0.435,0.5647,4531.1754,10983.2261,32.9236,0.7805,0.0027,129,log_weekday_riders,11 stations open < 300 days
 2026-11-29,e29a101+dirty,closures,leave_one_borough_out,avg_access_trained_full_year,0.5541,0.4669,0.6066,4809.5632,11394.9267,34.8155,0.7392,,129,log_weekday_riders,11 stations open < 300 days
+2026-11-29,207ff9a+dirty,time_windows,neighborhood_5fold,avg_access:daily_2025,0.6327,0.4547,0.5922,4474.0626,10925.3169,33.5928,0.7811,0.0098,129,daily_2025,
+2026-11-29,207ff9a+dirty,time_windows,leave_one_borough_out,avg_access:daily_2025,0.5233,0.5204,0.6747,4927.4606,11031.5131,39.8229,0.7253,,129,daily_2025,
+2026-11-29,207ff9a+dirty,time_windows,neighborhood_5fold,avg_access:am_peak,0.3535,0.4988,0.6892,1277.4351,3082.5872,35.3972,0.6011,0.0306,129,am_peak,
+2026-11-29,207ff9a+dirty,time_windows,leave_one_borough_out,avg_access:am_peak,0.1849,0.5792,0.774,1408.1142,3074.4241,41.616,0.4603,,129,am_peak,
+2026-11-29,207ff9a+dirty,time_windows,neighborhood_5fold,avg_access:midday,0.6545,0.4511,0.581,1309.1872,2954.3418,35.1818,0.8016,0.0052,129,midday,
+2026-11-29,207ff9a+dirty,time_windows,leave_one_borough_out,avg_access:midday,0.5574,0.5135,0.6576,1449.1298,2999.8595,39.8993,0.7525,,129,midday,
+2026-11-29,207ff9a+dirty,time_windows,neighborhood_5fold,avg_access:pm_peak,0.7661,0.456,0.588,1437.1816,3770.5196,35.1277,0.8722,0.0045,129,pm_peak,
+2026-11-29,207ff9a+dirty,time_windows,leave_one_borough_out,avg_access:pm_peak,0.7166,0.5055,0.6472,1598.9864,3992.2003,39.4459,0.8458,,129,pm_peak,
+2026-11-29,207ff9a+dirty,time_windows,neighborhood_5fold,avg_access:night,0.5978,0.5087,0.6653,770.2034,2103.6497,38.0855,0.7513,0.0071,129,night,
+2026-11-29,207ff9a+dirty,time_windows,leave_one_borough_out,avg_access:night,0.5149,0.5583,0.7306,861.1174,2046.9106,41.3552,0.7104,,129,night,
+2026-11-29,207ff9a+dirty,time_windows,neighborhood_5fold,avg_access:day,0.6406,0.447,0.5826,3919.236,9427.2428,33.0411,0.7921,0.0079,129,day,
+2026-11-29,207ff9a+dirty,time_windows,leave_one_borough_out,avg_access:day,0.5354,0.5104,0.6624,4314.8664,9680.2417,38.6918,0.7399,,129,day,
