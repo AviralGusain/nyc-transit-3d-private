@@ -1,0 +1,55 @@
+date,commit,experiment,scheme,model,r2_log,mae_log,rmse_log,mae_riders,rmse_riders,median_abs_pct_err,spearman,r2_log_sd,n_features,target,note
+2026-11-29,e29a101+dirty,closures,neighborhood_5fold,rf_net_scored_full_year,0.6935,0.3944,0.5029,3743.1695,9275.0941,30.6026,0.8085,0.0118,134,log_weekday_riders,11 stations open < 300 days
+2026-11-29,e29a101+dirty,closures,leave_one_borough_out,rf_net_scored_full_year,0.57,0.4709,0.5957,4799.7602,11709.4712,36.8549,0.7658,,134,log_weekday_riders,11 stations open < 300 days
+2026-11-29,e29a101+dirty,closures,neighborhood_5fold,rf_net_trained_full_year,0.7028,0.3889,0.4952,3721.3739,9120.4192,29.8996,0.8172,0.0034,134,log_weekday_riders,11 stations open < 300 days
+2026-11-29,e29a101+dirty,closures,leave_one_borough_out,rf_net_trained_full_year,0.5866,0.4625,0.5841,4773.0741,11677.4563,37.2462,0.7771,,134,log_weekday_riders,11 stations open < 300 days
+2026-11-29,e29a101+dirty,closures,neighborhood_5fold,rf_access_scored_full_year,0.5683,0.4622,0.5968,4603.3405,10914.5428,34.9577,0.7391,0.0117,129,log_weekday_riders,11 stations open < 300 days
+2026-11-29,e29a101+dirty,closures,leave_one_borough_out,rf_access_scored_full_year,0.4762,0.5018,0.6575,5059.7209,12412.8049,35.1636,0.6972,,129,log_weekday_riders,11 stations open < 300 days
+2026-11-29,e29a101+dirty,closures,neighborhood_5fold,rf_access_trained_full_year,0.585,0.4538,0.5852,4563.829,10839.5208,34.7836,0.7516,0.0044,129,log_weekday_riders,11 stations open < 300 days
+2026-11-29,e29a101+dirty,closures,leave_one_borough_out,rf_access_trained_full_year,0.483,0.4989,0.6532,5043.1432,12372.5272,35.7179,0.6988,,129,log_weekday_riders,11 stations open < 300 days
+2026-11-29,e29a101+dirty,baselines,neighborhood_5fold,mean,-0.0153,0.7669,0.9846,6592.1032,14257.2439,58.4437,-0.1349,0.0082,127,log_weekday_riders,
+2026-11-29,e29a101+dirty,baselines,neighborhood_5fold,people,0.3775,0.6002,0.7709,5420.7478,11965.0806,47.1621,0.6056,0.0137,127,log_weekday_riders,
+2026-11-29,e29a101+dirty,baselines,neighborhood_5fold,linear,0.5704,0.4866,0.6404,4854.3737,11378.7618,37.5218,0.7591,0.0173,127,log_weekday_riders,
+2026-11-29,e29a101+dirty,baselines,leave_one_borough_out,mean,-0.2247,0.8522,1.0814,7047.7418,14633.6051,65.6952,-0.4076,,127,log_weekday_riders,
+2026-11-29,e29a101+dirty,baselines,leave_one_borough_out,people,0.3629,0.6119,0.7799,5497.6451,12417.7859,48.6548,0.5901,,127,log_weekday_riders,
+2026-11-29,e29a101+dirty,baselines,leave_one_borough_out,linear,0.3944,0.5874,0.7605,5531.3104,10749.5561,44.2936,0.6693,,127,log_weekday_riders,
+2026-11-29,e29a101+dirty,forest,neighborhood_5fold,rf_no_stud,0.5685,0.4902,0.6418,4882.6488,11779.1127,36.2067,0.744,0.0096,120,log_weekday_riders,
+2026-11-29,e29a101+dirty,forest,neighborhood_5fold,rf,0.5727,0.4886,0.6388,4856.8748,11736.9205,35.2577,0.7463,0.007,127,log_weekday_riders,
+2026-11-29,e29a101+dirty,forest,leave_one_borough_out,rf_no_stud,0.4717,0.5327,0.7103,5107.9025,12634.2884,37.165,0.7139,,120,log_weekday_riders,
+2026-11-29,e29a101+dirty,forest,leave_one_borough_out,rf,0.4694,0.535,0.7118,5098.6158,12574.9451,37.7869,0.7061,,127,log_weekday_riders,
+2026-11-29,e29a101+dirty,walk_area,neighborhood_5fold,people_walk,0.4394,0.5769,0.7316,5292.3854,11673.5414,46.6026,0.6319,0.011,128,log_weekday_riders,
+2026-11-29,e29a101+dirty,walk_area,neighborhood_5fold,linear_walk,0.5955,0.4843,0.6215,4885.1449,11550.4459,38.2808,0.7636,0.0122,128,log_weekday_riders,
+2026-11-29,e29a101+dirty,walk_area,neighborhood_5fold,rf_walk,0.5459,0.5071,0.6585,4980.1929,11721.3513,38.7586,0.7335,0.0107,128,log_weekday_riders,
+2026-11-29,e29a101+dirty,walk_area,neighborhood_5fold,rf_both,0.5618,0.4988,0.6469,4929.5766,11633.5496,37.7768,0.742,0.0115,249,log_weekday_riders,
+2026-11-29,e29a101+dirty,walk_area,leave_one_borough_out,people_walk,0.4344,0.5826,0.7349,5322.682,12003.7016,47.9366,0.6225,,128,log_weekday_riders,
+2026-11-29,e29a101+dirty,walk_area,leave_one_borough_out,linear_walk,0.5084,0.5452,0.6852,5020.4764,11557.4778,40.9672,0.7087,,128,log_weekday_riders,
+2026-11-29,e29a101+dirty,walk_area,leave_one_borough_out,rf_walk,0.442,0.5565,0.73,5292.7527,12659.8502,39.712,0.6834,,128,log_weekday_riders,
+2026-11-29,e29a101+dirty,walk_area,leave_one_borough_out,rf_both,0.4542,0.5484,0.7219,5249.8499,12655.5206,38.6693,0.6964,,249,log_weekday_riders,
+2026-11-29,e29a101+dirty,floor_area,neighborhood_5fold,floor_area_walk,0.4701,0.5598,0.7113,5185.8119,11609.7218,45.692,0.6511,0.0111,128,log_weekday_riders,
+2026-11-29,e29a101+dirty,floor_area,leave_one_borough_out,floor_area_walk,0.4778,0.5589,0.7061,5148.8019,11598.265,45.3539,0.649,,128,log_weekday_riders,
+2026-11-29,e29a101+dirty,boosting,neighborhood_5fold,gbm,0.5511,0.5,0.6545,4977.1903,12050.6402,36.9755,0.7417,0.0277,127,log_weekday_riders,
+2026-11-29,e29a101+dirty,boosting,neighborhood_5fold,gbm_walk,0.5139,0.524,0.6812,5095.4212,11894.6782,39.4523,0.7189,0.0158,128,log_weekday_riders,
+2026-11-29,e29a101+dirty,boosting,leave_one_borough_out,gbm,0.4484,0.5477,0.7257,5176.1489,12722.8919,38.7397,0.6842,,127,log_weekday_riders,
+2026-11-29,e29a101+dirty,boosting,leave_one_borough_out,gbm_walk,0.4042,0.5684,0.7543,5350.5775,12880.1222,39.965,0.6661,,128,log_weekday_riders,
+2026-11-29,e29a101+dirty,network,neighborhood_5fold,linear_net,0.724,0.398,0.5133,3464.2649,6835.877,30.37,0.8295,0.0099,134,log_weekday_riders,
+2026-11-29,e29a101+dirty,network,neighborhood_5fold,rf_net,0.7196,0.4025,0.5174,3660.8982,9154.7807,30.9414,0.8214,0.0101,134,log_weekday_riders,
+2026-11-29,e29a101+dirty,network,neighborhood_5fold,linear_walk_net,0.6782,0.3957,0.5507,9291.0573,128387.6653,30.4753,0.8292,0.0924,135,log_weekday_riders,
+2026-11-29,e29a101+dirty,network,neighborhood_5fold,rf_walk_net,0.7116,0.4116,0.5247,3698.5625,9193.0915,32.3492,0.818,0.0064,135,log_weekday_riders,
+2026-11-29,e29a101+dirty,network,leave_one_borough_out,linear_net,0.5455,0.5054,0.6588,4684.3202,8965.8661,38.6616,0.763,,134,log_weekday_riders,
+2026-11-29,e29a101+dirty,network,leave_one_borough_out,rf_net,0.5678,0.4959,0.6424,4719.7151,11560.268,37.3665,0.7788,,134,log_weekday_riders,
+2026-11-29,e29a101+dirty,network,leave_one_borough_out,linear_walk_net,0.5988,0.4785,0.6189,3766.8168,6738.3463,35.3016,0.7602,,135,log_weekday_riders,
+2026-11-29,e29a101+dirty,network,leave_one_borough_out,rf_walk_net,0.5692,0.4973,0.6414,4715.8408,11560.3804,38.4191,0.7859,,135,log_weekday_riders,
+2026-11-29,e29a101+dirty,direct_ridership,neighborhood_5fold,drm,0.7429,0.3938,0.4955,3154.8321,5664.4916,31.4148,0.8274,0.0024,10,log_weekday_riders,
+2026-11-29,e29a101+dirty,direct_ridership,leave_one_borough_out,drm,0.7078,0.4266,0.5282,3733.8922,7682.0059,34.4909,0.8132,,10,log_weekday_riders,
+2026-11-29,e29a101+dirty,network_access,neighborhood_5fold,rf_access,0.6148,0.4687,0.6064,4497.7576,10772.5192,35.2978,0.7572,0.0097,129,log_weekday_riders,
+2026-11-29,e29a101+dirty,network_access,neighborhood_5fold,linear_access,0.5998,0.4766,0.6182,4732.255,11266.8765,35.8505,0.7745,0.0094,129,log_weekday_riders,
+2026-11-29,e29a101+dirty,network_access,neighborhood_5fold,drm_access,0.6092,0.4802,0.6108,4675.6453,10640.5962,37.0815,0.763,0.0113,7,log_weekday_riders,
+2026-11-29,e29a101+dirty,network_access,neighborhood_5fold,avg_access,0.6327,0.4547,0.5922,4474.0626,10925.3169,33.5928,0.7811,0.0098,129,log_weekday_riders,
+2026-11-29,e29a101+dirty,network_access,leave_one_borough_out,rf_access,0.4846,0.527,0.7016,4975.3168,12254.7056,35.83,0.7158,,129,log_weekday_riders,
+2026-11-29,e29a101+dirty,network_access,leave_one_borough_out,linear_access,0.4383,0.568,0.7323,5599.0553,10760.6971,44.2845,0.6986,,129,log_weekday_riders,
+2026-11-29,e29a101+dirty,network_access,leave_one_borough_out,drm_access,0.5672,0.5088,0.6429,4845.299,11088.0546,40.0103,0.7416,,7,log_weekday_riders,
+2026-11-29,e29a101+dirty,network_access,leave_one_borough_out,avg_access,0.5233,0.5204,0.6747,4927.4606,11031.5131,39.8229,0.7253,,129,log_weekday_riders,
+2026-11-29,e29a101+dirty,closures,neighborhood_5fold,avg_access_scored_full_year,0.5916,0.4467,0.5805,4577.7253,11069.3073,33.2296,0.7648,0.0118,129,log_weekday_riders,11 stations open < 300 days
+2026-11-29,e29a101+dirty,closures,leave_one_borough_out,avg_access_scored_full_year,0.5157,0.4984,0.6322,5016.7336,11173.531,38.6064,0.7096,,129,log_weekday_riders,11 stations open < 300 days
+2026-11-29,e29a101+dirty,closures,neighborhood_5fold,avg_access_trained_full_year,0.6135,0.435,0.5647,4531.1754,10983.2261,32.9236,0.7805,0.0027,129,log_weekday_riders,11 stations open < 300 days
+2026-11-29,e29a101+dirty,closures,leave_one_borough_out,avg_access_trained_full_year,0.5541,0.4669,0.6066,4809.5632,11394.9267,34.8155,0.7392,,129,log_weekday_riders,11 stations open < 300 days

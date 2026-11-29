@@ -125,21 +125,32 @@ train = pd.read_csv("data/model/training.csv", comment="#")
 X, y, groups = train[features], train.log_weekday_riders, train.nta2020
 ```
 
-## First model
+## Ridership model
 
-`python scripts/features_catchment.py` (after `features_walk.py`, which leaves the walking network in `data/raw/walk_graph.npz`) describes each station complex and each candidate hexagon center by what is within an 800 m walk instead of its 500 m hexagon: hexagon counts carried over by land share, rates averaged by overlap area, students counted exactly from the school points. Writes `data/model/catchment_stations.csv` and `catchment_candidates.csv` (`ws_*` columns).
+All modelling goes through `scripts/modeling.py`, the shared library (data loading, the evaluation protocol, model builders, ablation, failure analysis, back-tests, candidate scoring), so scripts and notebooks score models the same way.
 
-`python scripts/model_ridership.py` (needs `pip install scikit-learn tabulate`) trains on `data/model/training.csv` plus the student columns from `data/features/students.csv` (joined by `hex_id`, so the training table doesn't need rebuilding for them) and writes `data/model/results/`:
+**Protocol (every experiment):** target log(1 + mean weekday entries, 2025) per station complex; whole neighborhoods held out (5-fold by 2020 NTA, repeated over 3 shuffles and averaged, `r2_log_sd` = spread) and whole boroughs held out; linear models log-transform features first; every run is appended to `data/model/results/experiments.csv`.
+
+Feature builders (run after the feature scripts above and `build_training_table.py`):
+
+- `python scripts/features_catchment.py` (after `features_walk.py`, which leaves the walking network in `data/raw/walk_graph.npz`): what is within an 800 m walk of each station and candidate (`ws_*`): hexagon counts carried over by land share, rates averaged by overlap, students counted exactly from school points.
+- `python scripts/features_network.py`: where each station sits in the subway network (`net_*`): routes, transfer, weekday peak and daily trains (MTA GTFS), station complexes and jobs reachable within a 30-minute ride. Candidates get assumed service in two scenarios: `local` (one route, typical frequency; default) and `extend` (the nearest station's routes and frequency).
+
+`python scripts/model_ridership.py [--ablation]` (needs `pip install scikit-learn tabulate`) runs every experiment and writes `data/model/results/`:
 
 | File | What |
 |---|---|
 | `summary.md` | All results on one page |
-| `cv_metrics.csv` | MAE / RMSE / R² (log scale), MAE in riders, median % error and rank correlation for each model, with whole neighborhoods held out (5-fold by NTA) and whole boroughs held out |
-| `oof_predictions.csv` | Every station's held-out prediction from each model, sorted by Random Forest error |
-| `importance.csv` | Permutation importance of each feature on held-out neighborhoods |
-| `candidate_predictions.csv` | Every hexagon without a station: predicted riders (with 10th-90th percentile across trees), new riders = predicted × share of the 800 m walk area not already near rail, eligibility, rank |
+| `experiments.csv` | Running log of every experiment (date, commit, metrics), the record of what changed at each step |
+| `cv_metrics.csv` | This run's metrics per model and holdout scheme |
+| `backtests.csv` | Second Avenue Subway (2017) and 34 St-Hudson Yards (2015) held out and predicted as if new, per model |
+| `failure_analysis.csv` | Bias by station size, lines served, borough and closure; worst misses |
+| `oof_predictions.csv`, `importance.csv`, `ablation.csv` | Held-out predictions, permutation importance, feature-group ablation |
+| `candidate_predictions.csv` | Every hexagon without a station: predicted riders (10-90% spread across trees), new riders, eligibility, rank |
 
-Models, each adding one thing: the mean, a 1-feature fit on people in the hexagon, ridge regression on all features, and a Random Forest without and with the student counts; then the same with the 800 m walk-area features (`_walk`) and a Random Forest with both. Neighborhood holdout is repeated over 3 shuffles and averaged. The Random Forest with the lowest held-out error scores the candidates. The script also trains without the three Second Avenue Subway stations (opened 2017) and predicts them.
+Experiments, each adding one thing: baselines (mean, people, ridge), Random Forest, 800 m walk area, the proposal's floor-area baseline, gradient boosting, network features, a direct ridership model (the standard log-linear form from transport planning, 10 terms), access-only network features, and closures (the 11 Rockaway stations open < 300 days in 2025).
+
+**Two models, on purpose.** Service level (routes, trains/hour, transfer) explains existing ridership best (direct ridership model, held-out R² about 0.74), but it follows demand and is unknown for a new station, and models that use it under-predict the Second Avenue Subway by about 65%. Candidates are therefore scored with `avg_access`, the average of a Random Forest and a ridge model on hexagon features plus where the station sits in the network (what can be reached in 30 minutes), without service level; the average beats either alone on every held-out measure. `scripts/model_ridership_gbm.py` compares boosting with the forest in detail (hub vs non-hub bias).
 
 ## Files
 
@@ -148,7 +159,10 @@ Models, each adding one thing: the mean, a 1-feature fit on people in the hexago
 - `views.js`: 3D city / night lights / hex grid / station distance views and legend
 - `ridership.js`: the ridership-by-hour view and its controls
 - `scripts/features_catchment.py`: 800 m walking-catchment features for stations and candidates (`data/model/catchment_*.csv`)
-- `scripts/model_ridership.py`: baselines vs Random Forest, neighborhood holdout, candidate ranking (`data/model/results/`)
+- `scripts/features_network.py`: subway network position and service per station, assumed service for candidates (`data/model/network_*.csv`)
+- `scripts/modeling.py`: shared modelling library (protocol, models, analyses)
+- `scripts/model_ridership.py`: runs every experiment, back-tests, scores candidates (`data/model/results/`)
+- `scripts/model_ridership_gbm.py`: gradient boosting vs Random Forest, hub vs non-hub
 - `data/ridership/station_hourly.csv`: entries per station complex per hour (weekday / Saturday / Sunday), last 6 months; `hourly_web.json` is the same for the map
 - `scripts/build_hexgrid.py`, `scripts/gee_ntl.py`: hexagon grid and Earth Engine night-light statistics
 - `data/hexgrid.geojson` (with night-light values), `data/hexgrid_land.geojson` (land-clipped, for statistics)
