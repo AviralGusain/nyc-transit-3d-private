@@ -1,0 +1,11 @@
+pick,hex_id,borough,ntaname,new_riders_when_picked,new_riders_alone
+1,r021c015,Manhattan,Upper East Side-Lenox Hill-Roosevelt Island,8056,8056.0
+2,r019c014,Manhattan,Murray Hill-Kips Bay,6405,6405.0
+3,r021c018,Queens,East Elmhurst,5793,5793.0
+4,r018c022,Queens,Kew Gardens Hills,5298,5298.0
+5,r011c016,Brooklyn,Flatlands,5159,5159.0
+6,r010c017,Brooklyn,Marine Park-Mill Basin-Bergen Beach,4411,4920.0
+7,r017c014,Brooklyn,Williamsburg,4377,4377.0
+8,r019c023,Queens,Fresh Meadows-Utopia,4334,4343.0
+9,r012c017,Brooklyn,Canarsie,4299,4299.0
+10,r018c016,Brooklyn,Greenpoint,4276,4276.0

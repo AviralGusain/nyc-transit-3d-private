@@ -1,0 +1,35 @@
+by,group,stations,bias_log,mean_abs_error_log,kind,station_complex,borough,weekday_riders,predicted,log_error
+size,quietest 25%,106.0,0.544,0.601,,,,,,
+size,25-50%,106.0,0.135,0.381,,,,,,
+size,50-75%,106.0,-0.09,0.338,,,,,,
+size,busiest 25%,106.0,-0.438,0.561,,,,,,
+lines,1 line,237.0,0.116,0.438,,,,,,
+lines,2 lines,130.0,0.154,0.464,,,,,,
+lines,3-4 lines,38.0,-0.45,0.551,,,,,,
+lines,5+ lines,19.0,-0.756,0.756,,,,,,
+borough,Bronx,72.0,0.015,0.362,,,,,,
+borough,Brooklyn,154.0,0.066,0.448,,,,,,
+borough,Manhattan,117.0,0.038,0.464,,,,,,
+borough,Queens,81.0,0.005,0.62,,,,,,
+year,open < 300 days,11.0,0.532,0.708,,,,,,
+year,open all year,413.0,0.025,0.464,,,,,,
+worst,,,,,under-predicted,"Jackson Hts-Roosevelt Av/74 St-Broadway (7,E,F,M,R)",Queens,45235.0,7848.0,-1.752
+worst,,,,,under-predicted,Howard Beach-JFK Airport (A),Queens,4672.0,1107.0,-1.44
+worst,,,,,under-predicted,"Times Sq-42 St/Port Authority Bus Terminal (1,2,3,7,A,C,E,N,Q,R,W,S)",Manhattan,147887.0,39825.0,-1.312
+worst,,,,,under-predicted,Flushing-Main St (7),Queens,46322.0,13014.0,-1.27
+worst,,,,,under-predicted,"Coney Island-Stillwell Av (D,F,N,Q)",Brooklyn,10845.0,3081.0,-1.258
+worst,,,,,under-predicted,Bedford Av (L),Brooklyn,26849.0,7797.0,-1.236
+worst,,,,,under-predicted,"Jamaica Center-Parsons/Archer (E,J,Z)",Queens,23189.0,6891.0,-1.213
+worst,,,,,under-predicted,Jamaica-179 St (F),Queens,13845.0,4129.0,-1.21
+worst,,,,,under-predicted,"Sutphin Blvd-Archer Av-JFK Airport (E,J,Z)",Queens,22859.0,6923.0,-1.194
+worst,,,,,under-predicted,"Crown Hts-Utica Av (3,4)",Brooklyn,17720.0,5368.0,-1.194
+worst,,,,,over-predicted,"Beach 105 St (A,S)",Queens,215.0,1127.0,1.653
+worst,,,,,over-predicted,21 St (G),Queens,1494.0,7427.0,1.603
+worst,,,,,over-predicted,Park Pl (S),Brooklyn,1324.0,6116.0,1.53
+worst,,,,,over-predicted,Aqueduct Racetrack (A),Queens,472.0,2062.0,1.473
+worst,,,,,over-predicted,18 St (1),Manhattan,5822.0,24952.0,1.455
+worst,,,,,over-predicted,Cypress Hills (J),Queens,581.0,2442.0,1.435
+worst,,,,,over-predicted,"City Hall (R,W)",Manhattan,4045.0,15443.0,1.339
+worst,,,,,over-predicted,"Bowery (J,Z)",Manhattan,2875.0,10309.0,1.277
+worst,,,,,over-predicted,Canal St (1),Manhattan,4108.0,14281.0,1.246
+worst,,,,,over-predicted,Neptune Av (F),Brooklyn,1134.0,3902.0,1.235
