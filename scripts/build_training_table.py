@@ -28,7 +28,7 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
 
-from features_common import DATA, FEATURES, MODEL_DIR, RAW, write_features
+from features_common import DATA, FEATURES, GRID, MODEL_DIR, RAW, UTM, load_hexes, write_features
 
 MODEL = MODEL_DIR
 WALK_M = 800
@@ -108,6 +108,14 @@ def main():
 
     # ---- training rows: subway station complexes (SIR left out: fares only at 2 stations)
     sc = sc[sc.transit_mode == "subway"].copy()
+    if GRID:
+        # station_complexes.csv records each station's cell on the main 500 m grid; on another grid size,
+        # reassign each station to the cell it falls in (nearest cell within 300 m, as features_ridership does)
+        import geopandas as gpd
+        cells = load_hexes().to_crs(UTM)
+        pts = gpd.GeoDataFrame(sc[[]], geometry=gpd.points_from_xy(sc.longitude, sc.latitude), crs="EPSG:4326")
+        j = gpd.sjoin_nearest(pts.to_crs(UTM), cells[["hex_id", "geometry"]], how="left", max_distance=300)
+        sc["hex_id"] = j.groupby(level=0).hex_id.first().reindex(sc.index).values
     sx, sy = to_utm(sc.longitude.values, sc.latitude.values)
     sc["other_stations_1km"], sc["nearest_other_station_m"] = competition(sx, sy, sx, sy, exclude_self=True)
     sc["complexes_in_hex"] = sc.groupby("hex_id").station_complex_id.transform("size")

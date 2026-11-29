@@ -16,7 +16,7 @@ A few feature scripts also rewrite grid-independent files (data/proposals.geojso
 points, station travel times, data/features/walk.csv); those are restored from git afterwards, so
 the main grid's committed data never changes.
 
-Usage:   python scripts/run_grid.py 250 500 1000
+Usage:   python scripts/run_grid.py 250 500 1000   [--from model_ridership.py  to resume at a step]
 Then:    python scripts/compare_grids.py 250 500 1000
 """
 
@@ -38,14 +38,19 @@ SHARED = ["data/proposals.geojson", "data/students", "data/ridership/station_tra
 
 
 def main():
-    sizes = sys.argv[1:] or ["250", "500", "1000"]
+    args = sys.argv[1:]
+    start = None
+    if "--from" in args:   # resume: skip the steps before this one (on every size given)
+        i = args.index("--from")
+        start, args = args[i + 1], args[:i] + args[i + 2:]
+    sizes = args or ["250", "500", "1000"]
     for size in sizes:
         grid = f"r{int(size)}"
         env = os.environ | {"NYC_GRID": grid, "PYTHONUNBUFFERED": "1"}
         print(f"\n######## grid {grid}", flush=True)
         t0 = time.time()
         try:
-            for step in STEPS:
+            for step in (STEPS[STEPS.index(start):] if start else STEPS):
                 t = time.time()
                 print(f"=== {grid} {step}", flush=True)
                 subprocess.run([sys.executable, str(HERE / step)], check=True, cwd=ROOT, env=env)
