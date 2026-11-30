@@ -1,30 +1,7 @@
-"""Ridership model runner: every experiment so far, scored with the shared protocol in
-scripts/modeling.py, logged to data/model/results/experiments.csv, and the best Random
-Forest used to score the candidate hexagons.
+"""Runs all ridership model experiments with the protocol in modeling.py, logs them to
+experiments.csv, runs the back-tests and scores the candidate hexagons.
 
-Experiments (each adds one thing; names are the `model` column in the results):
-
-  baselines     mean          predict the average station (the floor)
-                people        log(residents + jobs + students in the hexagon), 1 feature
-                linear        ridge on every hexagon feature (log-transformed, standardized)
-  forest        rf_no_stud    Random Forest on the hexagon features without students
-                rf            Random Forest on the hexagon features
-  walk_area     people_walk   the 1-feature baseline on what is within an 800 m walk
-                linear_walk   ridge on the walk-area features
-                rf_walk       Random Forest on the walk-area features
-                rf_both       Random Forest on hexagon + walk-area features
-  (more experiments: network features etc. are added below as they are built)
-
-Writes data/model/results/:
-  cv_metrics.csv             one row per model and holdout scheme (this run)
-  experiments.csv            the running log of every experiment (all runs)
-  oof_predictions.csv        each station's held-out prediction from every model
-  importance.csv             permutation importance (best Random Forest)
-  failure_analysis.csv       bias by station size, lines served, borough, closure; worst misses
-  candidate_predictions.csv  predicted and new riders for every candidate hexagon, ranked
-  summary.md                 all of the above on one page
-  ablation.csv               (--ablation) R² without / with only each feature group
-Usage:   python scripts/model_ridership.py [--ablation]
+usage: python scripts/model_ridership.py [--ablation]
 """
 
 import argparse
@@ -34,11 +11,9 @@ import numpy as np
 import pandas as pd
 
 from features_common import DATA
-# Re-exported for scripts that import them from here (model_ridership_gbm.py).
-from modeling import (OUT, REPEATS, SAS, SEED, STATION_COLS, STUDENT_COLS, ablation, backtest,  # noqa: F401
-                      MIN_DAYS, average, best_model, cross_validate, evaluate, failure_analysis, gbm, importance, load,
-                      load_data, log_experiment, log_linear, log_linear_on, mean_model, metrics, people, rf,
-                      score_candidates)
+from modeling import (MIN_DAYS, OUT, REPEATS, SAS, ablation, average, backtest, best_model, evaluate,
+                      failure_analysis, gbm, importance, load_data, log_experiment, log_linear, log_linear_on,
+                      mean_model, people, rf, score_candidates)
 
 
 def experiments(d):
@@ -63,12 +38,10 @@ def experiments(d):
         if "walk+net" in d.sets:
             ex["network"] |= {"linear_walk_net": (log_linear(), d.sets["walk+net"]),
                               "rf_walk_net": (rf(), d.sets["walk+net"])}
-            # Direct ridership model (transport-planning literature): log riders on people and jobs in
-            # the walk area, service, competition and location, all log-linear, a handful of terms.
+            # direct ridership model: a few log-linear terms (walk-area people/jobs, service, competition, location)
             ex["direct_ridership"] = {"drm": (log_linear_on(DRM_COLS), DRM_COLS)}
-        # Access only: where the station sits in the network (what can be reached in 30 minutes), without
-        # its service level (routes, trains/hour, transfer), which follows demand and is unknown for a new
-        # station. These are the models that can score candidate sites.
+        # access only: network reach without service level (service follows demand and isn't known
+        # for a new station), so these can score candidates
         access = d.sets["hex"] + ACCESS_COLS
         ex["network_access"] = {"rf_access": (rf(), access), "linear_access": (log_linear(), access),
                                 "drm_access": (log_linear_on(DRM_ACCESS), DRM_ACCESS),
@@ -96,10 +69,8 @@ DRM_ACCESS = [c for c in DRM_COLS if c not in SERVICE_COLS]
 EXACT_SWAP = {"ws_population": "ex_population", "ws_jobs": "ex_jobs", "ws_retail_floor_m2": "ex_retail_floor_m2"}
 DRM_EXACT = [EXACT_SWAP.get(c, c) for c in DRM_COLS]
 DRM_ACCESS_EXACT = [EXACT_SWAP.get(c, c) for c in DRM_ACCESS]
-# The model that scores candidate sites: the best held-out model that uses no service-level feature
-# (see the network_access experiment and the back-tests in summary.md for why). With the exact walk-area
-# counts (features_catchment_exact.py) it improves on every metric and both back-tests; without them
-# (data not built) the runner falls back to avg_access.
+# model used to score candidates: best held-out model with no service features (see the
+# back-tests); falls back to avg_access if the exact walk-area tables aren't built
 SCORING_MODEL = "avg_access_exact"
 FALLBACK_SCORING_MODEL = "avg_access"
 HUDSON_YARDS = {"471": "34 St-Hudson Yards (7)"}   # 7 line extension, opened 2015-09-13
@@ -166,8 +137,8 @@ def main():
     pd.concat([fail, worst.assign(by="worst")]).to_csv(OUT / "failure_analysis.csv", index=False)
     sas = backtest(train, est, cols, SAS)
 
-    # Closures: stations open fewer than MIN_DAYS days in 2025 (the Rockaways) have odd averages.
-    # (a) the best model scored on full-year stations only; (b) retrained without the others.
+    # closures: stations open < MIN_DAYS days in 2025 (Rockaways); score on full-year stations,
+    # and retrain without them
     full = train.full_year.to_numpy() == 1
     cv_a, _ = evaluate(train, {f"{best}_scored_full_year": (est, cols)}, y, mask=full)
     sub = train[full].reset_index(drop=True)
@@ -213,8 +184,8 @@ def main():
         f"# Ridership model results ({date.today().isoformat()})", "",
         f"{len(train)} subway station complexes, target log(1 + mean weekday entries, 2025). Feature sets: "
         + ", ".join(f"`{k}` ({len(v)})" for k, v in d.sets.items())
-        + f". Scores are on stations the model did not train on. Every run is also logged in "
-        f"`experiments.csv`.", "",
+        + ". Scores are on stations the model did not train on. Every run is also logged in "
+        "`experiments.csv`.", "",
         f"**Best held-out model: {explain}** (explains existing ridership). **Scoring model for candidate "
         f"sites: {best}**: it uses where a station sits in the network (what can be reached in 30 minutes) "
         "but not its service level (routes, trains/hour, transfer). Service follows demand (the MTA runs "

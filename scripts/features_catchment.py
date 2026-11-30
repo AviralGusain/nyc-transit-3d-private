@@ -1,27 +1,9 @@
-"""What is within an 800 m walk of each station and each candidate site.
+"""Features for the 800 m walking catchment of every station and candidate.
 
-The first model described each station by the 500 m hexagon it sits in, so the
-127 stations that share a hexagon look identical, and a station near a hexagon
-edge is described by the wrong side of it. This describes every point by its
-walking catchment instead: the area reachable within 800 m along streets and
-paths (the walk network from scripts/features_walk.py), as a polygon.
+Hexagon values are carried onto each catchment by area overlap (counts summed by share of land,
+rates averaged by overlap area). Students are counted from the school points.
 
-Each per-hexagon feature is carried onto the catchment by area overlap:
-  - counts (people, jobs, floor area, bus trips, destinations, ...) are summed in
-    proportion to the share of each hexagon's land the catchment covers;
-  - rates and shares (income, share renters, night light, distances, ...) are
-    averaged, weighted by the overlap area;
-  - densities are recomputed as catchment count / catchment land.
-Students are counted exactly from the school and college points.
-
-Points: subway station complexes (training rows, at the MTA complex location) and
-hexagons without a station (candidates, at the hexagon center), so both are
-described the same way.
-
-Writes:  data/model/catchment_stations.csv    one row per station complex, ws_* columns
-         data/model/catchment_candidates.csv  one row per candidate hexagon, ws_* columns
-Usage:   python scripts/features_catchment.py   (after features_walk.py, features_students.py,
-                                                 build_training_table.py)
+Run after features_walk.py, features_students.py and build_training_table.py.
 """
 
 import geopandas as gpd
@@ -39,8 +21,7 @@ WALK_M = 800
 MODEL = MODEL_DIR
 to_utm = Transformer.from_crs("EPSG:4326", UTM, always_xy=True).transform
 
-# Per-hexagon features that add up over an area (summed by land share); everything else
-# numeric is averaged by overlap area. Densities are recomputed from the sums.
+# columns that add up over an area are summed by land share, the rest averaged by overlap
 EXTENSIVE = [
     "land_km2", "ntl_sum", "lit_pixels", "bright_pixels", "acs_population", "households", "workers",
     "transit_commuters", "no_vehicle_households", "bus_stops", "bus_stop_events_weekday", "bus_trips_weekday",

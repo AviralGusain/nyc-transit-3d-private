@@ -1,21 +1,7 @@
-"""Real proposed subway/rail lines, and each hexagon's distance to them.
+"""Planned lines from OpenStreetMap (Interborough Express, Second Ave Phase 2, Utica Ave) and
+each hexagon's distance to them.
 
-These are used later to check the model: if its top gaps fall along corridors
-that planners have already chosen, that's good evidence it works.
-
-Alignments are approximate and taken from OpenStreetMap:
-  - Interborough Express (IBX): planned light rail on the existing Bay Ridge Branch
-    and Fremont freight tracks, from Sunset Park (Brooklyn) to Jackson Heights (Queens).
-    Freight sidings and yards are dropped; the line is cut at its planned ends.
-  - Second Avenue Subway Phase 2: ways tagged as under construction, up Second Avenue
-    and west along 125th Street (including tail tracks). The separate "125th Street
-    Subway" idea (extending the line west to Broadway) is left out.
-  - Utica Avenue line: a long-proposed extension of the 3/4 trains south from
-    Crown Heights-Utica Av, drawn along Utica Avenue itself (the street the tunnel would follow).
-
-Writes:  data/proposals.geojson                  the three lines, for the map
-         data/features/proposals.csv             distance from each hexagon center to each line
-Usage:   python scripts/features_proposals.py
+Writes data/proposals.geojson and data/features/proposals.csv.
 """
 
 import json

@@ -1,27 +1,9 @@
-"""Reproduce the main experiments, start to finish, from the data committed in the repo.
+"""Runs the main pipeline end to end: walk network, catchments, network features, models,
+gap score, robustness checks, external validation and figures (~10-15 min).
 
-  1. features_walk.py        walking network (downloads the NYC OpenStreetMap extract, ~150 MB,
-                             once; skipped if data/raw/walk_graph.npz exists)
-  2. features_catchment.py   what is within an 800 m walk of each station / candidate
-  3. features_network.py     subway network position and service (downloads MTA GTFS once)
-  4. features_catchment_exact.py  exact counts within the walk (Census blocks, LODES, PLUTO; ~250 MB once)
-  5. model_ridership.py      every model experiment, back-tests, ablation, candidate scores
-  6. gap_score.py            Transit Gap Score, time-window models, stations picked one at a time
-  7. analysis_rigor.py       distribution shift, conformal intervals, Moran's I, learning curve,
-                             partial dependence, ranking / need robustness, equity
-  8. validate_external.py    top sites vs the planned lines and the MTA's own 2045 project forecasts
-                             (downloads the MTA appendix PDF, ~48 MB, once)
-  9. export_web.py           results for the map's Transit gaps and Model error views
- 10. make_figures.py         report figures (data/model/results/figures/)
+The grid-size experiment is separate (run_grid.py, then compare_grids.py).
 
-The hexagon-size experiment is separate: scripts/run_grid.py, then scripts/compare_grids.py.
-
-Results: data/model/results/ (summary.md, gap_summary.md, rigor_summary.md, external_summary.md, ...).
-Takes about 10-15 minutes on a laptop. The per-hexagon feature tables (data/features/) and the
-training/candidate tables (data/model/training.csv, candidates.csv) are committed; rebuilding
-those from raw sources is described in the README.
-
-Usage:   python scripts/run_experiments.py [--skip-features] [--no-ablation]
+usage: python scripts/run_experiments.py [--skip-features] [--no-ablation]
 """
 
 import argparse
@@ -55,8 +37,7 @@ def main():
                 print("downloading the NYC OpenStreetMap extract (~150 MB)...", flush=True)
                 fetch(PBF_URL, RAW / "NewYork.osm.pbf")
             run("features_walk.py")
-            # features_walk.py also rewrites data/features/walk.csv from the newest extract; the
-            # committed copy is what the models were built on, so put it back.
+            # features_walk.py rewrites walk.csv from the newer extract; restore the committed one
             subprocess.run(["git", "checkout", "--", "data/features/walk.csv"], cwd=HERE.parent, check=False)
         run("features_catchment.py")
         run("features_network.py")
@@ -67,7 +48,6 @@ def main():
     run("gap_score.py")
     run("analysis_rigor.py")
     run("validate_external.py")
-    run("export_web.py")
     run("make_figures.py")
     print("\ndone: see data/model/results/summary.md, gap_summary.md, rigor_summary.md and external_summary.md")
 

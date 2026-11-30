@@ -1,26 +1,14 @@
-"""How far can the scoring model be trusted for new stations? Rigor checks, each answering
-one question, all with the shared protocol in scripts/modeling.py.
+"""Robustness checks for the scoring model.
 
-  1. shift        How different are candidate sites from the stations the model learned from?
-                  (adversarial validation: can a classifier tell them apart?) Does held-out error
-                  grow with novelty, and which candidates lie outside the training range?
-  2. conformal    Are the prediction intervals honest? Split-conformal intervals calibrated on
-                  held-out neighborhoods (nested, so coverage is measured on unseen ones), plain
-                  and scaled by novelty.
-  3. moran        Do held-out errors cluster in space (Moran's I)? If so, something spatial is
-                  missing from the features.
-  4. learning     Would more stations help? Held-out R² as the training set grows.
-  5. pdp          What shape do the main effects have? (partial dependence)
-  6. ranking      How stable are the top 20 sites when one choice changes: model, target year
-                  (2019 vs 2025), definition of new riders?
-  7. need         How stable is the need map (Transit Gap Score) to a, the walk thresholds and
-                  walking vs straight-line distance?
-  8. equity       Who lives where the model points? Income, car-free households and poverty of
-                  the top sites vs all candidates.
+- shift: adversarial validation (stations vs candidates) and error vs novelty
+- conformal: split-conformal 90% intervals, plain and scaled by novelty
+- moran: spatial autocorrelation of held-out errors
+- learning: learning curve
+- pdp: partial dependence of the main features
+- ranking / need: how stable the top sites and the need map are
+- equity: income, cars and poverty around the top sites
 
-Writes data/model/results/rigor_*.csv and rigor_summary.md; adds novelty, out-of-range flag and
-90% intervals to candidate_predictions.csv.
-Usage:   python scripts/analysis_rigor.py   (after model_ridership.py and gap_score.py)
+Run after model_ridership.py and gap_score.py. Writes data/model/results/rigor_*.
 """
 
 from datetime import date
@@ -99,7 +87,7 @@ def main():
     fmt = lambda df: df.round(3).to_markdown()
     print("1. distribution shift")
 
-    # ---------------------------------------------------------------- 1. shift
+    # 1. shift
     X_all = pd.concat([train[cols], cand[cols]], ignore_index=True)
     lab = np.r_[np.zeros(len(train)), np.ones(len(cand))]
     clf = make_pipeline(SimpleImputer(strategy="median"),
@@ -109,7 +97,7 @@ def main():
                              method="predict_proba")[:, 1]
     auc = roc_auc_score(lab, prob)
     imp = pd.Series(clf.fit(X_all, lab)[-1].feature_importances_, index=cols).sort_values(ascending=False)
-    # The same test on eligible candidates only (parks, airports, cemeteries and Staten Island removed)
+    # same test on eligible candidates only
     elig_mask = ((cand.nonresidential_nta != 1) & (cand.share_unbuilt_unlivable <= 0.5)
                  & (cand.borough != "Staten Island")).to_numpy()
     sel = np.r_[np.ones(len(train), bool), elig_mask]
@@ -144,7 +132,7 @@ def main():
            f"Candidates beyond the 95th percentile of station novelty ({limit:.2f}) are flagged **out of range**: "
            f"{cand_flag.sum()} of {len(cand)} ({cand_flag[elig_mask].sum()} of {elig_mask.sum()} eligible).", ""]
 
-    # ---------------------------------------------------------------- 2. conformal
+    # 2. conformal
     print("2. conformal intervals")
     rows = []
     for name, scale_fn in [("plain", lambda n: np.ones_like(n)), ("novelty-scaled", lambda n: n)]:
@@ -182,7 +170,7 @@ def main():
            "Novelty-scaled intervals are wider where the model is extrapolating; candidate intervals "
            "(`riders_lo90`, `riders_hi90` in candidate_predictions.csv) use them.", ""]
 
-    # ---------------------------------------------------------------- 3. Moran's I
+    # 3. Moran's I
     print("3. spatial autocorrelation")
     sc = pd.read_csv(DATA / "ridership" / "station_complexes.csv", comment="#", dtype={"station_complex_id": str})
     xy = train[["station_complex_id"]].merge(sc[["station_complex_id", "longitude", "latitude"]], how="left")
@@ -204,7 +192,7 @@ def main():
            "I near 0 = errors are spatially random; positive and significant = neighbouring stations are "
            "mis-predicted together, i.e. something spatial is missing from the features.", ""]
 
-    # ---------------------------------------------------------------- 4. learning curve
+    # 4. learning curve
     print("4. learning curve")
     lc = []
     rng = np.random.default_rng(SEED)
@@ -223,7 +211,7 @@ def main():
     md += ["## 4. Would more stations help? (held-out R² vs training size, whole neighborhoods subsampled)", "",
            fmt(lc.set_index("train_fraction")), ""]
 
-    # ---------------------------------------------------------------- 5. partial dependence
+    # 5. partial dependence
     print("5. partial dependence")
     imp_path = OUT / "importance.csv"
     top_feats = pd.read_csv(imp_path).feature.head(6).tolist() if imp_path.exists() else cols[:6]
@@ -237,7 +225,7 @@ def main():
     pd.DataFrame(pdp_rows).to_csv(OUT / "rigor_partial_dependence.csv", index=False)
     md += [f"## 5. Partial dependence: rigor_partial_dependence.csv ({', '.join(top_feats)})", ""]
 
-    # ---------------------------------------------------------------- 6. ranking robustness
+    # 6. ranking robustness
     print("6. ranking robustness")
     base = cp[cp.eligible == 1].sort_values("new_riders", ascending=False)
     base_ids = base.hex_id.tolist()
@@ -262,7 +250,7 @@ def main():
     sub_unc = cand.set_index("hex_id").uncovered_share_subway.fillna(0)
     alt = (base.set_index("hex_id").predicted_riders * sub_unc.reindex(base.hex_id)).sort_values(ascending=False)
     variants["coverage: subway only (ignore LIRR/MNR/PATH)"] = (alt.index.tolist(), alt)
-    # Cautious ranking: the low end of the 90% interval, which penalizes sites the model knows little about.
+    # cautious ranking: lower end of the 90% interval
     lo = base.set_index("hex_id")
     lo = (lo.riders_lo90 * lo.uncovered_share_any_rail.fillna(0)).sort_values(ascending=False)
     variants["cautious: 90% lower bound x coverage"] = (lo.index.tolist(), lo)
@@ -274,7 +262,7 @@ def main():
     md += [f"## 6. How stable are the top {TOP} sites? (shared with the scoring model's top {TOP})", "",
            fmt(rob.set_index("variant")), ""]
 
-    # ---------------------------------------------------------------- 7. need robustness
+    # 7. need robustness
     print("7. need robustness")
     gh = pd.read_csv(OUT / "gap_hexes.csv")
     hexf = pd.read_csv(FEATURES / "hex_features.csv", comment="#")[["hex_id", "nearest_station_m"]]
@@ -308,7 +296,7 @@ def main():
     md += [f"## 7. How stable is the need map? (top {TOP} hexagons shared with the default: walk, 400-1,200 m, "
            "a = 0.5)", "", fmt(needrob.set_index(["window", "variant"])), ""]
 
-    # ---------------------------------------------------------------- 8. equity
+    # 8. equity
     print("8. equity")
     eq_cols = ["median_hh_income", "share_no_vehicle", "share_below_poverty"]
     pop = cand.set_index("hex_id").population

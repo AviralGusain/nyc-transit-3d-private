@@ -1,15 +1,5 @@
-"""Major destinations per hexagon: places people travel to.
-
-Counts of hospitals, colleges, museums, shopping centers, stadiums, arenas and other trip
-attractors in each hexagon, plus straight-line distance from the hexagon center to
-the nearest hospital and college. Residents and job counts don't fully capture
-these (a hospital or a stadium draws far more visitors than it has workers).
-
-Sources: NYC Facilities Database (most destinations) and PLUTO building classes
-(shopping centers, and the tax lots of major stadiums and arenas). Airports are covered by data/features/landuse.csv.
-
-Writes:  data/features/destinations.csv
-Usage:   python scripts/features_destinations.py
+"""Hospitals, colleges, museums, shopping centers, stadiums etc. per hexagon, from the NYC
+Facilities Database and PLUTO.
 """
 
 import urllib.parse

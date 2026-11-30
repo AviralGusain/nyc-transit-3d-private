@@ -1,4 +1,4 @@
-"""Small helpers for reading GTFS feeds (zip files in data/raw/gtfs/)."""
+"""Helpers for reading the GTFS zips in data/raw/gtfs/."""
 
 import zipfile
 from datetime import date, datetime

@@ -1,22 +1,7 @@
-"""What is within an 800 m walk, counted from the original fine-grained data.
+"""Exact counts inside each 800 m walking catchment: Census block population, LODES jobs
+(blocks split by area) and PLUTO lots (by lot centroid).
 
-scripts/features_catchment.py carries hexagon values onto each walking catchment by area,
-which assumes people, jobs and floor area are spread evenly inside each 500 m hexagon: a
-smoothed copy of the hexagon features. This counts them directly:
-
-  - people and jobs: 2020 Census blocks (population) and LODES8 workplace jobs, each block's
-    counts split by the share of the block's area inside the catchment (blocks are small,
-    typically one city block, so this is close to exact);
-  - buildings: every PLUTO tax lot whose center point lies inside the catchment (floor area by
-    use, housing units, buildings, lot area).
-
-Same catchments as features_catchment.py (800 m along the OpenStreetMap walking network) for
-the same points: every subway station complex and every candidate hexagon center.
-
-Writes:  data/model/catchment_exact_stations.csv    one row per station complex, ex_* columns
-         data/model/catchment_exact_candidates.csv  one row per candidate hexagon
-Usage:   python scripts/features_catchment_exact.py   (after features_walk.py; downloads the Census
-         blocks, LODES and PLUTO once, ~250 MB, into data/raw/)
+Downloads the blocks, LODES and PLUTO into data/raw/ on the first run (~250 MB).
 """
 
 import geopandas as gpd

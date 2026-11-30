@@ -1,8 +1,6 @@
-"""Report figures, drawn only from the files in data/model/results/ (so every figure matches
-the logged numbers). Run after model_ridership.py, gap_score.py and analysis_rigor.py.
+"""Report figures from the files in data/model/results/.
 
-Writes PNG + PDF figures to data/model/results/figures/ (or --out).
-Usage:   python scripts/make_figures.py [--out DIR]
+usage: python scripts/make_figures.py [--out DIR]
 """
 
 import argparse
@@ -121,7 +119,7 @@ def ablation(out):
 
 
 def windows(out):
-    h = json.loads((DATA / "ridership" / "hourly_web.json").read_text())
+    h = json.loads((DATA / "ridership" / "hourly_profiles.json").read_text())
     g = pd.read_csv(OUT / "experiments.csv")
     g = g[(g.experiment == "time_windows") & (g.scheme == "neighborhood_5fold")]
     g = g.drop_duplicates("target", keep="last").set_index("target").r2_log   # newest scoring model's run
@@ -204,7 +202,6 @@ def pdp(out):
 def gap_map(out):
     hexes = gpd.read_file(HEXGRID)[["hex_id", "geometry"]]
     gh = pd.read_csv(OUT / "gap_hexes.csv")
-    picks = pd.read_csv(OUT / "gap_picks.csv")
     cp = pd.read_csv(OUT / "candidate_predictions.csv")
     g = hexes.merge(gh, on="hex_id").merge(cp[["hex_id", "out_of_range"]], on="hex_id", how="left").to_crs(32618)
     lines = gpd.read_file(DATA / "subway-lines.geojson").to_crs(32618)

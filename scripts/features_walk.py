@@ -1,24 +1,7 @@
-"""Walking distance to the subway, along real streets and paths.
+"""Walking distance to the nearest subway entrance along the OpenStreetMap walk network, plus
+reachable area and stations within 800 m and intersection density.
 
-Straight-line distance makes places across a river, rail yard or expressway look
-closer to a station than they are. This builds the pedestrian network from
-OpenStreetMap and measures, for every hexagon center:
-  - walking distance to the nearest subway entrance (not the station center:
-    entrances are often a block or more away)
-  - how much of the area within an 800 m walk is actually reachable
-  - how many station complexes can be reached within an 800 m walk
-  - street intersection density (a standard walkability measure)
-
-Network: OpenStreetMap ways passing the same filter OSMnx uses for
-network_type="walk" (no motorways, no private or foot=no ways), every way
-walkable in both directions. Distances are along the network plus the
-straight-line hop from the point to its nearest network node.
-
-Writes:  data/features/walk.csv
-         data/raw/walk_graph.npz   network + walking distance from every node to the
-                                   nearest entrance (git-ignored; reused later for
-                                   station catchments)
-Usage:   python scripts/features_walk.py
+Writes data/features/walk.csv and data/raw/walk_graph.npz (reused by later scripts).
 """
 
 import heapq
@@ -96,8 +79,7 @@ def build_network():
 
 
 def main_components(graph):
-    """Nodes in sizable connected pieces. Staten Island is its own piece: it connects to the
-    rest of the city only by expressway bridges, which pedestrians can't use."""
+    """Nodes in large connected pieces (Staten Island is separate: no walkable bridges)."""
     _, labels = connected_components(graph, directed=False)
     sizes = np.bincount(labels)
     return sizes[labels] >= MIN_COMPONENT_NODES, int((sizes >= MIN_COMPONENT_NODES).sum())

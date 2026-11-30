@@ -1,24 +1,9 @@
-"""Hexagon-size experiment: rebuild the whole pipeline on another grid.
+"""Rebuilds the grid-dependent part of the pipeline for other hexagon sizes into data/grids/r<size>/.
 
-For each size (circumradius in meters, e.g. 250, 500, 1000) this runs, with NYC_GRID=r<size>, every
-step that depends on the grid, writing to data/grids/r<size>/ (hexgrid, features/, model/):
+features_ntl_trend.py (needs Earth Engine) and features_ridership.py are skipped for every size.
+Files that are shared between grids are restored from git afterwards.
 
-  build_hexgrid (night light computed locally from the VIIRS GeoTIFF), the per-hexagon feature
-  scripts, features_merge, build_training_table, the 800 m walk-area and exact counts (their
-  candidates are the grid's cells), the network features, model_ridership, gap_score and
-  export_web (the map's Transit gaps view can switch to this grid size).
-
-Skipped on every size, so all sizes are built the same way: features_ntl_trend.py (needs a Google
-Earth Engine login; the ablation shows the trend adds nothing) and features_ridership.py (per-hexagon
-ridership is not a model input). r500 is the control: the same 1,402 cells as the main grid, rebuilt
-through this pipeline, so differences between sizes are not differences in how they were built.
-
-A few feature scripts also rewrite grid-independent files (data/proposals.geojson, the student
-points, station travel times, data/features/walk.csv); those are restored from git afterwards, so
-the main grid's committed data never changes.
-
-Usage:   python scripts/run_grid.py 250 500 1000   [--from model_ridership.py  to resume at a step]
-Then:    python scripts/compare_grids.py 250 500 1000
+usage: python scripts/run_grid.py 250 500 1000 [--from <script> to resume]
 """
 
 import os
@@ -33,7 +18,7 @@ STEPS = ["build_hexgrid.py", "features_neighborhoods.py", "features_landuse.py",
          "features_proposals.py", "features_walk.py", "features_rail.py", "features_bus.py", "features_acs.py",
          "features_demographics.py", "features_students.py", "features_midtown.py", "features_merge.py",
          "build_training_table.py", "features_catchment.py", "features_network.py", "features_catchment_exact.py",
-         "model_ridership.py", "gap_score.py", "export_web.py"]
+         "model_ridership.py", "gap_score.py"]
 SHARED = ["data/proposals.geojson", "data/students", "data/ridership/station_travel_time.csv",
           "data/features/walk.csv"]
 

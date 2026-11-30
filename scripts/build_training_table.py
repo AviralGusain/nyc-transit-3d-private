@@ -1,22 +1,11 @@
-"""Build the model tables from the per-hexagon features and station ridership.
+"""Training table (one row per station complex) and candidate table (one row per hexagon
+without a station).
 
-Training rows are station complexes (what has ridership), not hexagons. Each
-station gets the features of the hexagon it sits in, plus a few station-level
-columns. Candidate rows are hexagons with no station: the model predicts the
-riders a new station at the hexagon center would get.
+Columns that measure distance to the existing subway are dropped as features, since they are ~0 for
+every station and large for every candidate. Competition columns (stations nearby, nearest station)
+replace them.
 
-A column is only a model input if it means the same thing for an existing
-station and for an imagined new one. Columns measuring distance to the
-existing subway (walk to the nearest entrance, door-to-door time, ...) are near
-zero for every training row and large for every candidate, so the model would
-learn nothing useful from them and extrapolate badly; they are dropped and
-replaced by "competition" columns that work for both: how many other stations
-are close by, and how far the nearest one is.
-
-Writes:  data/model/training.csv        one row per subway station complex (target: weekday_riders)
-         data/model/candidates.csv      one row per hexagon without a station
-         data/model/feature_columns.csv every column: role (feature/target/id/group/info/excluded) and why
-Usage:   python scripts/build_training_table.py   (after features_merge.py and features_midtown.py)
+Writes data/model/training.csv, candidates.csv and feature_columns.csv.
 """
 
 import heapq
@@ -109,8 +98,7 @@ def main():
     # ---- training rows: subway station complexes (SIR left out: fares only at 2 stations)
     sc = sc[sc.transit_mode == "subway"].copy()
     if GRID:
-        # station_complexes.csv records each station's cell on the main 500 m grid; on another grid size,
-        # reassign each station to the cell it falls in (nearest cell within 300 m, as features_ridership does)
+        # on other grid sizes, move each station to the cell it falls in (nearest within 300 m)
         import geopandas as gpd
         cells = load_hexes().to_crs(UTM)
         pts = gpd.GeoDataFrame(sc[[]], geometry=gpd.points_from_xy(sc.longitude, sc.latitude), crs="EPSG:4326")
@@ -136,8 +124,7 @@ def main():
     cx, cy = to_utm(cand.center_lon.values, cand.center_lat.values)
     cand["other_stations_1km"], cand["nearest_other_station_m"] = competition(cx, cy, sx, sy, exclude_self=False)
 
-    # Share of the 800 m walking area around the center not already within an 800 m walk of
-    # the subway (or of LIRR/Metro-North/PATH): the "new coverage" a station here would add.
+    # share of the 800 m walk area not already within 800 m of the subway or other rail
     g = np.load(RAW / "walk_graph.npz")
     x, y, keep = g["x"], g["y"], g["in_main"]
     graph = csr_matrix((g["data"], g["indices"], g["indptr"]), shape=(len(x), len(x)))

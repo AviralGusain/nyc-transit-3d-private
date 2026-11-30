@@ -1,17 +1,7 @@
-"""Subway ridership per station complex and per hexagon: the model's target.
+"""Mean daily entries per station complex (weekday / Saturday / Sunday) from MTA Subway Hourly
+Ridership, for 2025 and 2019. This is the model target.
 
-MTA Subway Hourly Ridership counts entries (OMNY taps and MetroCard swipes) per
-station complex per hour. It replaced the old turnstile data. This adds up a
-full year per complex per day, then averages over ordinary weekdays (federal
-holidays dropped), Saturdays and Sundays. 2019 is pulled the same way as a
-pre-COVID baseline.
-
-Data is fetched one month at a time, aggregated on the server (one row per
-complex per day), and cached in data/raw/ridership/.
-
-Writes:  data/ridership/station_complexes.csv  one row per station complex (training target)
-         data/features/ridership.csv           one row per hexagon (sum over complexes inside it)
-Usage:   python scripts/features_ridership.py [--year 2025] [--baseline 2019]
+Writes data/ridership/station_complexes.csv and data/features/ridership.csv.
 """
 
 import argparse
@@ -21,7 +11,6 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 import geopandas as gpd
-import numpy as np
 import pandas as pd
 from pandas.tseries.holiday import USFederalHolidayCalendar
 
@@ -84,8 +73,7 @@ def daily(year):
         return rows
 
     def one_month(month):
-        # A whole month aggregated on the server times out, so ask one day at a time
-        # and keep the month as one cache file.
+        # a whole month times out on the server, so query day by day and cache the month
         path = CACHE / f"daily_{year}_{month:02d}.json"
         if path.exists():
             return pd.DataFrame(json.loads(path.read_bytes()))
@@ -105,8 +93,7 @@ def daily(year):
 
 
 def complexes(year):
-    """Name, borough, mode and location of each complex (from one ordinary weekday;
-    a month-long query times out)."""
+    """Name, borough and location of each complex (from one weekday; a month times out)."""
     ds = dataset(year)[0]
     c = soql(ds, {
         "$select": "station_complex_id, station_complex, borough, transit_mode, latitude, longitude",
@@ -153,8 +140,7 @@ def main():
     st = st.reset_index()
 
     hexes = load_hexes()
-    # Hexagon each complex falls in; a few waterfront stations sit just outside the
-    # shoreline-clipped cells, so they take the nearest cell (within 300 m).
+    # a few waterfront stations fall just outside the clipped cells: use the nearest cell (300 m max)
     pts = gpd.GeoDataFrame(st[[]], geometry=gpd.points_from_xy(st.longitude, st.latitude), crs="EPSG:4326")
     joined = gpd.sjoin_nearest(pts.to_crs("EPSG:32618"), hexes[["hex_id", "geometry"]].to_crs("EPSG:32618"),
                                how="left", max_distance=300)

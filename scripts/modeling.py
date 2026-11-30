@@ -1,18 +1,8 @@
-"""Shared modelling code for the station-ridership model: one source of truth for the
-data, the evaluation protocol, the model builders and the analyses, so every script
-and notebook scores models the same way.
+"""Shared modelling code: data loading, the evaluation protocol, model builders and analyses.
 
-    from modeling import load_data, splits, evaluate, rf, log_linear, ...
-
-Protocol (fixed for every experiment):
-  - target: log(1 + mean weekday entries per station complex, 2025) unless stated
-  - neighborhood holdout: GroupKFold(5) by 2020 NTA, repeated over REPEATS shuffles and
-    averaged (one split moves R² by ~0.02); r2_log_sd is the spread over shuffles
-  - borough holdout: leave one borough out (the harder "new area" test)
-  - linear models log-transform features before standardizing (counts have long tails)
-  - anything tuned is tuned inside the training folds, never on the folds it is scored on
-  - every run is appended to data/model/results/experiments.csv (date, git commit,
-    experiment, features, metrics), the record of what changed at each step
+Protocol: target is log(1 + mean weekday entries, 2025); 5-fold GroupKFold by NTA repeated REPEATS
+times, plus leave-one-borough-out; linear models log-transform features first; every run is
+appended to data/model/results/experiments.csv.
 """
 
 import subprocess
@@ -47,7 +37,7 @@ SAS = {"477": "72 St (Q)", "476": "86 St (Q)", "475": "96 St (Q)"}   # Second Av
 MIN_DAYS = 300   # stations open fewer days in 2025 (Rockaway closures) are flagged
 
 
-# ---------------------------------------------------------------- data
+# data
 
 @dataclass
 class Data:
@@ -66,16 +56,13 @@ def _read(path, **kw):
 
 
 def load_data():
-    """Training stations and candidate hexagons with every feature set joined:
-    hexagon features (training table), students (by hex_id), 800 m walk-area features
-    and network features (by station / hexagon) when their files exist."""
+    """Stations and candidates with every feature set joined (when its file exists)."""
     cols = pd.read_csv(MODEL / "feature_columns.csv")
     hex_feats = cols[cols.role == "feature"].column.tolist()
     train = _read(MODEL / "training.csv", dtype={"station_complex_id": str})
     cand = _read(MODEL / "candidates.csv")
     stud = _read(FEATURES / "students.csv")
-    # The main grid's training table predates the student counts, so they are joined here; a table
-    # rebuilt later (other grid sizes) already has them, so only missing columns are added.
+    # older training tables don't have the student columns, so add the missing ones
     add = ["hex_id", *[c for c in stud.columns if c != "hex_id" and c not in train.columns]]
     if len(add) > 1:
         train = train.merge(stud[add], on="hex_id", how="left", validate="many_to_one")
@@ -129,18 +116,11 @@ def load_data():
     return Data(train, cand, sets, feature_groups(hex_feats, ws_feats, net_feats))
 
 
-# walk-area columns that are counts or densities carried over from hexagons; features_catchment_exact.py
-# counts these directly (ex_*), so the exact walk set drops them
+# walk-area counts/densities that the exact set (ex_*) replaces
 WS_COUNTS = {"ws_population", "ws_jobs", "ws_floor_area_m2", "ws_res_floor_m2", "ws_com_floor_m2",
              "ws_office_floor_m2", "ws_retail_floor_m2", "ws_industrial_floor_m2", "ws_res_units", "ws_buildings",
              "ws_lot_area_km2", "ws_pop_density", "ws_job_density", "ws_res_units_per_km2", "ws_acs_population"}
 ACCESS_COLS = ["net_reach_30min", "net_jobs_30min"]   # network access without service level
-
-
-def load():
-    """Old interface (used by model_ridership_gbm.py): train, cand, hexagon features, walk features."""
-    d = load_data()
-    return d.train, d.cand, d.sets["hex"], [c for c in d.sets.get("walk", []) if c.startswith("ws_")]
 
 
 def feature_groups(hex_feats, ws_feats=(), net_feats=()):
@@ -169,7 +149,7 @@ def feature_groups(hex_feats, ws_feats=(), net_feats=()):
     return {k: v for k, v in groups.items() if v}
 
 
-# ---------------------------------------------------------------- models
+# models
 
 def mean_model():
     return DummyRegressor()
@@ -212,7 +192,7 @@ def gbm(**kw):
     return HistGradientBoostingRegressor(**params)
 
 
-# ---------------------------------------------------------------- evaluation
+# evaluation
 
 def metrics(y_log, p_log):
     y, p = np.expm1(y_log), np.expm1(p_log)
@@ -285,8 +265,7 @@ def _commit():
 
 
 def log_experiment(cv, experiment, specs, note="", target="log_weekday_riders"):
-    """Append the rows of cv to data/model/results/experiments.csv (replacing earlier rows of the
-    same experiment and model, so re-running an experiment updates it instead of duplicating)."""
+    """Append cv to experiments.csv, replacing older rows of the same experiment and model."""
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / "experiments.csv"
     rows = cv.copy()
@@ -304,7 +283,7 @@ def log_experiment(cv, experiment, specs, note="", target="log_weekday_riders"):
     rows.round(4).to_csv(path, index=False)
 
 
-# ---------------------------------------------------------------- analyses
+# analyses
 
 def importance(train, est, cols, y=None, repeats=5):
     """Permutation importance on held-out neighborhoods (first shuffle), as increase in RMSE (log)."""
@@ -375,8 +354,7 @@ def backtest(train, est, cols, ids, y=None):
 
 
 def score_candidates(train, cand, est, cols, y=None):
-    """Fit on every station; predict every candidate hexagon with a 10-90% spread across trees
-    (Random Forest) and rank by new riders = predicted x share of the walk area not near rail."""
+    """Fit on all stations, predict every candidate, rank by new riders (predicted x uncovered share)."""
     y = train.log_weekday_riders.to_numpy() if y is None else y
     final = clone(est).fit(train[cols], y)
     out = cand[["hex_id", "borough", "nta2020", "ntaname", "uncovered_share_subway", "uncovered_share_any_rail",

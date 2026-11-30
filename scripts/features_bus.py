@@ -1,14 +1,4 @@
-"""Bus service per hexagon: stops, routes and how many buses come on a weekday.
-
-Some places far from the subway have strong bus service (Select Bus Service,
-express buses to Manhattan), and buses feed riders into subway stations. This
-counts, for every hexagon, the bus stops inside it and the buses that stop
-there on one ordinary weekday (a Wednesday), from the MTA's six bus GTFS feeds
-(five NYC Transit borough feeds + MTA Bus Company).
-
-Writes:  data/features/bus.csv
-Usage:   python scripts/features_bus.py
-"""
+"""Bus stops, routes and weekday bus trips per hexagon, from the six MTA bus GTFS feeds."""
 
 import geopandas as gpd
 import numpy as np

@@ -1,33 +1,11 @@
-"""Transit gaps: where many people are poorly served (need), and where a new station would
-add the most riders (opportunity), at night and in the weekday daytime, plus a sequence
-of new stations picked one at a time.
+"""Need and opportunity per hexagon, and stations picked one at a time.
 
-NEED (descriptive, every hexagon; the proposal's Transit Gap Score)
-  people:  night   Pop_night = R
-           day     Pop_day   = W + S + a·R   (a = share of residents near home by day, default 0.5)
-  access deficit f(d) from the walk to the nearest subway entrance d (data/features/walk.csv):
-           0 within 400 m, rising linearly to 1 at 1,200 m and beyond
-  gap_need_<window> = people x f(d), per km² of land: people per km² who live / are more
-           than a comfortable walk from the subway
+need = people * f(walk to nearest entrance), per km2; f is 0 under 400 m and 1 past 1200 m.
+Night uses residents, day uses jobs + students + a * residents.
+opportunity = predicted riders * share of the walk area not already near rail, for each time window.
+Picks: take the best site, mark its catchment as served, re-predict the rest, repeat.
 
-OPPORTUNITY (model, candidate hexagons)
-  The scoring model (model_ridership.SCORING_MODEL) is trained on each time-window target
-  (mean weekday entries per station complex in that window, data/ridership/station_hourly.csv,
-  last 6 months) and on the 2025 daily target; each is scored with the same neighborhood /
-  borough holdout and logged to experiments.csv. A candidate's new riders in a window =
-  predicted riders x share of its 800 m walk area not already near rail.
-
-PICKING STATIONS ONE AT A TIME (daily target)
-  Take the eligible candidate with the most new riders; count its 800 m walk area as served
-  (others' uncovered share shrinks by the overlap) and add it as a station (others' nearby-
-  station competition features change, so they are re-predicted); repeat.
-
-Writes data/model/results/:
-  gap_hexes.csv     every hexagon: people, walk, need per window, and for candidates
-                    predicted / new riders per window and pick order
-  gap_picks.csv     the stations picked one at a time
-  gap_summary.md    window model scores, top needs, top opportunities, picks
-Usage:   python scripts/gap_score.py [--picks 10] [--a 0.5]
+usage: python scripts/gap_score.py [--picks 10] [--a 0.5]
 """
 
 import argparse
@@ -193,7 +171,7 @@ def main():
         "Day (workers + students + a x residents):", "",
         fmt(hx.nlargest(10, "underserved_day")[["hex_id", "borough", "jobs", "students", "walk_to_entrance_m",
                                                  "underserved_day", "gap_need_day"]].set_index("hex_id")), "",
-        f"## Highest opportunity by window (eligible candidates)", "",
+        "## Highest opportunity by window (eligible candidates)", "",
         f"Top 20 sites shared between the night and day windows: **{agree} of 20**.", "",
         fmt(pd.DataFrame({w: el.nlargest(10, f"new_{w}").hex_id.values for w in windows})), "",
         f"## Stations picked one at a time (daily, {SCORING_MODEL})", "",

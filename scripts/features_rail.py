@@ -1,20 +1,6 @@
-"""Walking access to rail that is not the subway: LIRR, Metro-North and PATH.
+"""Walking distance to LIRR, Metro-North and PATH stations and their weekday trains.
 
-The subway model predicts subway riders, but a hexagon next to an LIRR or PATH
-station is not a transit gap even if it is far from the subway. This table lets
-the model (and the gap ranking) see that. The Staten Island Railway is already
-in the subway station data, so it is not repeated here.
-
-Distances are walks along the same OpenStreetMap pedestrian network as walk.csv
-(reuses data/raw/walk_graph.npz, so run features_walk.py first), measured to
-the station's GTFS location (no entrance data for these railroads).
-
-Train counts are from each railroad's GTFS schedule on one ordinary weekday
-(a Wednesday): all departures that day, and departures per hour in the
-7-10 am peak.
-
-Writes:  data/features/rail.csv
-Usage:   python scripts/features_rail.py
+Uses the walk graph from features_walk.py.
 """
 
 import heapq
@@ -41,8 +27,7 @@ FEEDS = [
      "https://new.mta.info/developers", date(2026, 11, 18)),
     ("gtfsmnr", "Metro-North", "https://rrgtfsfeeds.s3.amazonaws.com/gtfsmnr.zip",
      "https://new.mta.info/developers", date(2026, 11, 18)),
-    # PATH's published feed (via Trillium) was last valid on 2026-06-01; station
-    # locations have not changed, and its schedule is used as a typical weekday.
+    # PATH's feed expired 2026-06-01; stations haven't changed, so its schedule is used as is
     ("path2", "PATH", "http://data.trilliumtransit.com/gtfs/path-nj-us/path-nj-us.zip",
      "https://www.panynj.gov/path/en/schedules-maps.html", date(2026, 5, 13)),
 ]

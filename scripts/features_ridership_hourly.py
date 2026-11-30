@@ -1,21 +1,7 @@
-"""Subway ridership by hour of day per station complex, over the last 6 months.
+"""Average entries per clock hour for each station complex over the last 6 months
+(weekday / Saturday / Sunday). Used for the time-window models and one figure.
 
-Uses MTA Subway Hourly Ridership (data.ny.gov, Beginning 2025), which counts
-entries (OMNY taps + MetroCard swipes) per station complex per hour. The most
-recent 6 months in the dataset are pulled one day at a time, aggregated on the
-server to one row per complex per hour, and cached in data/raw/ridership/hourly/.
-
-For every complex this averages the entries in each clock hour (0-23) over
-ordinary weekdays (federal holidays dropped), Saturdays and Sundays. A complex's
-average counts only the days it had any ridership, so a station closed for a few
-weeks is not dragged down by the closed days.
-
-This is the time-of-day profile of the model's target. It is not a model input,
-so it is written to data/ridership/, not data/features/.
-
-Writes:  data/ridership/station_hourly.csv  one row per complex and day type, 24 hour columns
-         data/ridership/hourly_web.json     the same, compact, for the map's Ridership view
-Usage:   python scripts/features_ridership_hourly.py [--months 6]
+Writes data/ridership/station_hourly.csv and hourly_profiles.json.
 """
 
 import argparse
@@ -129,8 +115,8 @@ def main():
         script="features_ridership_hourly.py",
     )
 
-    # Compact version for the browser: one entry per complex, 24 values per day type.
-    web = {
+    # one entry per complex, 24 values per day type
+    profiles = {
         "period": period,
         "days": {t: int(n_days[t]) for t in DAY_TYPES},
         "source": f"MTA Subway Hourly Ridership (data.ny.gov {DS})",
@@ -143,12 +129,12 @@ def main():
         for t in DAY_TYPES:
             row = g[g.day_type == t]
             entry[t] = [round(v) for v in row[HOURS].iloc[0]] if len(row) else [0] * 24
-        web["complexes"].append(entry)
-    out = DATA / "ridership" / "hourly_web.json"
-    out.write_text(json.dumps(web, separators=(",", ":")))
-    print(f"wrote {out.relative_to(DATA.parent)}: {len(web['complexes'])} complexes")
+        profiles["complexes"].append(entry)
+    out = DATA / "ridership" / "hourly_profiles.json"
+    out.write_text(json.dumps(profiles, separators=(",", ":")))
+    print(f"wrote {out.relative_to(DATA.parent)}: {len(profiles['complexes'])} complexes")
 
-    wk = pd.Series(web["citywide"]["weekday"])
+    wk = pd.Series(profiles["citywide"]["weekday"])
     print(f"Citywide weekday entries: {wk.sum():,.0f}; busiest hour {wk.idxmax():02d}:00 ({wk.max():,.0f})")
 
 

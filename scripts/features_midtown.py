@@ -1,27 +1,7 @@
-"""Travel time to Midtown and Lower Manhattan, door to door by subway.
+"""Door-to-door subway time to Midtown and Lower Manhattan for each hexagon:
+walk + 5 min wait + scheduled ride, using data/network.json and the walk graph.
 
-Most NYC jobs are in Midtown and Lower Manhattan, and a station with a quick
-ride there tends to have more riders. For every hexagon this estimates:
-
-    walk to a subway station + 5 min wait + scheduled ride (with transfers)
-
-to Midtown (Times Sq-42 St or Grand Central-42 St) and to Lower Manhattan
-(Fulton St), taking the best station, not just the nearest one. It also gives
-the straight-line distance to each, which works the same for hexagons with and
-without a station.
-
-Subway network: data/network.json (station-to-station scheduled travel times
-from MTA GTFS, built by scripts/build_data.py). Platforms of different lines
-within 300 m of each other are linked as transfers (walk + 3 min). The Staten
-Island Railway reaches Manhattan by the Staten Island Ferry (25 min ride +
-15 min average wait, St George to Whitehall St/South Ferry).
-
-Walking: the OpenStreetMap network from features_walk.py (data/raw/walk_graph.npz),
-75 m per minute.
-
-Writes:  data/features/midtown.csv
-         data/ridership/station_travel_time.csv   ride time per ridership station complex
-Usage:   python scripts/features_midtown.py
+Also writes data/ridership/station_travel_time.csv.
 """
 
 import json
@@ -96,8 +76,8 @@ def main():
     print(f"{len(ids)} stations; median ride to Midtown {np.nanmedian(ride_mid[np.isfinite(ride_mid)]):.0f} min, "
           f"to Fulton St {np.nanmedian(ride_down[np.isfinite(ride_down)]):.0f} min")
 
-    # Walk network + one extra node per destination linked to every station's street node
-    # with weight = (wait + ride) in walking meters. One Dijkstra then gives door-to-door.
+    # one extra node per destination, linked from every station with (wait + ride) in walking
+    # meters, so a single Dijkstra gives door-to-door times
     wg = np.load(RAW / "walk_graph.npz")
     x, y, keep = wg["x"], wg["y"], wg["in_main"]
     n = len(x)

@@ -1,17 +1,7 @@
-"""Land use and buildings per hexagon, from the city's tax-lot database (PLUTO).
+"""Land use, floor area and housing units per hexagon from PLUTO.
 
-Shows how much of each hexagon is land nobody lives on (parks, cemeteries,
-airports, rail yards) and how much floor space and housing it has.
-
-Lots are assigned to hexagons in two ways:
-  - Ordinary lots (under LARGE_LOT_SQFT) go to the hexagon containing their center point.
-    They are tiny next to a 0.65 km² hexagon, so the error is negligible.
-  - Large lots (airports, cemeteries, big parks, rail yards, housing campuses) are cut
-    by their real outlines, and their area, floor space and units are split between
-    hexagons by the share of the lot inside each.
-
-Writes:  data/features/landuse.csv
-Usage:   python scripts/features_landuse.py
+Small lots go to the hexagon with their centroid; large lots (parks, airports, cemeteries, yards)
+are split by area.
 """
 
 import json

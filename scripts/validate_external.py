@@ -1,25 +1,10 @@
-"""Do our results agree with transit plans made by others? Two external checks.
+"""Compare our results with plans made by others.
 
-A. PLANNED LINES (data/proposals.geojson: Interborough Express, Second Avenue Subway Phase 2,
-   Utica Avenue). Are our top candidate sites, the stations picked one at a time, and the
-   highest-need hexagons closer to these alignments than chance? Null = the same number of
-   hexagons drawn at random from the same pool, 20,000 times.
+A. Are our top sites closer to the planned lines than random sites? (20,000 random draws)
+B. How do we score the MTA's 2045 expansion candidates (Needs Assessment, Appendix 06)? Project
+   metrics are parsed from the PDF and the projects are located with OpenStreetMap.
 
-B. THE MTA'S OWN EVALUATION. The MTA 2025-2044 20-Year Needs Assessment, Appendix 06
-   (Comparative Evaluation), forecasts 2045 ridership for each potential expansion project.
-   Every metric is parsed from the PDF's text (no number retyped). Each project inside the
-   five boroughs that adds stations is located from OpenStreetMap: named station
-   intersections, or its alignment (a disused branch, a proposed line). The hexagons whose
-   centers lie within 800 m of that geometry are the project's area. We then ask how our
-   need map and our opportunity scores rate each project's area, and whether projects the
-   MTA forecasts more new riders for also score higher with us.
-
-Writes:  data/model/published/mta_2045_projects.csv   parsed MTA metrics + where each project is
-         data/model/results/external_planned_lines.csv
-         data/model/results/external_mta_projects.csv
-         data/model/results/external_summary.md
-Usage:   python scripts/validate_external.py   (after gap_score.py; needs data/raw/NewYork.osm.pbf and the
-         MTA PDF, downloaded on first run)
+Run after gap_score.py.
 """
 
 import re
@@ -44,9 +29,8 @@ NEAR_M = 800
 DRAWS = 20_000
 SEED = 0
 
-# Projects inside NYC that add stations or a new line, with where they are. `stated` = the location
-# words the MTA document uses; `geometry` = how we locate it. Projects without new access (capacity,
-# yards, busway, Nostrand junction), outside NYC, or without a stated location are listed as skipped.
+# projects in NYC that add stations; `stated` = location as the MTA writes it, `geometry` =
+# how we find it in OSM. The rest are listed as skipped.
 PROJECTS = {
     "Interborough Express": dict(page=14, stated="existing freight corridor between Brooklyn and Queens",
                                  geometry=("proposal", "ibx")),
@@ -69,8 +53,7 @@ PROJECTS = {
                                                geometry=("proposal", "utica")),
     "Rockaway Beach Branch Reactivation New York City Transit": dict(
         page=21, stated="6-mile former LIRR right-of-way in Central Queens, up to four new stations",
-        # OSM names only part of the right-of-way; the rest is unnamed disused/abandoned rail, which is the only
-        # disused rail in this Rego Park - Ozone Park corridor.
+        # only part of the right-of-way is named in OSM; the rest is the unnamed disused rail here
         geometry=("railway", "Rockaway Beach Branch", (-73.862, 40.672, -73.832, 40.726))),
     "Hudson Line to Penn Station": dict(page=12, stated="one potential new station in Harlem (125th Street and Broadway)",
                                         geometry=("intersections", [("Broadway", "West 125th Street")], MANHATTAN)),
@@ -90,7 +73,7 @@ SKIPPED = {
 }
 
 
-# ---------------------------------------------------------------- MTA metrics from the PDF text
+# MTA metrics from the PDF text
 
 def mta_pages():
     if not MTA_PDF.exists():
@@ -112,7 +95,7 @@ def parse_metrics(text):
     }
 
 
-# ---------------------------------------------------------------- locating projects in OpenStreetMap
+# locating projects in OpenStreetMap
 
 class Collector(osmium.SimpleHandler):
     def __init__(self, streets, railways, nodes):
@@ -187,7 +170,7 @@ def locate(projects):
     return geoms, notes
 
 
-# ---------------------------------------------------------------- A. planned lines
+# A. planned lines
 
 def planned_lines(cand, gh, prop_hex):
     rng = np.random.default_rng(SEED)
@@ -211,7 +194,7 @@ def planned_lines(cand, gh, prop_hex):
     return pd.DataFrame(rows)
 
 
-# ---------------------------------------------------------------- B. MTA projects
+# B. MTA projects
 
 def main():
     PUBLISHED.mkdir(parents=True, exist_ok=True)
@@ -237,7 +220,6 @@ def main():
     mta["share_riders_equity_areas"] = (mta.riders_from_equity_areas_2045 / mta.daily_ridership_2045).round(3)
 
     geoms, notes = locate(PROJECTS)
-    hx = hexes.to_crs(UTM)
     centers = gpd.GeoSeries(gpd.points_from_xy(hexes.center_lon, hexes.center_lat), crs="EPSG:4326").to_crs(UTM)
     gh = gh.set_index("hex_id")
     cand = cand.set_index("hex_id")
@@ -246,7 +228,7 @@ def main():
     need_pct = {w: gh[f"gap_need_{w}"].fillna(0).rank(pct=True) for w in ("night", "day")}
     top50 = set(elig.new_riders.nlargest(50).index)
 
-    rows, located = [], []
+    rows = []
     for name in PROJECTS:
         g = geoms[name]
         if g is None:
@@ -255,7 +237,6 @@ def main():
         g_utm = gpd.GeoSeries([g], crs="EPSG:4326").to_crs(UTM).iloc[0]
         ids = hexes.hex_id[centers.distance(g_utm) <= NEAR_M].tolist()
         c_ids = [i for i in ids if i in elig.index]
-        located.append({"project": name, "geometry": g})
         rows.append({
             "project": name, "hexagons": len(ids),
             "share_with_station_already": round(1 - sum(i in cand.index for i in ids) / max(len(ids), 1), 3),
@@ -269,7 +250,6 @@ def main():
         })
     ours = pd.DataFrame(rows)
     proj = mta.merge(ours, on="project")
-    gpd.GeoDataFrame(located, crs="EPSG:4326").to_file(PUBLISHED / "mta_2045_projects.geojson", driver="GeoJSON")
     keep_mta = ["project", "pdf_page", "location_stated", "daily_ridership_2045", "new_daily_riders_2045",
                 "riders_from_equity_areas_2045", "share_riders_equity_areas", "minutes_saved_per_trip",
                 "construction_cost_musd_2027"]

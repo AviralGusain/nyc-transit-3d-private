@@ -1,20 +1,7 @@
-"""Hexagon-size experiment: how much do the results depend on the size of the cells?
+"""Compare the results across grid sizes (after run_grid.py): accuracy, top sites, need map and
+predicted riders at the same places.
 
-Compares the pipeline rebuilt on several grids (scripts/run_grid.py; data/grids/r<size>/) and asks:
-
-  1. accuracy    Does the cell size change how well ridership is predicted (held-out R², rank
-                 agreement, back-tests)? Station rows are the same on every grid; only the cell-based
-                 features (and the cells used as candidates) change.
-  2. top sites   Do the top 20 sites land in the same places? Share of one grid's top 20 within 1 km
-                 of another grid's top 20 (averaged both ways), and the same for the stations picked
-                 one at a time.
-  3. need map    Does the need map (Transit Gap Score) keep its shape? Every grid's need is read at
-                 the same points (the centers of the finest grid's cells) and rank-correlated.
-  4. riders      Do predicted riders at the same place agree? Candidate centers of the finest grid,
-                 each matched to the nearest candidate of the other grid (within half a cell).
-
-Writes:  data/model/results/grid_comparison.csv, grid_summary.md, figures/fig_grid_size.(png|pdf)
-Usage:   python scripts/compare_grids.py 250 500 1000   (after run_grid.py for those sizes)
+usage: python scripts/compare_grids.py 250 500 1000
 """
 
 import itertools
@@ -164,7 +151,7 @@ def main():
           "come from, and the cells used as candidate sites. Night light is computed locally from the VIIRS "
           "image on every grid and the night-light trend (Earth Engine) is left out of all of them.", "",
           "## 1. Accuracy (held-out)", "", fmt(acc), "",
-          f"## 2-4. Agreement between sizes", "",
+          "## 2-4. Agreement between sizes", "",
           f"Top sites: share of one grid's top {TOP} (and its 10 one-at-a-time picks) within {NEAR_M} m of the "
           "other's, averaged both ways. Need map: rank correlation and top-10% overlap of need read at the "
           f"centers of the {min(sizes)} m cells. Riders: rank correlation of predicted riders at the same places.",

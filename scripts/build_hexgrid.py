@@ -1,19 +1,7 @@
-"""Hexagonal analysis grid over New York City.
+"""Hexagon grid over NYC: 500 m circumradius, built in UTM 18N, clipped to the shoreline.
 
-Pointy-top hexagons with a 500 m circumradius (center to corner), laid out in
-UTM zone 18N so every cell is the same true size (~0.65 km²). Each cell is a
-candidate "station area" for the transit-gap analysis. Cells are cut to the
-shoreline and mostly-water cells are dropped, so the grid traces the boroughs.
-
-Inputs:  NYC borough boundaries clipped to the shoreline (NYC Open Data gthc-hcne)
-         data/subway-stations.geojson (from build_data.py)
-Writes:  data/hexgrid.geojson       land-clipped hexagons with attributes, for display
-         data/hexgrid_land.geojson  same shapes with ids only, for Earth Engine statistics
-
-Usage:   python scripts/build_hexgrid.py
-         NYC_GRID=r250 python scripts/build_hexgrid.py   (other sizes, for the hexagon-size experiment:
-         writes data/grids/r250/ and adds night-light statistics computed locally from
-         data/ntl/viirs_annual_2025_nyc.tif instead of Earth Engine)
+Writes data/hexgrid.geojson and data/hexgrid_land.geojson.
+Set NYC_GRID=r250 (etc.) for the other grid sizes; those also get night light from the local VIIRS tif.
 """
 
 import json
@@ -56,9 +44,7 @@ def hexagon(cx, cy, r):
 
 
 def local_ntl(land_parts):
-    """Night-light statistics per land polygon from the VIIRS GeoTIFF (EPSG:4326), matching gee_ntl.py:
-    mean/median/max radiance over the land, pixels covering it (fractional), sum of lights = mean x pixels,
-    lit / bright pixels = share of the land above the thresholds x pixels."""
+    """Night-light stats per land polygon from the VIIRS tif (same definitions as gee_ntl.py)."""
     import rasterio
     r = rasterio.open(VIIRS_TIF)
     band = r.read(1)
@@ -142,8 +128,7 @@ def main():
         y += dy
         row += 1
 
-    # On a hex lattice a point lies in the cell with the nearest center, so this
-    # assigns every station to exactly one cell (no double counts on edges).
+    # nearest center = the cell a point is in, so each station is counted once
     for name, p in station_pts:
         _, _, props = min(centers, key=lambda c: (c[0] - p.x) ** 2 + (c[1] - p.y) ** 2)
         props["stations"] += 1

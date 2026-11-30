@@ -1,18 +1,7 @@
-"""Who lives in each hexagon: income, cars, how people commute (ACS 5-year).
+"""ACS 2020-2024 5-year tract data (income, cars, commuting) per hexagon.
 
-American Community Survey 2020-2024 5-year estimates, census tract level, from
-the Census Bureau's table-based summary files (no API key needed).
-
-Tracts are much bigger than hexagons in the outer boroughs, so tract numbers
-are spread down to 2020 Census blocks and back up to hexagons:
-  - person counts (people, workers, commuters) in proportion to block population
-  - household counts (households, cars, renters) in proportion to block housing units
-  - a block split across hexagons is divided by area, as in demographics.csv
-Medians (income, rent) can't be added up, so a hexagon gets the average of its
-tracts' medians weighted by the households it took from each tract.
-
-Writes:  data/features/acs.csv
-Usage:   python scripts/features_acs.py
+Counts are spread to Census blocks by population or housing units, then summed into hexagons.
+Medians are averaged, weighted by households.
 """
 
 import geopandas as gpd
@@ -96,8 +85,7 @@ def main():
     blocks = blocks[blocks.COUNTYFP20.isin(COUNTIES)][["GEOID20", "POP20", "HOUSING20", "ALAND20", "geometry"]]
     blocks["tract"] = blocks.GEOID20.str[:11]
 
-    # Share of each tract's people / housing units in each block. Tracts with no block
-    # population (rare) fall back to land area.
+    # each block's share of its tract's people / housing units (by land area if the tract has no people)
     for col, w in [("POP20", "w_pop"), ("HOUSING20", "w_hu")]:
         tot = blocks.groupby("tract")[col].transform("sum")
         area = blocks.groupby("tract").ALAND20.transform("sum")

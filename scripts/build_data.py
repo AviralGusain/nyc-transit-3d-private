@@ -1,13 +1,6 @@
-"""Build subway line + station GeoJSON for the 3D map.
+"""Subway lines, stations and the track network from MTA GTFS and data.ny.gov (39hk-dx4f).
 
-Sources:
-  - MTA static GTFS (track shapes + official route colors)
-    https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip
-  - MTA Subway Stations, data.ny.gov (dataset 39hk-dx4f)
-
-Usage:  python scripts/build_data.py
-Writes: data/subway-lines.geojson, data/subway-stations.geojson,
-        data/network.json (track segments used to place live trains)
+Writes data/subway-lines.geojson, data/subway-stations.geojson and data/network.json.
 """
 
 import csv
@@ -36,8 +29,7 @@ def read_csv(zf, name):
 def build_lines(zf):
     routes = {r["route_id"]: r for r in read_csv(zf, "routes.txt")}
 
-    # Which shapes each route actually uses. Keep one direction ("N") to avoid
-    # drawing every line twice; fall back to all shapes if a route has none.
+    # shapes used by each route, one direction only (all shapes if a route has none)
     route_shapes = defaultdict(set)
     for t in read_csv(zf, "trips.txt"):
         if t["shape_id"]:
@@ -100,13 +92,7 @@ def nearest_index(coords, lon, lat, start):
 
 
 def build_network(zf):
-    """Station-to-station track segments for placing live trains.
-
-    stops:    stop_id (with N/S suffix, as used by the realtime feed) -> [lon, lat, name]
-    segments: "A|B" -> [scheduled travel seconds, [[lon, lat], ...] following the track]
-    shapes:   shape_id -> ordered stop_ids (realtime trip_ids end in a shape_id)
-    pred:     "route|B" -> most common previous stop before B on that route
-    """
+    """Track segments between stations, with the stop and shape lookups used to follow them."""
     stops = {
         s["stop_id"]: [round(float(s["stop_lon"]), 5), round(float(s["stop_lat"]), 5), s["stop_name"]]
         for s in read_csv(zf, "stops.txt")

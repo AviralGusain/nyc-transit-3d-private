@@ -1,10 +1,7 @@
-"""Shared helpers for the per-hexagon feature scripts (scripts/features_*.py).
+"""Helpers shared by the feature scripts.
 
-Every feature table is written to data/features/<name>.csv, one row per hexagon,
-keyed by hex_id. The top of each file is a block of '#' comment lines giving the
-title, the data sources with links, and what every column means. Read with:
-
-    pandas.read_csv("data/features/<name>.csv", comment="#")
+Each feature table is data/features/<name>.csv, one row per hex_id, with '#' comment lines on top
+(read with pd.read_csv(path, comment="#")).
 """
 
 import json
@@ -22,10 +19,7 @@ RAW = DATA / "raw"          # large downloads, git-ignored
 UTM = "EPSG:32618"          # UTM zone 18N, meters
 USER_AGENT = "nyc-transit-gaps (NYU course project)"
 
-# Grid size. By default everything uses the 500 m grid in data/ (hexgrid.geojson, features/, model/).
-# For the hexagon-size experiment, NYC_GRID=r250 (or r500, r1000: circumradius in meters) sends the
-# grid, its feature tables and its model tables to data/grids/<name>/ instead; scripts that don't
-# depend on the grid (ridership, network.json, raw downloads) are unaffected.
+# NYC_GRID=r250 / r500 / r1000 puts the grid and its tables in data/grids/<name>/ (default: data/)
 GRID = os.environ.get("NYC_GRID", "").strip()
 GRID_DIR = DATA / "grids" / GRID if GRID else DATA
 GRID_RADIUS_M = int(GRID[1:]) if GRID.startswith("r") else 500
@@ -73,10 +67,7 @@ OVERPASS_SERVERS = [
 
 
 def overpass(query, cache):
-    """Run an Overpass API query and return the parsed JSON (cached).
-
-    Tries each public server in turn, since any one of them is often busy.
-    """
+    """Overpass query, cached. Tries each public server in turn."""
     if (RAW / cache).exists():
         return json.loads((RAW / cache).read_bytes())
     data = ("data=" + urllib.parse.quote(query)).encode()

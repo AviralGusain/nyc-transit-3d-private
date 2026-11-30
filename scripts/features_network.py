@@ -1,33 +1,11 @@
-"""Where each station sits in the subway network.
+"""Network position of each station: routes, transfers, trains per hour, station complexes
+reachable in 30 minutes and jobs near them.
 
-The first models only describe the area around a station, and their biggest failure
-is transfer hubs: stations served by 5+ lines are under-predicted about 3x (Times Sq,
-Jackson Hts, ...), because they draw riders from the whole network. These features
-describe the station's service and its reach:
+Candidates have no service yet. Default ("local"): one route with the median service of one-route
+stations, reach taken from the nearest complex. The "extend" scenario (nearest line extended) is
+saved with a __extend suffix.
 
-  net_routes              routes serving the complex on weekdays, 6 am-9 pm
-  net_stations            stations (GTFS parent stops) in the complex; 2+ = transfer complex
-  net_transfer            1 if the complex joins 2+ stations
-  net_peak_trains_hr      weekday trains stopping per hour, 7-10 am, both directions
-  net_daily_trains        weekday trains stopping, whole day
-  net_reach_30min         station complexes reachable within a 30-minute scheduled ride
-                          (transfers between platforms within 300 m cost walk + 3 min)
-  net_jobs_30min          jobs within 800 m of those complexes (catchment jobs, summed):
-                          an access-to-opportunities measure
-
-Candidates (hexagons without a station) have no service yet, so it is assumed, in two
-scenarios that bracket the answer:
-  local (default)  one route, not a transfer, the median peak / daily trains of one-route
-                   stations; reach and jobs from the nearest station complex with the
-                   extra ride there (straight line at 30 km/h) taken off the 30 minutes
-  extend           the nearest complex's routes and trains (as if its line were extended),
-                   still a single station, same reach rule
-The extend values are written with a `__extend` suffix; the model uses the local ones
-unless a scenario is chosen explicitly.
-
-Writes:  data/model/network_stations.csv     one row per station complex
-         data/model/network_candidates.csv   one row per candidate hexagon (both scenarios)
-Usage:   python scripts/features_network.py   (after build_training_table.py, features_catchment.py)
+Run after build_training_table.py and features_catchment.py.
 """
 
 import io

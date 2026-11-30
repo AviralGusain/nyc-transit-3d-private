@@ -1,20 +1,7 @@
-"""Students per hexagon: K-12 schools (public, charter, private) and colleges.
+"""Students per hexagon: public/charter schools (NCES CCD 2023-24), private schools (PSS 2021-22)
+and colleges (IPEDS fall 2023, minus distance-only students).
 
-Students are the third people count next to residents (demographics.csv) and
-workers (jobs in demographics.csv). Every school and college is a point with an
-enrollment, so the counts are added up directly into the hexagon each point falls in.
-
-  - Public and charter K-12: NCES Common Core of Data (CCD) school directory,
-    2023-24, total enrollment (includes pre-K where the school has it).
-  - Private K-12: NCES Private School Universe Survey (PSS), 2021-22, the latest release.
-  - Colleges: IPEDS Fall 2023 enrollment (all students, EF2023A) minus students
-    enrolled exclusively in distance education (EF2023A_DIST), located at the
-    institution's address (HD2023).
-
-Writes:  data/features/students.csv     one row per hexagon
-         data/students/schools.csv      one row per school or college (the points)
-         data/students/students_web.json the points, compact, for the map's Students view
-Usage:   python scripts/features_students.py
+Writes data/features/students.csv and data/students/schools.csv.
 """
 
 import io
@@ -103,8 +90,7 @@ def main():
 
     hexes = load_hexes()
     g = gpd.GeoDataFrame(pts, geometry=gpd.points_from_xy(pts.longitude, pts.latitude), crs="EPSG:4326")
-    # Each point goes to the hexagon it falls in; a few waterfront campuses sit just outside the
-    # shoreline-clipped cells, so they take the nearest cell within 300 m.
+    # a few waterfront campuses fall just outside the clipped cells: use the nearest cell (300 m max)
     joined = gpd.sjoin_nearest(g.to_crs(UTM), hexes[["hex_id", "geometry"]].to_crs(UTM), how="left",
                                max_distance=300)
     pts["hex_id"] = joined.groupby(level=0).hex_id.first().reindex(pts.index).values
@@ -176,14 +162,8 @@ def main():
         ],
     )
 
-    web = {
-        "sources": "NCES CCD 2023-24, PSS 2021-22, IPEDS fall 2023",
-        "totals": pts.groupby("kind").students.sum().to_dict(),
-        "points": [[round(r.longitude, 5), round(r.latitude, 5), int(r.students), r.kind, r.name]
-                   for r in pts.itertuples()],
-    }
-    (DATA / "students" / "students_web.json").write_text(json.dumps(web, separators=(",", ":")))
-    print("students by kind:", {k: f"{v:,}" for k, v in web["totals"].items()},
+    totals = pts.groupby("kind").students.sum().to_dict()
+    print("students by kind:", {k: f"{v:,}" for k, v in totals.items()},
           f"total {pts.students.sum():,}; {(out.students > 0).sum()} hexagons with students")
 
 

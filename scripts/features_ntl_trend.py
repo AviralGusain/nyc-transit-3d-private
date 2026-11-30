@@ -1,15 +1,6 @@
-"""Night-time light trend per hexagon, 2014-2025, using Google Earth Engine.
+"""Night-light trend per hexagon, 2014-2025 (VIIRS annual, Earth Engine).
 
-Mean VIIRS radiance on each hexagon's land for every year, then how much it
-changed. Rising light is a sign of new development (and future riders).
-
-The annual composites come in two versions: V2.1 covers 2013-2021 and V2.2
-covers 2022 onward. Both use band 'average_masked' (fires, aurora, outliers and
-dim background removed). The script prints the citywide mean per year so any
-jump at the 2021/2022 switch is visible.
-
-Writes:  data/features/ntl_trend.csv
-Usage:   python scripts/features_ntl_trend.py --project ml-ntl-dataset
+usage: python scripts/features_ntl_trend.py --project <earth engine project>
 """
 
 import argparse
