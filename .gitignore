@@ -15,3 +15,5 @@ data/grids/*/model/results/experiments.csv
 data/grids/*/model/results/failure_analysis.csv
 data/grids/*/model/results/importance.csv
 data/grids/*/model/results/oof_predictions.csv
+data/grids/*/hexgrid_land.geojson
+data/grids/*/model/results/*.md

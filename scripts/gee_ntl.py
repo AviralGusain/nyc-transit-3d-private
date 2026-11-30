@@ -1,7 +1,7 @@
 """VIIRS night-light statistics per hexagon from Google Earth Engine (annual composite and the
 median of the last 12 months).
 
-Writes the two rasters to data/ntl/ and the ntl columns in data/hexgrid.geojson.
+Writes the annual raster to data/ntl/ and the ntl columns in data/hexgrid.geojson.
 
 usage: earthengine authenticate, then python scripts/gee_ntl.py --project <cloud project>
 """
@@ -105,10 +105,9 @@ def main():
                         "units": "nW/cm2/sr", "lit_threshold": LIT, "bright_threshold": BRIGHT}
     (DATA / "hexgrid.geojson").write_text(json.dumps(grid, separators=(",", ":")))
 
-    print("Downloading rasters...")
-    for img, name in ((annual, f"viirs_annual_{year}_nyc.tif"), (recent, "viirs_recent12_nyc.tif")):
-        url = img.clip(region).getDownloadURL({"region": region, "scale": scale, "crs": "EPSG:4326", "format": "GEO_TIFF"})
-        download(url, OUT / name)
+    print("Downloading the annual raster...")
+    url = annual.clip(region).getDownloadURL({"region": region, "scale": scale, "crs": "EPSG:4326", "format": "GEO_TIFF"})
+    download(url, OUT / f"viirs_annual_{year}_nyc.tif")
 
 
 if __name__ == "__main__":

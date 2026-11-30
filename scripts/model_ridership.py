@@ -171,7 +171,6 @@ def main():
     abl_md = []
     if args.ablation:
         abl, abl_r2 = ablation(train, est, cols, d.groups)
-        abl.round(4).to_csv(OUT / "ablation.csv", index=False)
         abl_md = [f"## Ablation by feature group ({best}, all features R² = {abl_r2:.3f})", "",
                   abl.round(3).set_index("group").to_markdown(), ""]
 

@@ -205,7 +205,6 @@ def main():
             lc.append({"train_fraction": frac, "train_stations": int(round(frac * len(y) * 0.8)),
                        "rep": rep, "r2_log": r2_score(y, p)})
     lc = pd.DataFrame(lc).groupby(["train_fraction", "train_stations"]).r2_log.agg(["mean", "std"]).reset_index()
-    lc.to_csv(OUT / "rigor_learning_curve.csv", index=False)
     md += ["## 4. Would more stations help? (held-out R² vs training size, whole neighborhoods subsampled)", "",
            fmt(lc.set_index("train_fraction")), ""]
 

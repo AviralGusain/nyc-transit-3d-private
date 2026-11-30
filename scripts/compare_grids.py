@@ -36,8 +36,7 @@ def grid(size):
     hexes["x"], hexes["y"] = x, y
     return {"size": size, "hexes": hexes.set_index("hex_id"), "cv": pd.read_csv(res / "cv_metrics.csv"),
             "bt": pd.read_csv(res / "backtests.csv"), "cand": pd.read_csv(res / "candidate_predictions.csv"),
-            "gap": pd.read_csv(res / "gap_hexes.csv").set_index("hex_id"), "picks": pd.read_csv(res / "gap_picks.csv"),
-            "summary": (res / "summary.md").read_text(encoding="utf-8")}
+            "gap": pd.read_csv(res / "gap_hexes.csv").set_index("hex_id"), "picks": pd.read_csv(res / "gap_picks.csv")}
 
 
 def xy(g, ids):

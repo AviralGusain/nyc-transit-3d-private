@@ -4,7 +4,6 @@ usage: python scripts/make_figures.py [--out DIR]
 """
 
 import argparse
-import json
 from pathlib import Path
 
 import geopandas as gpd
@@ -105,41 +104,6 @@ def hub_bias(out):
     save(fig, out, "fig_hub_bias")
 
 
-def ablation(out):
-    p = OUT / "ablation.csv"
-    if not p.exists():
-        return
-    a = pd.read_csv(p).sort_values("drop_in_r2")
-    fig, ax = plt.subplots(figsize=(4.5, 3.2))
-    ax.barh(a.group, a.drop_in_r2, color=np.where(a.drop_in_r2 > 0, "#4C78A8", "#bbb"))
-    ax.axvline(0, color="black", lw=0.6)
-    ax.set_xlabel("drop in held-out R² when the group is removed")
-    ax.set_title("Ablation by feature group (scoring model)")
-    save(fig, out, "fig_ablation")
-
-
-def windows(out):
-    h = json.loads((DATA / "ridership" / "hourly_profiles.json").read_text())
-    g = pd.read_csv(OUT / "experiments.csv")
-    g = g[(g.experiment == "time_windows") & (g.scheme == "neighborhood_5fold")]
-    g = g.drop_duplicates("target", keep="last").set_index("target").r2_log   # newest scoring model's run
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(6, 2.4), gridspec_kw={"width_ratios": [1.6, 1]})
-    a1.bar(range(24), np.array(h["citywide"]["weekday"]) / 1000, color="#4C78A8")
-    for lo, hi, lab in [(6, 10, "AM"), (10, 16, "midday"), (16, 20, "PM")]:
-        a1.axvspan(lo - 0.5, hi - 0.5, color="#000", alpha=0.04)
-        a1.text((lo + hi) / 2 - 0.5, a1.get_ylim()[1] * 0.92, lab, ha="center", fontsize=6)
-    a1.set_xlabel("hour of day (weekday)")
-    a1.set_ylabel("entries, thousands")
-    a1.set_title(f"Citywide entries, {h['period']}")
-    order = [w for w in ["am_peak", "midday", "pm_peak", "night", "day", "daily_2025"] if w in g.index]
-    lab = {"am_peak": "AM peak 6-10", "midday": "midday 10-16", "pm_peak": "PM peak 16-20", "night": "night 20-6",
-           "day": "day 6-20", "daily_2025": "daily (2025)"}
-    a2.barh([lab[w] for w in order[::-1]], [g[w] for w in order[::-1]], color="#F58518")
-    a2.set_xlabel("held-out R²")
-    a2.set_title("Model per time window")
-    save(fig, out, "fig_time_windows")
-
-
 def shift(out):
     sh = pd.read_csv(OUT / "rigor_shift_candidates.csv")
     q = pd.read_csv(OUT / "rigor_novelty_error.csv")
@@ -160,43 +124,6 @@ def shift(out):
     a2.set_title("Candidates beyond the training range")
     a2.legend(frameon=False)
     save(fig, out, "fig_shift")
-
-
-def learning(out):
-    lc = pd.read_csv(OUT / "rigor_learning_curve.csv")
-    fig, ax = plt.subplots(figsize=(3.2, 2.4))
-    ax.errorbar(lc.train_stations, lc["mean"], yerr=lc["std"], fmt="o-", color="#4C78A8", capsize=2)
-    ax.set_xlabel("training stations per fold")
-    ax.set_ylabel("held-out R²")
-    ax.set_title("Learning curve (scoring model)")
-    save(fig, out, "fig_learning_curve")
-
-
-def pdp(out):
-    p = pd.read_csv(OUT / "rigor_partial_dependence.csv")
-    feats = p.feature.unique()
-    fig, axes = plt.subplots(2, 3, figsize=(6.5, 3.6))
-    names = {"net_jobs_30min": ("jobs reachable in 30 min (millions)", 1e6),
-             "net_reach_30min": ("stations reachable in 30 min", 1),
-             "nearest_other_station_m": ("nearest other station (m)", 1), "other_stations_1km": ("other stations within 1 km", 1),
-             "retail_floor_m2": ("retail floor area in hexagon (1,000 m²)", 1e3),
-             "ex_retail_floor_m2": ("retail floor area within an 800 m walk (1,000 m²)", 1e3),
-             "ex_jobs": ("jobs within an 800 m walk (1,000s)", 1e3),
-             "ex_population": ("residents within an 800 m walk (1,000s)", 1e3),
-             "share_commute_drive_alone": ("share commuting by car (alone)", 1), "floor_area_m2": ("floor area (1,000 m²)", 1e3),
-             "com_floor_m2": ("commercial floor area (1,000 m²)", 1e3), "km_to_midtown": ("km to Midtown", 1)}
-    for ax, f in zip(axes.flat, feats):
-        s = p[p.feature == f]
-        lab, div = names.get(f, (f, 1))
-        ax.plot(s.value / div, s.pred_riders / 1000, color="#4C78A8")
-        ax.set_title(lab, fontsize=7)
-        ax.tick_params(labelsize=6)
-    for ax in axes.flat[len(feats):]:
-        ax.axis("off")
-    fig.supylabel("predicted weekday entries (k)", fontsize=7)
-    fig.suptitle("Partial dependence, scoring model", fontsize=9)
-    fig.tight_layout()
-    save(fig, out, "fig_partial_dependence")
 
 
 def gap_map(out):
@@ -243,7 +170,7 @@ def main():
     ap.add_argument("--out", type=Path, default=OUT / "figures")
     out = ap.parse_args().out
     out.mkdir(parents=True, exist_ok=True)
-    for f in [ladder, backtests, hub_bias, ablation, windows, shift, learning, pdp, gap_map]:
+    for f in [ladder, backtests, hub_bias, shift, gap_map]:
         try:
             f(out)
         except FileNotFoundError as e:

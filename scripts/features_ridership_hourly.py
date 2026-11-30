@@ -1,11 +1,10 @@
 """Average entries per clock hour for each station complex over the last 6 months
-(weekday / Saturday / Sunday). Used for the time-window models and one figure.
+(weekday / Saturday / Sunday). Used for the time-window models.
 
-Writes data/ridership/station_hourly.csv and hourly_profiles.json.
+Writes data/ridership/station_hourly.csv.
 """
 
 import argparse
-import json
 from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
@@ -115,26 +114,7 @@ def main():
         script="features_ridership_hourly.py",
     )
 
-    # one entry per complex, 24 values per day type
-    profiles = {
-        "period": period,
-        "days": {t: int(n_days[t]) for t in DAY_TYPES},
-        "source": f"MTA Subway Hourly Ridership (data.ny.gov {DS})",
-        "citywide": {t: [round(v) for v in st[st.day_type == t][HOURS].sum()] for t in DAY_TYPES},
-        "complexes": [],
-    }
-    for cid, g in st.groupby("station_complex_id", sort=False):
-        r = g.iloc[0]
-        entry = {"id": cid, "name": r.station_complex, "lon": round(r.longitude, 5), "lat": round(r.latitude, 5)}
-        for t in DAY_TYPES:
-            row = g[g.day_type == t]
-            entry[t] = [round(v) for v in row[HOURS].iloc[0]] if len(row) else [0] * 24
-        profiles["complexes"].append(entry)
-    out = DATA / "ridership" / "hourly_profiles.json"
-    out.write_text(json.dumps(profiles, separators=(",", ":")))
-    print(f"wrote {out.relative_to(DATA.parent)}: {len(profiles['complexes'])} complexes")
-
-    wk = pd.Series(profiles["citywide"]["weekday"])
+    wk = pd.Series(st[st.day_type == "weekday"][HOURS].sum().to_numpy())
     print(f"Citywide weekday entries: {wk.sum():,.0f}; busiest hour {wk.idxmax():02d}:00 ({wk.max():,.0f})")
 
 
