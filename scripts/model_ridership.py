@@ -134,7 +134,6 @@ def main():
     imp = importance(train, est, cols)
     imp.to_csv(OUT / "importance.csv", index=False)
     fail, worst = failure_analysis(train, oof[best])
-    pd.concat([fail, worst.assign(by="worst")]).to_csv(OUT / "failure_analysis.csv", index=False)
     sas = backtest(train, est, cols, SAS)
 
     # closures: stations open < MIN_DAYS days in 2025 (Rockaways); score on full-year stations,

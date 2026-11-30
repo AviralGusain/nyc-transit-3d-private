@@ -1,6 +1,6 @@
 # Hexagon-size experiment: per-grid outputs
 
-The whole pipeline rebuilt on hexagons of three sizes (circumradius), so the results can be compared across cell sizes. The cross-size comparison is in `data/model/results/grid_summary.md` (plus `grid_comparison.csv`, `grid_agreement.csv`, `figures/fig_grid_size`).
+The whole pipeline rebuilt on hexagons of three sizes (circumradius), so the results can be compared across cell sizes. The cross-size comparison is in `data/model/results/grid_summary.md` and `figures/fig_grid_size`.
 
 | Folder | Hexagon radius | Cells | Candidate cells (eligible) |
 |---|---|---|---|
@@ -8,7 +8,7 @@ The whole pipeline rebuilt on hexagons of three sizes (circumradius), so the res
 | `r500/` | 500 m (control: the main grid's cells, rebuilt the same way) | 1,402 | 1,080 (545) |
 | `r1000/` | 1 km | 383 | 231 (106) |
 
-Each folder has the same layout as the main grid: `hexgrid.geojson`, `features/` (one table per source, plus `hex_features.csv`), `model/` (training and candidate tables, walk-area and network features) and `model/results/` (model metrics, back-tests, candidate scores, gap score). These are committed so they can be inspected without rerunning.
+Each folder keeps the grid (`hexgrid.geojson`) and the results `compare_grids.py` reads (`model/results/`: model metrics, back-tests, candidate scores, gap score). The feature and model tables are rebuilt by `run_grid.py` and not committed.
 
 ## Rebuilding them takes a while
 

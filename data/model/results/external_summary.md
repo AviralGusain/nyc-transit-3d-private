@@ -13,8 +13,6 @@ Share of hexagons whose center is within 800 m of the Interborough Express, Seco
 | top 50 hexagons by night need    |                0.14 |          0.057 |             2.46  |     0.018 |
 | top 50 hexagons by day need      |                0.06 |          0.057 |             1.053 |     0.549 |
 
-By line: `external_planned_lines.csv`.
-
 ## B. How do we rate the MTA's own expansion candidates?
 
 MTA 2025-2044 20-Year Needs Assessment, Comparative Evaluation (2045 forecasts, parsed from the PDF). Project area = hexagons within 800 m of the project's stations or alignment (OpenStreetMap). Percentiles: need among all hexagons, opportunity among eligible candidates (1 = highest).

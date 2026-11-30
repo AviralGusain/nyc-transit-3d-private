@@ -111,10 +111,6 @@ def main():
         pair.append(row)
     pair = pd.DataFrame(pair)
 
-    out = acc.merge(pd.DataFrame({"radius_m": sizes}), on="radius_m")
-    out.round(4).to_csv(OUT / "grid_comparison.csv", index=False)
-    pair.round(4).to_csv(OUT / "grid_agreement.csv", index=False)
-
     # figure
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.5, 2.6))
     for m, c in [("rf", "#4C78A8"), ("avg_access_exact", "#F58518"), ("drm_exact", "#B279A2"), ("linear", "#72B7B2")]:

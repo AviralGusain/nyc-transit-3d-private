@@ -18,13 +18,12 @@ import shapely
 from scipy.stats import spearmanr
 from shapely.geometry import LineString, MultiLineString, MultiPoint, Point
 
-from features_common import DATA, FEATURES, MODEL_DIR, RAW, UTM, fetch, load_hexes
+from features_common import DATA, FEATURES, RAW, UTM, fetch, load_hexes
 from modeling import OUT
 
 MTA_PDF_URL = "https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf"
 MTA_PDF = RAW / "research" / "mta_20yr_comparative_evaluation.pdf"
 MANHATTAN = (-74.03, 40.70, -73.90, 40.88)
-PUBLISHED = MODEL_DIR / "published"
 NEAR_M = 800
 DRAWS = 20_000
 SEED = 0
@@ -197,7 +196,6 @@ def planned_lines(cand, gh, prop_hex):
 # B. MTA projects
 
 def main():
-    PUBLISHED.mkdir(parents=True, exist_ok=True)
     pages = mta_pages()
     hexes = load_hexes()
     gh = pd.read_csv(OUT / "gap_hexes.csv")
@@ -207,7 +205,6 @@ def main():
     # ---- A
     print("A. planned lines")
     pl = planned_lines(cand, gh, prop_hex)
-    pl.round(4).to_csv(OUT / "external_planned_lines.csv", index=False)
 
     # ---- B: MTA metrics, parsed
     print("B. MTA projects")
@@ -250,18 +247,6 @@ def main():
         })
     ours = pd.DataFrame(rows)
     proj = mta.merge(ours, on="project")
-    keep_mta = ["project", "pdf_page", "location_stated", "daily_ridership_2045", "new_daily_riders_2045",
-                "riders_from_equity_areas_2045", "share_riders_equity_areas", "minutes_saved_per_trip",
-                "construction_cost_musd_2027"]
-    header = ("# MTA 2025-2044 20-Year Needs Assessment, Appendix 06 Comparative Evaluation: potential expansion\n"
-              f"# projects inside NYC that add stations. Parsed from the PDF text by scripts/validate_external.py\n"
-              f"# on {date.today().isoformat()}. Source: {MTA_PDF_URL}\n"
-              "# pdf_page = page of the 37-page appendix PDF; location_stated = the document's own words.\n"
-              "# Skipped projects: " + "; ".join(f"{k} ({v})" for k, v in SKIPPED.items()) + "\n")
-    with open(PUBLISHED / "mta_2045_projects.csv", "w", encoding="utf-8", newline="") as f:
-        f.write(header)
-        proj[keep_mta].to_csv(f, index=False, lineterminator="\n")
-    proj.round(3).to_csv(OUT / "external_mta_projects.csv", index=False)
 
     # Do the MTA's forecasts and our scores agree across projects?
     ok = proj.dropna(subset=["our_opportunity_pctile"])
@@ -283,7 +268,7 @@ def main():
           f"Share of hexagons whose center is within {NEAR_M} m of the Interborough Express, Second Avenue Subway "
           f"Phase 2 or Utica Avenue alignments, against the share expected if the same number were drawn at random "
           f"from the same pool ({DRAWS:,} draws; candidate sets from eligible candidates, need sets from all hexagons).",
-          "", fmt(any_rows), "", "By line: `external_planned_lines.csv`.", "",
+          "", fmt(any_rows), "",
           "## B. How do we rate the MTA's own expansion candidates?", "",
           "MTA 2025-2044 20-Year Needs Assessment, Comparative Evaluation (2045 forecasts, parsed from the PDF). "
           f"Project area = hexagons within {NEAR_M} m of the project's stations or alignment (OpenStreetMap). "

@@ -7,3 +7,11 @@ Thumbs.db
 
 # Large raw downloads (rebuilt by scripts/features_*.py)
 data/raw/
+
+# Intermediate tables from scripts/run_grid.py (only the results compare_grids.py reads are kept)
+data/grids/*/features/
+data/grids/*/model/*.csv
+data/grids/*/model/results/experiments.csv
+data/grids/*/model/results/failure_analysis.csv
+data/grids/*/model/results/importance.csv
+data/grids/*/model/results/oof_predictions.csv

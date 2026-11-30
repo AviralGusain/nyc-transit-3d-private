@@ -152,7 +152,6 @@ def main():
                      "median_width_log": np.median(widths),
                      "median_ratio_hi_lo": np.exp(np.median(widths))})
     conf = pd.DataFrame(rows)
-    conf.to_csv(OUT / "rigor_conformal.csv", index=False)
     # final intervals for candidates: novelty-scaled, calibrated on all held-out residuals
     q_final = np.quantile(abs_err / nov_train, 1 - ALPHA)
     cp = pd.read_csv(OUT / "candidate_predictions.csv")
@@ -186,7 +185,6 @@ def main():
         m = Moran(res, w, permutations=999)
         moran_rows.append({"model": name, "morans_I": m.I, "p_value": m.p_sim})
     moran = pd.DataFrame(moran_rows)
-    moran.to_csv(OUT / "rigor_moran.csv", index=False)
     md += ["## 3. Do held-out errors cluster in space? (Moran's I, 8 nearest stations)", "",
            fmt(moran.set_index("model")), "",
            "I near 0 = errors are spatially random; positive and significant = neighbouring stations are "
@@ -258,7 +256,6 @@ def main():
     rob = pd.DataFrame([{"variant": k, f"top{TOP}_shared": top_overlap(base_ids, ids),
                          "spearman_all_eligible": spearmanr(base_v, v.reindex(base_v.index)).statistic}
                         for k, (ids, v) in variants.items()])
-    rob.to_csv(OUT / "rigor_ranking_robustness.csv", index=False)
     md += [f"## 6. How stable are the top {TOP} sites? (shared with the scoring model's top {TOP})", "",
            fmt(rob.set_index("variant")), ""]
 
@@ -292,7 +289,6 @@ def main():
                           f"top{TOP}_shared": top_overlap(b_top, gh.hex_id.iloc[top_hex(v)].tolist()),
                           "spearman": spearmanr(b, v).statistic})
     needrob = pd.DataFrame(nrows)
-    needrob.to_csv(OUT / "rigor_need_robustness.csv", index=False)
     md += [f"## 7. How stable is the need map? (top {TOP} hexagons shared with the default: walk, 400-1,200 m, "
            "a = 0.5)", "", fmt(needrob.set_index(["window", "variant"])), ""]
 
@@ -311,7 +307,6 @@ def main():
               "all eligible candidates": base_ids}
     eq = pd.DataFrame([{"group": g, **{c: wavg(ids, c) for c in eq_cols}} for g, ids in groups.items()])
     city = train[eq_cols].median()
-    eq.to_csv(OUT / "rigor_equity.csv", index=False)
     md += ["## 8. Who lives where the model points? (population-weighted, ACS)", "", fmt(eq.set_index("group")), "",
            "Ridership-maximizing sites and high-need sites need not be the same places; comparing the rows shows "
            "whether optimizing riders favours better-off or car-free neighbourhoods. "
